@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>订单确认 - 风尚集</title>
+    <script src="https://unpkg.byted-static.com/coze/space_ppt_lib/1.0.3-alpha.12/lib/tailwindcss.js"></script>
+    <script src="https://unpkg.byted-static.com/fortawesome/fontawesome-free/6.7.2/js/all.min.js" data-auto-replace-svg="nest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#000000',
+                        secondary: '#666666',
+                        accent: '#f5f5f5',
+                        border: '#e5e5e5',
+                        text: {
+                            primary: '#000000',
+                            secondary: '#666666',
+                            muted: '#999999'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-white font-sans">
+    <!-- 顶部导航栏 -->
+    <header id="top-header" class="fixed top-0 left-0 right-0 bg-white border-b border-border h-16 z-50">
+        <div class="flex items-center justify-between h-full px-6">
+            <!-- Logo区域 -->
+            <div id="logo-section" class="flex items-center space-x-4">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-primary rounded"></div>
+                    <span class="text-xl font-bold text-text-primary">风尚集</span>
+                </div>
+            </div>
+            
+            <!-- 全局搜索框 -->
+            <div id="global-search" class="flex-1 max-w-md mx-8">
+                <div class="relative">
+                    <input type="text" id="global-search-input" 
+                           placeholder="搜索服装款式、图案面料、模特、趋势..." 
+                           class="w-full h-10 pl-10 pr-4 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                    <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-text-muted"></i>
+                </div>
+            </div>
+            
+            <!-- 用户操作区 -->
+            <div id="user-actions" class="flex items-center space-x-4">
+                <button id="notifications-btn" class="p-2 hover:bg-accent rounded-lg transition-colors">
+                    <i class="fas fa-bell text-text-secondary"></i>
+                </button>
+                <button id="user-profile-btn" class="flex items-center space-x-2 p-2 hover:bg-accent rounded-lg transition-colors">
+                    <div class="w-8 h-8 bg-accent rounded-full flex items-center justify-center">
+                        <i class="fas fa-user text-text-muted text-sm"></i>
+                    </div>
+                    <span class="text-text-secondary text-sm">用户</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main id="main-content" class="pt-16 min-h-screen">
+        <!-- 页面头部 -->
+        <div id="page-header" class="bg-white border-b border-border px-8 py-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <button id="back-button" class="flex items-center space-x-2 px-4 py-2 border border-border rounded-lg hover:bg-accent transition-colors">
+                        <i class="fas fa-arrow-left text-text-secondary"></i>
+                        <span class="text-text-secondary">返回</span>
+                    </button>
+                    <div>
+                        <h1 id="page-title" class="text-2xl font-bold text-text-primary">订单确认</h1>
+                        <nav id="breadcrumb" class="flex items-center space-x-2 mt-2">
+                            <span class="text-text-muted text-sm">首页</span>
+                            <i class="fas fa-chevron-right text-text-muted text-xs"></i>
+                            <span class="text-text-muted text-sm">样衣版式</span>
+                            <i class="fas fa-chevron-right text-text-muted text-xs"></i>
+                            <span class="text-text-primary text-sm">订单确认</span>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 内容展示区域 -->
+        <div id="content-area" class="p-8">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <!-- 左侧：订单详情 -->
+                <div class="lg:col-span-2 space-y-6">
+                    <!-- 商品信息 -->
+                    <div id="order-items" class="bg-white border border-border rounded-lg p-6">
+                        <h2 class="text-xl font-semibold text-text-primary mb-4">商品信息</h2>
+                        
+                        <!-- 商品项 -->
+                        <div id="order-item" class="flex flex-col sm:flex-row border-b border-border pb-4 mb-4">
+                            <div class="w-full sm:w-24 h-24 bg-accent rounded-lg overflow-hidden mb-4 sm:mb-0 sm:mr-4">
+                                <img id="order-item-image" 
+                                     src="https://s.coze.cn/image/DKWimrajTTg/" 
+                                     alt="简约休闲连衣裙" 
+                                     data-category="服饰时尚"
+                                     class="w-full h-full object-cover">
+                            </div>
+                            <div class="flex-1">
+                                <h3 id="order-item-name" class="text-lg font-medium text-text-primary mb-2">简约休闲连衣裙</h3>
+                                <div id="order-item-type" class="text-text-secondary mb-2">
+                                    <span id="purchase-type">购买样衣</span>
+                                </div>
+                                <div id="order-item-details" class="text-text-secondary text-sm space-y-1">
+                                    <div id="order-item-color" class="flex justify-between">
+                                        <span>颜色：</span>
+                                        <span id="selected-color">白色</span>
+                                    </div>
+                                    <div id="order-item-size" class="flex justify-between">
+                                        <span>尺码：</span>
+                                        <span id="selected-size">S</span>
+                                    </div>
+                                    <div id="order-item-quantity" class="flex justify-between">
+                                        <span>数量：</span>
+                                        <span id="selected-quantity">1</span>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="text-right mt-4 sm:mt-0">
+                                <span id="order-item-price" class="text-lg font-bold text-primary">¥299</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 收货地址 -->
+                    <div id="shipping-address" class="bg-white border border-border rounded-lg p-6">
+                        <h2 class="text-xl font-semibold text-text-primary mb-4">收货地址</h2>
+                        <div id="address-info" class="flex items-start">
+                            <div class="mr-4 mt-1">
+                                <i class="fas fa-map-marker-alt text-primary text-xl"></i>
+                            </div>
+                            <div class="flex-1">
+                                <div class="flex items-center space-x-4 mb-2">
+                                    <span id="recipient-name" class="font-medium text-text-primary">张三</span>
+                                    <span id="recipient-phone" class="text-text-secondary">138****1234</span>
+                                </div>
+                                <p id="address-detail" class="text-text-secondary">上海市浦东新区张江高科技园区博云路2号浦软大厦11层</p>
+                            </div>
+                            <button id="change-address-btn" class="text-primary text-sm">
+                                更换地址
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- 支付方式 -->
+                    <div id="payment-method" class="bg-white border border-border rounded-lg p-6">
+                        <h2 class="text-xl font-semibold text-text-primary mb-4">支付方式</h2>
+                        <div class="space-y-3">
+                            <div id="payment-wechat" class="flex items-center p-3 border border-primary rounded-lg bg-accent">
+                                <input type="radio" id="wechat-pay" name="payment" checked class="mr-3">
+                                <label for="wechat-pay" class="flex items-center cursor-pointer">
+                                    <i class="fab fa-weixin text-green-500 text-xl mr-3"></i>
+                                    <span class="text-text-primary">微信支付</span>
+                                </label>
+                            </div>
+                            <div id="payment-alipay" class="flex items-center p-3 border border-border rounded-lg hover:border-primary hover:bg-accent transition-colors">
+                                <input type="radio" id="alipay" name="payment" class="mr-3">
+                                <label for="alipay" class="flex items-center cursor-pointer">
+                                    <i class="fab fa-alipay text-blue-500 text-xl mr-3"></i>
+                                    <span class="text-text-primary">支付宝</span>
+                                </label>
+                            </div>
+                            <div id="payment-card" class="flex items-center p-3 border border-border rounded-lg hover:border-primary hover:bg-accent transition-colors">
+                                <input type="radio" id="credit-card" name="payment" class="mr-3">
+                                <label for="credit-card" class="flex items-center cursor-pointer">
+                                    <i class="fas fa-credit-card text-text-primary text-xl mr-3"></i>
+                                    <span class="text-text-primary">银行卡支付</span>
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 右侧：订单摘要 -->
+                <div class="lg:col-span-1">
+                    <div id="order-summary" class="bg-white border border-border rounded-lg p-6 sticky top-24">
+                        <h2 class="text-xl font-semibold text-text-primary mb-4">订单摘要</h2>
+                        
+                        <div class="space-y-3 mb-6">
+                            <div class="flex justify-between text-text-secondary">
+                                <span>商品金额</span>
+                                <span id="subtotal">¥299.00</span>
+                            </div>
+                            <div class="flex justify-between text-text-secondary">
+                                <span>运费</span>
+                                <span id="shipping-fee">¥0.00</span>
+                            </div>
+                            <div class="flex justify-between text-text-secondary">
+                                <span>优惠</span>
+                                <span id="discount" class="text-red-500">-¥0.00</span>
+                            </div>
+                        </div>
+                        
+                        <div class="border-t border-border pt-4 mb-6">
+                            <div class="flex justify-between text-lg font-bold">
+                                <span>实付款</span>
+                                <span id="total-price" class="text-primary">¥299.00</span>
+                            </div>
+                        </div>
+                        
+                        <button id="submit-order-btn" class="w-full py-3 bg-primary text-white rounded-lg hover:bg-gray-800 transition-colors font-medium">
+                            提交订单
+                        </button>
+                        
+                        <div class="mt-4 text-center text-text-muted text-sm">
+                            <p>提交订单即表示您同意我们的<a href="#" class="text-primary">服务条款</a>和<a href="#" class="text-primary">隐私政策</a></p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 返回按钮
+            document.querySelector('#back-button').addEventListener('click', function() {
+                window.history.back();
+            });
+            
+            // 全局搜索
+            document.querySelector('#global-search-input').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    const keyword = e.target.value.trim();
+                    if (keyword) {
+                        window.location.href = `P-STYLE_LIST.html?search=${encodeURIComponent(keyword)}`;
+                    }
+                }
+            });
+            
+            // 支付方式选择
+            const paymentOptions = document.querySelectorAll('input[name="payment"]');
+            paymentOptions.forEach(option => {
+                option.addEventListener('change', function() {
+                    // 移除所有选中样式
+                    document.querySelectorAll('#payment-method > div').forEach(div => {
+                        div.classList.remove('border-primary', 'bg-accent');
+                        div.classList.add('border-border');
+                    });
+                    
+                    // 添加当前选中样式
+                    this.closest('div').classList.remove('border-border');
+                    this.closest('div').classList.add('border-primary', 'bg-accent');
+                });
+            });
+            
+            // 更换地址按钮
+            document.querySelector('#change-address-btn').addEventListener('click', function() {
+                console.log('更换地址功能');
+                showToast('地址管理功能开发中');
+            });
+            
+            // 提交订单按钮
+            document.querySelector('#submit-order-btn').addEventListener('click', function() {
+                // 在实际应用中，这里会提交订单数据到服务器
+                // 这里模拟提交成功后跳转到订单成功页面
+                showToast('订单提交成功');
+                setTimeout(() => {
+                    window.location.href = 'P-ORDER_SUCCESS.html';
+                }, 1500);
+            });
+            
+            // 解析URL参数
+            function getUrlParams() {
+                const params = {};
+                const queryString = window.location.search.substring(1);
+                const urlParams = new URLSearchParams(queryString);
+                
+                for(const [key, value] of urlParams.entries()) {
+                    params[key] = value;
+                }
+                return params;
+            }
+            
+            // 根据URL参数加载订单信息
+            const params = getUrlParams();
+            if (params.style_id) {
+                loadOrderDetails(params);
+            }
+            
+            // 加载订单详情的函数
+            function loadOrderDetails(params) {
+                // 在实际应用中，这里会调用API获取数据
+                // 这里使用模拟数据
+                
+                // 根据购买类型显示不同信息
+                if (params.type === 'design') {
+                    document.querySelector('#purchase-type').textContent = '购买设计图';
+                    document.querySelector('#order-item-details').style.display = 'none';
+                    document.querySelector('#order-item-price').textContent = '¥599';
+                    document.querySelector('#subtotal').textContent = '¥599.00';
+                    document.querySelector('#total-price').textContent = '¥599.00';
+                } else {
+                    // 购买样衣，显示完整信息
+                    if (params.color) {
+                        document.querySelector('#selected-color').textContent = params.color;
+                    }
+                    if (params.size) {
+                        document.querySelector('#selected-size').textContent = params.size;
+                    }
+                    if (params.quantity) {
+                        document.querySelector('#selected-quantity').textContent = params.quantity;
+                    }
+                }
+            }
+            
+            // 工具函数：显示提示消息
+            function showToast(message) {
+                const toast = document.createElement('div');
+                toast.className = 'fixed top-20 right-4 bg-primary text-white px-4 py-2 rounded-lg z-50';
+                toast.textContent = message;
+                document.body.appendChild(toast);
+                
+                setTimeout(() => {
+                    toast.remove();
+                }, 3000);
+            }
+        });
+    </script>
+</body>
+</html>

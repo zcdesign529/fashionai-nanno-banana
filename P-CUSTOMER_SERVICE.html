@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>客户服务 - 风尚集</title>
+    <script src="https://unpkg.byted-static.com/coze/space_ppt_lib/1.0.3-alpha.12/lib/tailwindcss.js"></script>
+    <script src="https://unpkg.byted-static.com/fortawesome/fontawesome-free/6.7.2/js/all.min.js" data-auto-replace-svg="nest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#000000',
+                        secondary: '#666666',
+                        accent: '#f5f5f5',
+                        border: '#e5e5e5',
+                        text: {
+                            primary: '#000000',
+                            secondary: '#666666',
+                            muted: '#999999'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .service-card {
+            transition: all 0.3s ease;
+        }
+        
+        .service-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        .wechat-button {
+            background: linear-gradient(135deg, #07C160, #06AD56);
+            transition: all 0.3s ease;
+        }
+        
+        .wechat-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(7, 193, 96, 0.3);
+        }
+        
+        .faq-item {
+            border-bottom: 1px solid #e5e5e5;
+        }
+        
+        .faq-item:last-child {
+            border-bottom: none;
+        }
+        
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+        
+        .faq-item.active .faq-answer {
+            max-height: 500px;
+        }
+        
+        .faq-item.active .faq-icon {
+            transform: rotate(180deg);
+        }
+    </style>
+</head>
+<body class="bg-white font-sans">
+    <!-- 顶部导航栏 -->
+    <header id="top-header" class="fixed top-0 left-0 right-0 bg-white border-b border-border h-16 z-50">
+        <div class="flex items-center justify-between h-full px-6">
+            <!-- Logo区域 -->
+            <div id="logo-section" class="flex items-center space-x-4">
+
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-primary rounded"></div>
+                    <span class="text-xl font-bold text-text-primary">风尚集</span>
+                </div>
+            </div>
+            
+            <!-- 全局搜索框 -->
+            <div id="global-search" class="flex-1 max-w-md mx-8">
+                <div class="relative">
+                    <input type="text" id="global-search-input" 
+                           placeholder="搜索服装款式、图案面料、模特、趋势..." 
+                           class="w-full h-10 pl-10 pr-4 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                    <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-text-muted"></i>
+                </div>
+            </div>
+            
+            <!-- 用户操作区 -->
+            <div id="user-actions" class="flex items-center space-x-4">
+                <button id="notifications-btn" class="p-2 hover:bg-accent rounded-lg transition-colors">
+                    <i class="fas fa-bell text-text-secondary"></i>
+                </button>
+                <button id="user-profile-btn" class="flex items-center space-x-2 p-2 hover:bg-accent rounded-lg transition-colors">
+                    <div class="w-8 h-8 bg-accent rounded-full flex items-center justify-center">
+                        <i class="fas fa-user text-text-muted text-sm"></i>
+                    </div>
+                    <span class="text-text-secondary text-sm">用户</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main id="main-content" class="pt-16 min-h-screen">
+        <!-- 页面头部 -->
+        <div id="page-header" class="bg-white border-b border-border px-8 py-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 id="page-title" class="text-2xl font-bold text-text-primary">客户服务</h1>
+                    <nav id="breadcrumb" class="flex items-center space-x-2 mt-2">
+                        <span class="text-text-muted text-sm">首页</span>
+                        <i class="fas fa-chevron-right text-text-muted text-xs"></i>
+                        <span class="text-text-primary text-sm">客户服务</span>
+                    </nav>
+                </div>
+            </div>
+        </div>
+
+        <!-- 客服内容区域 -->
+        <div id="service-content" class="p-8">
+            <!-- 联系客服卡片 -->
+            <div id="contact-service-card" class="bg-white border border-border rounded-lg p-8 mb-8 text-center">
+                <div class="w-20 h-20 bg-accent rounded-full flex items-center justify-center mx-auto mb-6">
+                    <i class="fas fa-headset text-3xl text-primary"></i>
+                </div>
+                <h2 id="contact-service-title" class="text-xl font-bold text-text-primary mb-4">需要帮助？联系我们的客服团队</h2>
+                <p id="contact-service-description" class="text-text-secondary mb-8 max-w-2xl mx-auto">
+                    我们的客服团队随时为您提供帮助，解答您关于产品、订单、配送等方面的问题。
+                </p>
+                <button id="wechat-chat-button" class="wechat-button text-white font-medium py-3 px-8 rounded-full flex items-center justify-center mx-auto">
+                    <i class="fab fa-weixin mr-2 text-xl"></i>
+                    <span>立即咨询（企业微信）</span>
+                </button>
+            </div>
+
+            <!-- 服务内容区域 -->
+            <div id="service-options" class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+                <!-- 服务卡片 1 -->
+                <div id="service-card-1" class="service-card bg-white border border-border rounded-lg p-6">
+                    <div class="w-12 h-12 bg-accent rounded-full flex items-center justify-center mb-4">
+                        <i class="fas fa-shopping-bag text-primary"></i>
+                    </div>
+                    <h3 id="service-title-1" class="text-lg font-semibold text-text-primary mb-2">订单咨询</h3>
+                    <p id="service-description-1" class="text-text-secondary text-sm">
+                        关于订单状态、支付问题、配送信息等咨询
+                    </p>
+                </div>
+
+                <!-- 服务卡片 2 -->
+                <div id="service-card-2" class="service-card bg-white border border-border rounded-lg p-6">
+                    <div class="w-12 h-12 bg-accent rounded-full flex items-center justify-center mb-4">
+                        <i class="fas fa-question-circle text-primary"></i>
+                    </div>
+                    <h3 id="service-title-2" class="text-lg font-semibold text-text-primary mb-2">产品咨询</h3>
+                    <p id="service-description-2" class="text-text-secondary text-sm">
+                        关于产品规格、材质、使用方法等咨询
+                    </p>
+                </div>
+
+                <!-- 服务卡片 3 -->
+                <div id="service-card-3" class="service-card bg-white border border-border rounded-lg p-6">
+                    <div class="w-12 h-12 bg-accent rounded-full flex items-center justify-center mb-4">
+                        <i class="fas fa-comment-dots text-primary"></i>
+                    </div>
+                    <h3 id="service-title-3" class="text-lg font-semibold text-text-primary mb-2">意见反馈</h3>
+                    <p id="service-description-3" class="text-text-secondary text-sm">
+                        对我们的产品和服务提出宝贵的意见和建议
+                    </p>
+                </div>
+            </div>
+
+            <!-- 常见问题区域 -->
+            <div id="faq-section" class="bg-white border border-border rounded-lg p-8">
+                <h2 id="faq-title" class="text-xl font-bold text-text-primary mb-6">常见问题</h2>
+                
+                <!-- FAQ 项目 -->
+                <div id="faq-item-1" class="faq-item py-4">
+                    <div class="faq-question flex justify-between items-center cursor-pointer">
+                        <h3 class="font-medium text-text-primary">如何查询订单状态？</h3>
+                        <i class="fas fa-chevron-down text-text-muted faq-icon transition-transform"></i>
+                    </div>
+                    <div class="faq-answer mt-3 text-text-secondary text-sm">
+                        <p>您可以通过以下步骤查询订单状态：</p>
+                        <ol class="list-decimal list-inside mt-2 space-y-1">
+                            <li>登录您的账户</li>
+                            <li>点击右上角用户头像，选择"我的订单"</li>
+                            <li>在订单列表中找到您想查询的订单，点击查看详情</li>
+                            <li>在订单详情页面，您可以看到订单的当前状态和物流信息</li>
+                        </ol>
+                    </div>
+                </div>
+                
+                <div id="faq-item-2" class="faq-item py-4">
+                    <div class="faq-question flex justify-between items-center cursor-pointer">
+                        <h3 class="font-medium text-text-primary">如何申请退换货？</h3>
+                        <i class="fas fa-chevron-down text-text-muted faq-icon transition-transform"></i>
+                    </div>
+                    <div class="faq-answer mt-3 text-text-secondary text-sm">
+                        <p>我们支持7天无理由退换货服务。申请退换货的步骤如下：</p>
+                        <ol class="list-decimal list-inside mt-2 space-y-1">
+                            <li>登录您的账户</li>
+                            <li>进入"我的订单"页面</li>
+                            <li>找到需要退换货的订单，点击"申请退换货"</li>
+                            <li>填写退换货原因和相关信息</li>
+                            <li>提交申请后，我们的客服会在24小时内与您联系</li>
+                        </ol>
+                    </div>
+                </div>
+                
+                <div id="faq-item-3" class="faq-item py-4">
+                    <div class="faq-question flex justify-between items-center cursor-pointer">
+                        <h3 class="font-medium text-text-primary">配送范围和时间是怎样的？</h3>
+                        <i class="fas fa-chevron-down text-text-muted faq-icon transition-transform"></i>
+                    </div>
+                    <div class="faq-answer mt-3 text-text-secondary text-sm">
+                        <p>我们的配送范围覆盖全国大部分地区。具体配送时间如下：</p>
+                        <ul class="list-disc list-inside mt-2 space-y-1">
+                            <li>一线城市：1-2个工作日</li>
+                            <li>二线城市：2-3个工作日</li>
+                            <li>三线及以下城市：3-5个工作日</li>
+                            <li>偏远地区：5-7个工作日</li>
+                        </ul>
+                        <p class="mt-2">节假日可能会有延迟，请您谅解。</p>
+                    </div>
+                </div>
+                
+                <div id="faq-item-4" class="faq-item py-4">
+                    <div class="faq-question flex justify-between items-center cursor-pointer">
+                        <h3 class="font-medium text-text-primary">如何获取产品的详细信息？</h3>
+                        <i class="fas fa-chevron-down text-text-muted faq-icon transition-transform"></i>
+                    </div>
+                    <div class="faq-answer mt-3 text-text-secondary text-sm">
+                        <p>您可以通过以下方式获取产品的详细信息：</p>
+                        <ul class="list-disc list-inside mt-2 space-y-1">
+                            <li>在产品详情页面查看产品描述、规格参数、材质说明等信息</li>
+                            <li>查看产品图片和视频，了解产品的外观和细节</li>
+                            <li>阅读其他用户的评价和反馈</li>
+                            <li>通过企业微信联系客服，获取更详细的产品信息</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 企业微信聊天按钮点击事件
+            document.getElementById('wechat-chat-button').addEventListener('click', function() {
+                // 这里应该是跳转到企业微信聊天窗口的逻辑
+                // 实际应用中，这里会打开企业微信的聊天链接或应用
+                console.log('打开企业微信聊天窗口');
+                // 示例：window.location.href = 'weixin://dl/business/?t=XXXXXXXXXXXX';
+                alert('即将打开企业微信聊天窗口');
+            });
+            
+            // FAQ 折叠功能
+            document.querySelectorAll('.faq-question').forEach(question => {
+                question.addEventListener('click', function() {
+                    const faqItem = this.parentElement;
+                    faqItem.classList.toggle('active');
+                });
+            });
+            
+            // 用户操作区
+            document.querySelector('#notifications-btn').addEventListener('click', function() {
+                console.log('打开通知');
+            });
+            
+            document.querySelector('#user-profile-btn').addEventListener('click', function() {
+                console.log('打开用户资料');
+            });
+            
+            // 全局搜索功能
+            document.querySelector('#global-search-input').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    console.log('全局搜索:', e.target.value);
+                    // 在实际应用中，这里会在当前页面进行搜索
+                }
+            });
+        });
+    </script>
+</body>
+</html>

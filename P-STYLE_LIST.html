@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>样衣版式中心 - 风尚集</title>
+    <script src="https://unpkg.byted-static.com/coze/space_ppt_lib/1.0.3-alpha.12/lib/tailwindcss.js"></script>
+    <script src="https://unpkg.byted-static.com/fortawesome/fontawesome-free/6.7.2/js/all.min.js" data-auto-replace-svg="nest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#000000',
+                        secondary: '#666666',
+                        accent: '#f5f5f5',
+                        border: '#e5e5e5',
+                        text: {
+                            primary: '#000000',
+                            secondary: '#666666',
+                            muted: '#999999'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .filter-active {
+            background-color: #000000;
+            color: #ffffff;
+        }
+        
+        .nav-active {
+            background-color: #f5f5f5;
+            color: #000000;
+        }
+        
+        /* 瀑布流布局 */
+        .masonry-grid {
+            column-count: 2;
+            column-gap: 24px;
+        }
+        
+        @media (min-width: 768px) {
+            .masonry-grid {
+                column-count: 3;
+            }
+        }
+        
+        @media (min-width: 1024px) {
+            .masonry-grid {
+                column-count: 4;
+            }
+        }
+        
+        @media (min-width: 1280px) {
+            .masonry-grid {
+                column-count: 5;
+            }
+        }
+        
+        .masonry-item {
+            break-inside: avoid;
+            margin-bottom: 24px;
+        }
+        
+        /* 懒加载图片样式 */
+        .lazy-image {
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .lazy-image.loaded {
+            opacity: 1;
+        }
+        
+        /* 加载指示器 */
+        #loading-indicator {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #666666;
+        }
+        
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #000000;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-white font-sans">
+    <!-- 顶部导航栏 -->
+    <header id="top-header" class="fixed top-0 left-0 right-0 bg-white border-b border-border h-16 z-50">
+        <div class="flex items-center justify-between h-full px-6">
+            <!-- Logo区域 -->
+            <div id="logo-section" class="flex items-center space-x-4">
+
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-primary rounded"></div>
+                    <span class="text-xl font-bold text-text-primary">风尚集</span>
+                </div>
+            </div>
+            
+            <!-- 全局搜索框 -->
+            <div id="global-search" class="flex-1 max-w-md mx-8">
+                <div class="relative">
+                    <input type="text" id="global-search-input" 
+                           placeholder="搜索服装款式、图案面料、模特、趋势..." 
+                           class="w-full h-10 pl-10 pr-4 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                    <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-text-muted"></i>
+                </div>
+            </div>
+            
+            <!-- 用户操作区 -->
+            <div id="user-actions" class="flex items-center space-x-4">
+                <button id="notifications-btn" class="p-2 hover:bg-accent rounded-lg transition-colors">
+                    <i class="fas fa-bell text-text-secondary"></i>
+                </button>
+                <button id="user-profile-btn" class="flex items-center space-x-2 p-2 hover:bg-accent rounded-lg transition-colors">
+                    <div class="w-8 h-8 bg-accent rounded-full flex items-center justify-center">
+                        <i class="fas fa-user text-text-muted text-sm"></i>
+                    </div>
+                    <span class="text-text-secondary text-sm">用户</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+
+    <!-- 主内容区 -->
+    <main id="main-content" class="pt-16 min-h-screen">
+        <!-- 页面头部 -->
+        <div id="page-header" class="bg-white border-b border-border px-8 py-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 id="page-title" class="text-2xl font-bold text-text-primary">服装款式素材</h1>
+                    <nav id="breadcrumb" class="flex items-center space-x-2 mt-2">
+                        <span class="text-text-muted text-sm">首页</span>
+                        <i class="fas fa-chevron-right text-text-muted text-xs"></i>
+                        <span class="text-text-primary text-sm">服装款式</span>
+                    </nav>
+                </div>
+                <div id="page-actions" class="flex items-center space-x-3">
+                    <span class="text-text-muted text-sm">共 1,248 个款式</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 工具栏区域 -->
+        <div id="toolbar" class="bg-white border-b border-border px-8 py-4">
+            <div class="flex items-center justify-between">
+                <!-- 搜索和筛选 -->
+                <div id="search-filters" class="flex items-center space-x-4">
+                    <!-- 快速搜索 -->
+                    <div class="relative">
+                        <input type="text" id="quick-search" placeholder="搜索款式名称..." 
+                               class="w-64 h-10 pl-10 pr-4 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                        <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-text-muted"></i>
+                    </div>
+                    
+                    <!-- 筛选条件 -->
+                    <div id="filter-dropdowns" class="flex items-center space-x-3">
+                        <select id="filter-style" class="h-10 px-3 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                            <option value="">风格</option>
+                            <option value="casual">休闲</option>
+                            <option value="business">商务</option>
+                            <option value="sweet">甜美</option>
+                            <option value="retro">复古</option>
+                        </select>
+                        
+                        <select id="filter-season" class="h-10 px-3 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                            <option value="">季节</option>
+                            <option value="spring">春季</option>
+                            <option value="summer">夏季</option>
+                            <option value="autumn">秋季</option>
+                            <option value="winter">冬季</option>
+                        </select>
+                        
+                        <select id="filter-category" class="h-10 px-3 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                            <option value="">主要种类</option>
+                            <option value="lazy-homewear">懒人家纺</option>
+                            <option value="petwear">宠物服</option>
+                            <option value="children">童装</option>
+                            <option value="homewear">家居服</option>
+                            <option value="canvas-bag">帆布袋</option>
+                        </select>
+                        <!-- 性别筛选 -->
+                        <select id="filter-gender" class="h-10 px-3 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                            <option value="">性别</option>
+                            <option value="male">男</option>
+                            <option value="female">女</option>
+                        </select>
+                        
+                        <!-- 尺码大小筛选 -->
+                        <select id="filter-size" class="h-10 px-3 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                            <option value="">尺码大小</option>
+                            <option value="S">S</option>
+                            <option value="M">M</option>
+                            <option value="L">L</option>
+                            <option value="XL">XL</option>
+                            <option value="XXL">XXL</option>
+                            <option value="XXXL">XXXL</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- 排序和视图 -->
+                <div id="sort-view" class="flex items-center space-x-4">
+                    <select id="sort-options" class="h-10 px-3 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                        <option value="latest">最新</option>
+                        <option value="popular">最热</option>
+                        <option value="name-asc">名称 A-Z</option>
+                        <option value="name-desc">名称 Z-A</option>
+                    </select>
+                    
+                    <div id="view-toggle" class="flex items-center space-x-2">
+                        <button id="grid-view" class="p-2 bg-accent rounded-lg">
+                            <i class="fas fa-th text-text-primary"></i>
+                        </button>
+                        <button id="list-view" class="p-2 hover:bg-accent rounded-lg transition-colors">
+                            <i class="fas fa-list text-text-muted"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 内容展示区域 -->
+        <div id="content-area" class="p-8">
+            <div id="styles-grid" class="masonry-grid">
+                <!-- 服装款式卡片 1-60 将通过JavaScript动态加载 -->
+            </div>
+            
+            <!-- 加载指示器 -->
+            <div id="loading-indicator" class="hidden">
+                <div class="loader"></div>
+                <span>加载中...</span>
+            </div>
+        </div>
+
+        <!-- 瀑布流懒加载提示 -->
+        <div id="lazy-load-hint" class="text-center py-8 text-text-muted text-sm">
+            滚动到底部加载更多内容
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 模拟数据 - 60个服装款式
+            const styleData = [
+                {
+                    id: 1,
+                    name: "简约休闲连衣裙",
+                    image: "https://s.coze.cn/image/xoOdAba23hQ/",
+                    alt: "休闲连衣裙，白色，简约设计",
+                    category: "服饰时尚",
+                    tags: ["休闲", "夏季", "童装"],
+                    description: "简约设计，舒适面料，适合日常穿着和休闲场合",
+                    isFavorite: false
+                },
+                {
+                    id: 2,
+                    name: "经典商务西装",
+                    image: "https://s.coze.cn/image/Hu8py7bh9us/",
+                    alt: "商务西装外套，黑色，正式设计",
+                    category: "服饰时尚",
+                    tags: ["商务", "四季", "懒人家纺"],
+                    description: "经典剪裁，高品质面料，适合正式场合和商务活动",
+                    isFavorite: true
+                },
+                {
+                    id: 3,
+                    name: "甜美蕾丝公主裙",
+                    image: "https://s.coze.cn/image/RF6-sE67d8k/",
+                    alt: "甜美公主裙，粉色，蕾丝设计",
+                    category: "服饰时尚",
+                    tags: ["甜美", "春季", "童装"],
+                    description: "蕾丝装饰，甜美设计，适合派对和特殊场合穿着",
+                    isFavorite: false
+                },
+                {
+                    id: 4,
+                    name: "复古格纹大衣",
+                    image: "https://s.coze.cn/image/aYB7CyeKrtY/",
+                    alt: "复古格纹外套，棕色，经典设计",
+                    category: "服饰时尚",
+                    tags: ["复古", "冬季", "懒人家纺"],
+                    description: "经典格纹图案，保暖面料，复古风格设计",
+                    isFavorite: false
+                },
+                {
+                    id: 5,
+                    name: "基础款纯棉T恤",
+                    image: "https://s.coze.cn/image/BWRpa_XW7vQ/",
+                    alt: "简约T恤，灰色，基础款",
+                    category: "服饰时尚",
+                    tags: ["休闲", "夏季", "童装"],
+                    description: "纯棉材质，舒适透气，百搭基础款设计",
+                    isFavorite: false
+                },
+                {
+                    id: 6,
+                    name: "舒适家居服套装",
+                    image: "https://s.coze.cn/image/2-y6E_OrT0M/",
+                    alt: "家居服套装，蓝色，舒适设计",
+                    category: "服饰时尚",
+                    tags: ["休闲", "四季", "家居服"],
+                    description: "柔软面料，宽松设计，适合居家穿着",
+                    isFavorite: false
+                },
+                {
+                    id: 7,
+                    name: "小型犬保暖外套",
+                    image: "https://s.coze.cn/image/whl8d7TE7Ao/",
+                    alt: "宠物服装，小型犬，保暖设计",
+                    category: "服饰时尚",
+                    tags: ["休闲", "冬季", "宠物服"],
+                    description: "专为小型犬设计，保暖舒适，可爱造型",
+                    isFavorite: false
+                },
+                {
+                    id: 8,
+                    name: "简约帆布袋",
+                    image: "https://s.coze.cn/image/cI7igY5wlkU/",
+                    alt: "帆布袋，简约设计，多用途",
+                    category: "服饰时尚",
+                    tags: ["休闲", "四季", "帆布袋"],
+                    description: "环保材质，大容量设计，适合日常使用",
+                    isFavorite: false
+                },
+                {
+                    id: 9,
+                    name: "温暖针织开衫",
+                    image: "https://s.coze.cn/image/rtDW0u0KcG8/",
+                    alt: "秋季针织衫，米色，温暖设计",
+                    category: "服饰时尚",
+                    tags: ["休闲", "秋季", "外套"],
+                    description: "柔软针织，温暖舒适，适合秋季穿着",
+                    isFavorite: false
+                },
+                {
+                    id: 10,
+                    name: "免烫商务衬衫",
+                    image: "https://s.coze.cn/image/dvol7DyMLVo/",
+                    alt: "商务衬衫，白色，正式设计",
+                    category: "服饰时尚",
+                    tags: ["商务", "四季", "懒人家纺"],
+                    description: "免烫处理，挺括有型，适合商务场合",
+                    isFavorite: false
+                },
+                // 添加更多数据，总共60个
+                {
+                    id: 11,
+                    name: "运动休闲卫衣",
+                    image: "https://s.coze.cn/image/jwhL6zXjozY/",
+                    alt: "运动休闲卫衣，灰色，宽松版型",
+                    category: "服饰时尚",
+                    tags: ["休闲", "运动", "四季"],
+                    description: "宽松版型，舒适面料，适合运动和日常休闲",
+                    isFavorite: false
+                },
+                {
+                    id: 12,
+                    name: "牛仔背带裤",
+                    image: "https://s.coze.cn/image/wzPOSeiVS8w/",
+                    alt: "牛仔背带裤，蓝色，复古风格",
+                    category: "服饰时尚",
+                    tags: ["休闲", "复古", "四季"],
+                    description: "经典牛仔材质，背带设计，复古时尚",
+                    isFavorite: false
+                },
+                {
+                    id: 13,
+                    name: "波西米亚连衣裙",
+                    image: "https://s.coze.cn/image/xZl4gY4rc4w/",
+                    alt: "波西米亚连衣裙，印花，度假风",
+                    category: "服饰时尚",
+                    tags: ["甜美", "夏季", "度假"],
+                    description: "印花设计，轻盈面料，适合度假和夏季穿着",
+                    isFavorite: false
+                },
+                {
+                    id: 14,
+                    name: "飞行员夹克",
+                    image: "https://s.coze.cn/image/GjEkXI2hZoU/",
+                    alt: "飞行员夹克，卡其色，休闲风格",
+                    category: "服饰时尚",
+                    tags: ["休闲", "秋季", "外套"],
+                    description: "经典飞行员款式，保暖舒适，时尚百搭",
+                    isFavorite: false
+                },
+                {
+                    id: 15,
+                    name: "高腰阔腿裤",
+                    image: "https://s.coze.cn/image/9MGkWORTXtA/",
+                    alt: "高腰阔腿裤，黑色，显瘦设计",
+                    category: "服饰时尚",
+                    tags: ["商务", "休闲", "四季"],
+                    description: "高腰设计，阔腿版型，修饰腿型，显瘦百搭",
+                    isFavorite: false
+                },
+                {
+                    id: 16,
+                    name: "针织毛衣",
+                    image: "https://s.coze.cn/image/sn2252V4sjY/",
+                    alt: "针织毛衣，米色，宽松版型",
+                    category: "服饰时尚",
+                    tags: ["休闲", "冬季", "保暖"],
+                    description: "柔软针织面料，宽松版型，保暖舒适",
+                    isFavorite: false
+                },
+                {
+                    id: 17,
+                    name: "碎花连衣裙",
+                    image: "https://s.coze.cn/image/a4QYGl4yM1Q/",
+                    alt: "碎花连衣裙，粉色，春季新款",
+                    category: "服饰时尚",
+                    tags: ["甜美", "春季", "女装"],
+                    description: "清新碎花图案，轻盈面料，春季必备单品",
+                    isFavorite: false
+                },
+                {
+                    id: 18,
+                    name: "工装裤",
+                    image: "https://s.coze.cn/image/wKHM4MDSqiY/",
+                    alt: "工装裤，军绿色，多口袋设计",
+                    category: "服饰时尚",
+                    tags: ["休闲", "中性", "四季"],
+                    description: "多口袋设计，实用功能性强，时尚百搭",
+                    isFavorite: false
+                },
+                {
+                    id: 19,
+                    name: "雪纺衬衫",
+                    image: "https://s.coze.cn/image/3hipj76ukdQ/",
+                    alt: "雪纺衬衫，白色，透视效果",
+                    category: "服饰时尚",
+                    tags: ["甜美", "夏季", "女装"],
+                    description: "轻盈雪纺材质，透视效果，优雅时尚",
+                    isFavorite: false
+                },
+                {
+                    id: 20,
+                    name: "风衣外套",
+                    image: "https://s.coze.cn/image/t-6SSNeUnCc/",
+                    alt: "风衣外套，卡其色，经典版型",
+                    category: "服饰时尚",
+                    tags: ["商务", "春秋", "外套"],
+                    description: "经典风衣版型，百搭时尚，适合春秋季节",
+                    isFavorite: false
+                },
+                {
+                    id: 21,
+                    name: "连帽卫衣",
+                    image: "https://s.coze.cn/image/2nnoQFX3ZwU/",
+                    alt: "连帽卫衣，黑色，街头风格",
+                    category: "服饰时尚",
+                    tags: ["休闲", "街头", "四季"],
+                    description: "经典连帽设计，舒适面料，街头时尚必备",
+                    isFavorite: false
+                },
+                {
+                    id: 22,
+                    name: "百褶裙",
+                    image: "https://s.coze.cn/image/y-lEf9ll94k/",
+                    alt: "百褶裙，黑色，学院风",
+                    category: "服饰时尚",
+                    tags: ["甜美", "学院风", "四季"],
+                    description: "经典百褶设计，学院风格，百搭时尚",
+                    isFavorite: false
+                },
+                {
+                    id: 23,
+                    name: "皮夹克",
+                    image: "https://s.coze.cn/image/kuJIBiVEZlY/",
+                    alt: "皮夹克，黑色，朋克风格",
+                    category: "服饰时尚",
+                    tags: ["朋克", "秋季", "外套"],
+                    description: "经典皮夹克，朋克风格，时尚百搭",
+                    isFavorite: false
+                },
+                {
+                    id: 24,
+                    name: "吊带连衣裙",
+                    image: "https://s.coze.cn/image/hsGLlhxYRoc/",
+                    alt: "吊带连衣裙，红色，性感风格",
+                    category: "服饰时尚",
+                    tags: ["性感", "夏季", "女装"],
+                    description: "吊带设计，性感时尚，适合夏季穿着",
+                    isFavorite: false
+                },
+                {
+                    id: 25,
+                    name: "西装裤",
+                    image: "https://s.coze.cn/image/vJZ9gQNNvB0/",
+                    alt: "西装裤，灰色，修身版型",
+                    category: "服饰时尚",
+                    tags: ["商务", "修身", "四季"],
+                    description: "修身版型，适合商务场合，百搭时尚",
+                    isFavorite: false
+                },
+                {
+                    id: 26,
+                    name: "卫衣连衣裙",
+                    image: "https://s.coze.cn/image/_ft4esod6lc/",
+                    alt: "卫衣连衣裙，灰色，休闲风格",
+                    category: "服饰时尚",
+                    tags: ["休闲", "舒适", "四季"],
+                    description: "卫衣材质，连衣裙设计，舒适时尚",
+                    isFavorite: false
+                },
+                {
+                    id: 27,
+                    name: "牛仔外套",
+                    image: "https://s.coze.cn/image/uEP5CYM8lOY/",
+                    alt: "牛仔外套，蓝色，经典款式",
+                    category: "服饰时尚",
+                    tags: ["休闲", "经典", "四季"],
+                    description: "经典牛仔外套，百搭时尚，适合各种场合",
+                    isFavorite: false
+                },
+                {
+                    id: 28,
+                    name: "蕾丝上衣",
+                    image: "https://s.coze.cn/image/PsVdVLODpMs/",
+                    alt: "蕾丝上衣，白色，甜美风格",
+                    category: "服饰时尚",
+                    tags: ["甜美", "夏季", "女装"],
+                    description: "蕾丝材质，甜美风格，适合约会和派对",
+                    isFavorite: false
+                },
+                {
+                    id: 29,
+                    name: "运动裤",
+                    image: "https://s.coze.cn/image/fHbafYTCIic/",
+                    alt: "运动裤，黑色，宽松版型",
+                    category: "服饰时尚",
+                    tags: ["运动", "休闲", "四季"],
+                    description: "宽松版型，舒适面料，适合运动和日常休闲",
+                    isFavorite: false
+                },
+                {
+                    id: 30,
+                    name: "针织开衫",
+                    image: "https://s.coze.cn/image/np9FbTjBL7Q/",
+                    alt: "针织开衫，米色，薄款",
+                    category: "服饰时尚",
+                    tags: ["休闲", "春秋", "百搭"],
+                    description: "薄款针织开衫，适合春秋季节，百搭时尚",
+                    isFavorite: false
+                },
+                {
+                    id: 31,
+                    name: "阔腿牛仔裤",
+                    image: "https://s.coze.cn/image/Y5Viqh1uNxc/",
+                    alt: "阔腿牛仔裤，蓝色，复古风格",
+                    category: "服饰时尚",
+                    tags: ["休闲", "复古", "四季"],
+                    description: "阔腿版型，复古风格，修饰腿型",
+                    isFavorite: false
+                },
+                {
+                    id: 32,
+                    name: "抹胸连衣裙",
+                    image: "https://s.coze.cn/image/uv3OVUD6h30/",
+                    alt: "抹胸连衣裙，黑色，性感风格",
+                    category: "服饰时尚",
+                    tags: ["性感", "夏季", "派对"],
+                    description: "抹胸设计，性感时尚，适合派对和特殊场合",
+                    isFavorite: false
+                },
+                {
+                    id: 33,
+                    name: "棒球服",
+                    image: "https://s.coze.cn/image/XERB82rVGbE/",
+                    alt: "棒球服，蓝色，运动风格",
+                    category: "服饰时尚",
+                    tags: ["运动", "休闲", "春秋"],
+                    description: "经典棒球服款式，运动风格，时尚百搭",
+                    isFavorite: false
+                },
+                {
+                    id: 34,
+                    name: "高腰牛仔裤",
+                    image: "https://s.coze.cn/image/eQslTxDpr_A/",
+                    alt: "高腰牛仔裤，蓝色，修身版型",
+                    category: "服饰时尚",
+                    tags: ["休闲", "修身", "四季"],
+                    description: "高腰设计，修身版型，修饰腿型",
+                    isFavorite: false
+                },
+                {
+                    id: 35,
+                    name: "真丝衬衫",
+                    image: "https://s.coze.cn/image/HMM2eU2UdNo/",
+                    alt: "真丝衬衫，白色，优雅风格",
+                    category: "服饰时尚",
+                    tags: ["商务", "优雅", "四季"],
+                    description: "真丝材质，优雅风格，适合商务和正式场合",
+                    isFavorite: false
+                },
+                {
+                    id: 36,
+                    name: "羽绒服",
+                    image: "https://s.coze.cn/image/Nt6B9cukT2o/",
+                    alt: "羽绒服，白色，保暖设计",
+                    category: "服饰时尚",
+                    tags: ["冬季", "保暖", "外套"],
+                    description: "高品质羽绒填充，保暖舒适，时尚设计",
+                    isFavorite: false
+                },
+                {
+                    id: 37,
+                    name: "连体裤",
+                    image: "https://s.coze.cn/image/WpUUwwWE_-o/",
+                    alt: "连体裤，黑色，时尚设计",
+                    category: "服饰时尚",
+                    tags: ["时尚", "连体", "四季"],
+                    description: "连体设计，时尚感强，适合各种场合",
+                    isFavorite: false
+                },
+                {
+                    id: 38,
+                    name: "毛衣背心",
+                    image: "https://s.coze.cn/image/-MKmb6P7Mss/",
+                    alt: "毛衣背心，灰色，学院风",
+                    category: "服饰时尚",
+                    tags: ["学院风", "春秋", "百搭"],
+                    description: "针织背心，学院风格，适合春秋季节",
+                    isFavorite: false
+                },
+                {
+                    id: 39,
+                    name: "喇叭裤",
+                    image: "https://s.coze.cn/image/BsydWD9Wg5E/",
+                    alt: "喇叭裤，蓝色，复古风格",
+                    category: "服饰时尚",
+                    tags: ["复古", "喇叭裤", "四季"],
+                    description: "喇叭裤版型，复古风格，修饰腿型",
+                    isFavorite: false
+                },
+                {
+                    id: 40,
+                    name: "短款外套",
+                    image: "https://s.coze.cn/image/ZBn-eZ9h2IU/",
+                    alt: "短款外套，黑色，时尚设计",
+                    category: "服饰时尚",
+                    tags: ["时尚", "短款", "春秋"],
+                    description: "短款设计，时尚感强，适合春秋季节",
+                    isFavorite: false
+                },
+                {
+                    id: 41,
+                    name: "T恤连衣裙",
+                    image: "https://s.coze.cn/image/130-Njsx6AM/",
+                    alt: "T恤连衣裙，白色，休闲风格",
+                    category: "服饰时尚",
+                    tags: ["休闲", "舒适", "夏季"],
+                    description: "T恤材质，连衣裙设计，舒适休闲",
+                    isFavorite: false
+                },
+                {
+                    id: 42,
+                    name: "毛呢外套",
+                    image: "https://s.coze.cn/image/Nf3qmrVV9Ms/",
+                    alt: "毛呢外套，灰色，冬季款式",
+                    category: "服饰时尚",
+                    tags: ["冬季", "保暖", "外套"],
+                    description: "毛呢材质，保暖舒适，适合冬季穿着",
+                    isFavorite: false
+                },
+                {
+                    id: 43,
+                    name: "吊带背心",
+                    image: "https://s.coze.cn/image/IovtutSgX2E/",
+                    alt: "吊带背心，黑色，基础款",
+                    category: "服饰时尚",
+                    tags: ["基础款", "夏季", "内搭"],
+                    description: "基础款吊带背心，适合夏季和内搭",
+                    isFavorite: false
+                },
+                {
+                    id: 44,
+                    name: "哈伦裤",
+                    image: "https://s.coze.cn/image/31ZwFWP4LW4/",
+                    alt: "哈伦裤，灰色，宽松版型",
+                    category: "服饰时尚",
+                    tags: ["休闲", "宽松", "四季"],
+                    description: "哈伦裤版型，宽松舒适，时尚百搭",
+                    isFavorite: false
+                },
+                {
+                    id: 45,
+                    name: "蕾丝连衣裙",
+                    image: "https://s.coze.cn/image/7Cx2TNUp3LA/",
+                    alt: "蕾丝连衣裙，白色，甜美风格",
+                    category: "服饰时尚",
+                    tags: ["甜美", "蕾丝", "派对"],
+                    description: "蕾丝材质，甜美风格，适合派对和约会",
+                    isFavorite: false
+                },
+                {
+                    id: 46,
+                    name: "棉服",
+                    image: "https://s.coze.cn/image/oY5GMJp-vaw/",
+                    alt: "棉服，军绿色，冬季款式",
+                    category: "服饰时尚",
+                    tags: ["冬季", "保暖", "外套"],
+                    description: "棉质填充，保暖舒适，适合冬季穿着",
+                    isFavorite: false
+                },
+                {
+                    id: 47,
+                    name: "衬衫裙",
+                    image: "https://s.coze.cn/image/8eNmJ_YQMnc/",
+                    alt: "衬衫裙，白色，简约风格",
+                    category: "服饰时尚",
+                    tags: ["简约", "衬衫裙", "四季"],
+                    description: "衬衫式连衣裙，简约风格，百搭时尚",
+                    isFavorite: false
+                },
+                {
+                    id: 48,
+                    name: "针织帽衫",
+                    image: "https://s.coze.cn/image/PDng_SpTmjE/",
+                    alt: "针织帽衫，灰色，休闲风格",
+                    category: "服饰时尚",
+                    tags: ["休闲", "针织", "春秋"],
+                    description: "针织材质，连帽设计，休闲舒适",
+                    isFavorite: false
+                },
+                {
+                    id: 49,
+                    name: "铅笔裤",
+                    image: "https://s.coze.cn/image/RnW5kX-PL5Q/",
+                    alt: "铅笔裤，黑色，修身版型",
+                    category: "服饰时尚",
+                    tags: ["修身", "铅笔裤", "四季"],
+                    description: "修身铅笔裤版型，修饰腿型，百搭时尚",
+                    isFavorite: false
+                },
+                {
+                    id: 50,
+                    name: "短外套",
+                    image: "https://s.coze.cn/image/AKV-b6f6c_E/",
+                    alt: "短外套，红色，时尚设计",
+                    category: "服饰时尚",
+                    tags: ["时尚", "短款", "春秋"],
+                    description: "短款设计，时尚感强，适合春秋季节",
+                    isFavorite: false
+                },
+                {
+                    id: 51,
+                    name: "运动连衣裙",
+                    image: "https://s.coze.cn/image/cXlxOy8_a7g/",
+                    alt: "运动连衣裙，黑色，休闲风格",
+                    category: "服饰时尚",
+                    tags: ["运动", "休闲", "夏季"],
+                    description: "运动材质，连衣裙设计，舒适休闲",
+                    isFavorite: false
+                },
+                {
+                    id: 52,
+                    name: "风衣",
+                    image: "https://s.coze.cn/image/5i3mcHlUa8I/",
+                    alt: "风衣，卡其色，经典款式",
+                    category: "服饰时尚",
+                    tags: ["经典", "风衣", "春秋"],
+                    description: "经典风衣款式，百搭时尚，适合春秋季节",
+                    isFavorite: false
+                },
+                {
+                    id: 53,
+                    name: "针织连衣裙",
+                    image: "https://s.coze.cn/image/fceFOmnePbc/",
+                    alt: "针织连衣裙，米色，修身版型",
+                    category: "服饰时尚",
+                    tags: ["针织", "修身", "春秋"],
+                    description: "针织材质，修身版型，适合春秋季节",
+                    isFavorite: false
+                },
+                {
+                    id: 54,
+                    name: "休闲裤",
+                    image: "https://s.coze.cn/image/v45KjQUWV7k/",
+                    alt: "休闲裤，卡其色，宽松版型",
+                    category: "服饰时尚",
+                    tags: ["休闲", "宽松", "四季"],
+                    description: "宽松版型，舒适面料，适合日常休闲",
+                    isFavorite: false
+                },
+                {
+                    id: 55,
+                    name: "雪纺连衣裙",
+                    image: "https://s.coze.cn/image/n48VWUsqY1E/",
+                    alt: "雪纺连衣裙，粉色，甜美风格",
+                    category: "服饰时尚",
+                    tags: ["甜美", "雪纺", "夏季"],
+                    description: "雪纺材质，甜美风格，适合夏季穿着",
+                    isFavorite: false
+                },
+                {
+                    id: 56,
+                    name: "夹克",
+                    image: "https://s.coze.cn/image/iIsQ2c9UgPQ/",
+                    alt: "夹克，黑色，时尚设计",
+                    category: "服饰时尚",
+                    tags: ["时尚", "夹克", "春秋"],
+                    description: "时尚夹克设计，适合春秋季节，百搭时尚",
+                    isFavorite: false
+                },
+                {
+                    id: 57,
+                    name: "背带裙",
+                    image: "https://s.coze.cn/image/PWA3QjTbcNs/",
+                    alt: "背带裙，蓝色，学院风",
+                    category: "服饰时尚",
+                    tags: ["学院风", "背带裙", "春秋"],
+                    description: "背带设计，学院风格，适合春秋季节",
+                    isFavorite: false
+                },
+                {
+                    id: 58,
+                    name: "卫衣",
+                    image: "https://s.coze.cn/image/qMGmkNkUWjI/",
+                    alt: "卫衣，灰色，宽松版型",
+                    category: "服饰时尚",
+                    tags: ["休闲", "宽松", "四季"],
+                    description: "宽松版型，舒适面料，适合日常休闲",
+                    isFavorite: false
+                },
+                {
+                    id: 59,
+                    name: "阔腿裤",
+                    image: "https://s.coze.cn/image/8xaqSdBXnJ4/",
+                    alt: "阔腿裤，白色，夏季款式",
+                    category: "服饰时尚",
+                    tags: ["休闲", "阔腿", "夏季"],
+                    description: "阔腿版型，轻盈面料，适合夏季穿着",
+                    isFavorite: false
+                },
+                {
+                    id: 60,
+                    name: "连衣裙",
+                    image: "https://s.coze.cn/image/FQQxBkJR6Bc/",
+                    alt: "连衣裙，黑色，简约设计",
+                    category: "服饰时尚",
+                    tags: ["简约", "连衣裙", "四季"],
+                    description: "简约设计，百搭时尚，适合各种场合",
+                    isFavorite: false
+                }
+            ];
+            
+            const stylesGrid = document.getElementById('styles-grid');
+            const loadingIndicator = document.getElementById('loading-indicator');
+            let currentPage = 1;
+            const itemsPerPage = 20;
+            let isLoading = false;
+            
+            // 初始化加载第一页
+            loadItems(1);
+            
+            // 监听滚动事件，实现懒加载
+            window.addEventListener('scroll', function() {
+                if (isLoading) return;
+                
+                const scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
+                const scrollHeight = document.documentElement.scrollHeight || document.body.scrollHeight;
+                const clientHeight = document.documentElement.clientHeight || window.innerHeight;
+                
+                // 当滚动到距离底部100px时，加载下一页
+                if (scrollTop + clientHeight >= scrollHeight - 100) {
+                    const totalPages = Math.ceil(styleData.length / itemsPerPage);
+                    if (currentPage < totalPages) {
+                        loadItems(currentPage + 1);
+                    }
+                }
+            });
+            
+            // 加载指定页的数据
+            function loadItems(page) {
+                isLoading = true;
+                loadingIndicator.classList.remove('hidden');
+                
+                // 模拟网络请求延迟
+                setTimeout(() => {
+                    const startIndex = (page - 1) * itemsPerPage;
+                    const endIndex = Math.min(startIndex + itemsPerPage, styleData.length);
+                    const itemsToLoad = styleData.slice(startIndex, endIndex);
+                    
+                    itemsToLoad.forEach(item => {
+                        const card = createStyleCard(item);
+                        stylesGrid.appendChild(card);
+                    });
+                    
+                    // 初始化新加载项的图片懒加载
+                    initLazyLoad();
+                    
+                    currentPage = page;
+                    isLoading = false;
+                    loadingIndicator.classList.add('hidden');
+                    
+                    // 如果已经加载完所有数据，隐藏加载提示
+                    if (endIndex >= styleData.length) {
+                        document.getElementById('lazy-load-hint').textContent = '已加载全部内容';
+                    }
+                }, 500);
+            }
+            
+            // 创建服装款式卡片
+            function createStyleCard(item) {
+                const card = document.createElement('div');
+                card.className = 'masonry-item style-card bg-white border border-border rounded-lg overflow-hidden card-hover cursor-pointer';
+                card.dataset.styleId = item.id;
+                
+                const tagsHtml = item.tags.map(tag => 
+                    `<span class="px-2 py-1 bg-accent text-text-secondary text-xs rounded">${tag}</span>`
+                ).join('');
+                
+                card.innerHTML = `
+                    <div class="relative">
+                        <img data-src="${item.image}" 
+                             alt="${item.alt}" 
+                             data-category="${item.category}"
+                             class="w-full h-64 object-cover lazy-image">
+                        <button class="absolute top-3 right-3 w-8 h-8 bg-white bg-opacity-80 rounded-full flex items-center justify-center hover:bg-opacity-100 transition-all">
+                            <i class="far fa-heart text-text-muted hover:text-red-500 ${item.isFavorite ? 'fas text-red-500' : 'far'}"></i>
+                        </button>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-medium text-text-primary mb-2">${item.name}</h3>
+                        <div class="flex flex-wrap gap-1 mb-3">
+                            ${tagsHtml}
+                        </div>
+                        <p class="text-text-muted text-sm line-clamp-2">${item.description}</p>
+                    </div>
+                `;
+                
+                // 添加点击事件
+                card.addEventListener('click', function(e) {
+                    // 如果点击的是收藏按钮，不触发卡片点击
+                    if (e.target.closest('button')) return;
+                    
+                    const styleId = this.dataset.styleId;
+                    window.location.href = `P-STYLE_DETAIL.html?id=${styleId}`;
+                });
+                
+                // 添加收藏按钮点击事件
+                const favoriteBtn = card.querySelector('button');
+                favoriteBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const icon = this.querySelector('i');
+                    
+                    if (icon.classList.contains('far')) {
+                        icon.classList.remove('far');
+                        icon.classList.add('fas');
+                        icon.classList.add('text-red-500');
+                        console.log('收藏成功');
+                    } else {
+                        icon.classList.remove('fas');
+                        icon.classList.add('far');
+                        icon.classList.remove('text-red-500');
+                        console.log('取消收藏');
+                    }
+                });
+                
+                return card;
+            }
+            
+            // 初始化图片懒加载
+            function initLazyLoad() {
+                const lazyImages = document.querySelectorAll('.lazy-image:not(.loaded)');
+                
+                const imageObserver = new IntersectionObserver((entries, observer) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            const img = entry.target;
+                            const src = img.getAttribute('data-src');
+                            
+                            if (src) {
+                                img.src = src;
+                                img.classList.add('loaded');
+                            }
+                            
+                            observer.unobserve(img);
+                        }
+                    });
+                });
+                
+                lazyImages.forEach(img => {
+                    imageObserver.observe(img);
+                });
+            }
+            
+            // 筛选功能
+            document.querySelectorAll('#filter-dropdowns select').forEach(select => {
+                select.addEventListener('change', function() {
+                    console.log('筛选条件变更:', select.id, select.value);
+                    // 在实际应用中，这里会触发数据重新加载
+                    resetAndLoadItems();
+                });
+            });
+            
+            // 快速搜索功能
+            document.querySelector('#quick-search').addEventListener('input', function(e) {
+                console.log('快速搜索关键词:', e.target.value);
+                // 在实际应用中，这里会触发实时搜索
+                resetAndLoadItems();
+            });
+            
+            // 全局搜索功能
+            document.querySelector('#global-search-input').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    console.log('全局搜索:', e.target.value);
+                    // 在实际应用中，这里会在当前页面进行搜索
+                    resetAndLoadItems();
+                }
+            });
+            
+            // 排序功能
+            document.querySelector('#sort-options').addEventListener('change', function(e) {
+                console.log('排序方式:', e.target.value);
+                // 在实际应用中，这里会重新排序显示结果
+                resetAndLoadItems();
+            });
+            
+            // 视图切换功能
+            document.querySelector('#grid-view').addEventListener('click', function() {
+                this.classList.add('bg-accent');
+                document.querySelector('#list-view').classList.remove('bg-accent');
+                console.log('切换到网格视图');
+            });
+            
+            document.querySelector('#list-view').addEventListener('click', function() {
+                this.classList.add('bg-accent');
+                document.querySelector('#grid-view').classList.remove('bg-accent');
+                console.log('切换到列表视图');
+            });
+            
+            // 用户操作区
+            document.querySelector('#notifications-btn').addEventListener('click', function() {
+                console.log('打开通知');
+            });
+            
+            document.querySelector('#user-profile-btn').addEventListener('click', function() {
+                console.log('打开用户资料');
+            });
+            
+            // 重置并重新加载数据
+            function resetAndLoadItems() {
+                stylesGrid.innerHTML = '';
+                currentPage = 0;
+                loadItems(1);
+            }
+        });
+    </script>
+</body>
+</html>

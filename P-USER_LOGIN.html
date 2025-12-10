@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户登录 - 风尚集</title>
+    <script src="https://unpkg.byted-static.com/coze/space_ppt_lib/1.0.3-alpha.12/lib/tailwindcss.js"></script>
+    <script src="https://unpkg.byted-static.com/fortawesome/fontawesome-free/6.7.2/js/all.min.js" data-auto-replace-svg="nest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#000000',
+                        secondary: '#666666',
+                        accent: '#f5f5f5',
+                        border: '#e5e5e5',
+                        text: {
+                            primary: '#000000',
+                            secondary: '#666666',
+                            muted: '#999999'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .form-input:focus {
+            border-color: #000000;
+            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.2);
+        }
+        
+        .btn-primary {
+            background-color: #000000;
+            color: white;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-primary:hover {
+            background-color: #333333;
+        }
+        
+        .btn-secondary {
+            background-color: #f5f5f5;
+            color: #000000;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-secondary:hover {
+            background-color: #e5e5e5;
+        }
+    </style>
+</head>
+<body class="bg-white font-sans min-h-screen">
+    <!-- 顶部导航栏 -->
+    <header id="top-header" class="fixed top-0 left-0 right-0 bg-white border-b border-border h-16 z-50">
+        <div class="flex items-center justify-between h-full px-6">
+            <!-- Logo区域 -->
+            <div id="logo-section" class="flex items-center space-x-4">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-primary rounded"></div>
+                    <span class="text-xl font-bold text-text-primary">风尚集</span>
+                </div>
+            </div>
+            
+            <!-- 导航链接 -->
+            <div id="nav-links" class="hidden md:flex items-center space-x-6">
+                <a href="P-STYLE_LIST.html" class="text-text-secondary hover:text-text-primary transition-colors">首页</a>
+                <a href="P-STYLE_LIST.html" class="text-text-secondary hover:text-text-primary transition-colors">服装款式</a>
+                <a href="#" class="text-text-secondary hover:text-text-primary transition-colors">素材库</a>
+                <a href="#" class="text-text-secondary hover:text-text-primary transition-colors">关于我们</a>
+            </div>
+            
+            <!-- 用户操作区 -->
+            <div id="user-actions" class="flex items-center space-x-4">
+                <a href="P-USER_REGISTER.html" id="register-btn" class="text-text-secondary hover:text-text-primary transition-colors">注册</a>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main id="main-content" class="pt-24 pb-16 px-4 md:px-8 flex justify-center">
+        <div id="login-container" class="w-full max-w-md bg-white rounded-lg shadow-lg p-8">
+            <div id="login-header" class="text-center mb-8">
+                <h1 id="login-title" class="text-2xl font-bold text-text-primary mb-2">欢迎回来</h1>
+                <p id="login-subtitle" class="text-text-muted">登录您的账号，继续探索风尚集</p>
+            </div>
+            
+            <!-- 登录表单 -->
+            <form id="login-form" class="space-y-6">
+                <!-- 用户名/邮箱 -->
+                <div id="username-email-field" class="space-y-2">
+                    <label for="username-email" class="block text-sm font-medium text-text-secondary">用户名或邮箱</label>
+                    <input 
+                        type="text" 
+                        id="username-email" 
+                        name="username-email" 
+                        placeholder="请输入用户名或邮箱" 
+                        class="form-input w-full h-12 px-4 border border-border rounded-lg focus:outline-none"
+                        required
+                    >
+                </div>
+                
+                <!-- 密码 -->
+                <div id="password-field" class="space-y-2">
+                    <div class="flex items-center justify-between">
+                        <label for="password" class="block text-sm font-medium text-text-secondary">密码</label>
+                        <a href="#" id="forgot-password" class="text-sm text-primary hover:underline">忘记密码？</a>
+                    </div>
+                    <input 
+                        type="password" 
+                        id="password" 
+                        name="password" 
+                        placeholder="请输入密码" 
+                        class="form-input w-full h-12 px-4 border border-border rounded-lg focus:outline-none"
+                        required
+                    >
+                </div>
+                
+                <!-- 记住我 -->
+                <div id="remember-me-field" class="flex items-center space-x-2">
+                    <input 
+                        type="checkbox" 
+                        id="remember-me" 
+                        name="remember-me" 
+                        class="mt-1"
+                    >
+                    <label for="remember-me" class="text-sm text-text-secondary">
+                        记住我
+                    </label>
+                </div>
+                
+                <!-- 登录按钮 -->
+                <button 
+                    type="submit" 
+                    id="login-button" 
+                    class="btn-primary w-full h-12 rounded-lg font-medium"
+                >
+                    登录
+                </button>
+                
+                <!-- 邮箱登录是唯一的登录方式 -->
+                
+                <!-- 注册账号 -->
+                <div id="register-link" class="text-center">
+                    <span class="text-text-secondary">还没有账号？</span>
+                    <a href="P-USER_REGISTER.html" class="text-primary hover:underline font-medium">立即注册</a>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const loginForm = document.getElementById('login-form');
+            
+            loginForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // 获取表单数据
+                const usernameEmail = document.getElementById('username-email').value;
+                const password = document.getElementById('password').value;
+                const rememberMe = document.getElementById('remember-me').checked;
+                
+                // 简单的表单验证
+                if (!usernameEmail || !password) {
+                    alert('请填写所有必填字段');
+                    return;
+                }
+                
+                // 模拟登录请求
+                console.log('登录信息:', { usernameEmail, password, rememberMe });
+                
+                // 登录成功后跳转到首页
+                window.location.href = 'P-STYLE_LIST.html';
+            });
+            
+            // 仅支持邮箱登录，已移除第三方登录选项
+            
+            // 忘记密码链接点击事件
+            document.getElementById('forgot-password').addEventListener('click', function(e) {
+                e.preventDefault();
+                console.log('忘记密码');
+                // 实际应用中会跳转到忘记密码页面
+                alert('忘记密码功能暂未实现');
+            });
+        });
+    </script>
+</body>
+</html>

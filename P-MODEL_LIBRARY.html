@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>模特素材库 - 风尚集</title>
+    <script src="https://unpkg.byted-static.com/coze/space_ppt_lib/1.0.3-alpha.12/lib/tailwindcss.js"></script>
+    <script src="https://unpkg.byted-static.com/fortawesome/fontawesome-free/6.7.2/js/all.min.js" data-auto-replace-svg="nest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#000000',
+                        secondary: '#666666',
+                        accent: '#f5f5f5',
+                        border: '#e5e5e5',
+                        text: {
+                            primary: '#000000',
+                            secondary: '#666666',
+                            muted: '#999999'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .filter-active {
+            background-color: #000000;
+            color: #ffffff;
+        }
+        
+        .nav-active {
+            background-color: #f5f5f5;
+            color: #000000;
+        }
+        
+        /* 网格布局样式增强 */
+        .model-card {
+            transition: all 0.3s ease;
+        }
+        
+        .model-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+        }
+        
+        .model-card img {
+            transition: transform 0.5s ease;
+        }
+        
+        .model-card:hover img {
+            transform: scale(1.03);
+        }
+        
+        /* 懒加载图片样式 */
+        .lazy-image {
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .lazy-image.loaded {
+            opacity: 1;
+        }
+        
+        /* 加载指示器 */
+        #loading-indicator {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #666666;
+        }
+        
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #000000;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* 分页样式 */
+        .pagination-item {
+            padding: 6px 12px;
+            border: 1px solid #e5e5e5;
+            border-radius: 4px;
+            margin: 0 4px;
+            cursor: pointer;
+        }
+        
+        .pagination-item.active {
+            background-color: #000000;
+            color: #ffffff;
+            border-color: #000000;
+        }
+        
+        .pagination-item:hover:not(.active) {
+            background-color: #f5f5f5;
+        }
+    </style>
+</head>
+<body class="bg-white font-sans">
+    <!-- 顶部导航栏 -->
+    <header id="top-header" class="fixed top-0 left-0 right-0 bg-white border-b border-border h-16 z-50">
+        <div class="flex items-center justify-between h-full px-6">
+            <!-- Logo区域 -->
+            <div id="logo-section" class="flex items-center space-x-4">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-primary rounded"></div>
+                    <span class="text-xl font-bold text-text-primary">风尚集</span>
+                </div>
+            </div>
+            
+            <!-- 全局搜索框 -->
+            <div id="global-search" class="flex-1 max-w-md mx-8">
+                <div class="relative">
+                    <input type="text" id="global-search-input" 
+                           placeholder="搜索模特、服装款式、图片素材..." 
+                           class="w-full h-10 pl-10 pr-4 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                    <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-text-muted"></i>
+                </div>
+            </div>
+            
+            <!-- 用户操作区 -->
+            <div id="user-actions" class="flex items-center space-x-4">
+                <button id="notifications-btn" class="p-2 hover:bg-accent rounded-lg transition-colors">
+                    <i class="fas fa-bell text-text-secondary"></i>
+                </button>
+                <button id="user-profile-btn" class="flex items-center space-x-2 p-2 hover:bg-accent rounded-lg transition-colors">
+                    <div class="w-8 h-8 bg-accent rounded-full flex items-center justify-center">
+                        <i class="fas fa-user text-text-muted text-sm"></i>
+                    </div>
+                    <span class="text-text-secondary text-sm">管理员</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main id="main-content" class="pt-16 min-h-screen">
+        <!-- 页面头部 -->
+        <div id="page-header" class="bg-white border-b border-border px-8 py-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 id="page-title" class="text-2xl font-bold text-text-primary">模特素材库</h1>
+                    <nav id="breadcrumb" class="flex items-center space-x-2 mt-2">
+                        <span class="text-text-muted text-sm">首页</span>
+                        <i class="fas fa-chevron-right text-text-muted text-xs"></i>
+                        <span class="text-text-primary text-sm">管理中心</span>
+                        <i class="fas fa-chevron-right text-text-muted text-xs"></i>
+                        <span class="text-text-primary text-sm">模特素材管理</span>
+                    </nav>
+                </div>
+                <div id="page-actions" class="flex items-center space-x-3">
+                    <button id="add-model-btn" class="flex items-center space-x-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-opacity-90 transition-colors">
+                        <i class="fas fa-plus"></i>
+                        <span>添加模特</span>
+                    </button>
+                    <button id="batch-actions-btn" class="flex items-center space-x-2 px-4 py-2 border border-border rounded-lg hover:bg-accent transition-colors">
+                        <i class="fas fa-ellipsis-h"></i>
+                        <span>批量操作</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 工具栏区域 -->
+        <div id="toolbar" class="bg-white border-b border-border px-8 py-4">
+            <div class="flex items-center justify-between">
+                <!-- 搜索和筛选 -->
+                <div id="search-filters" class="flex items-center space-x-4">
+                    <!-- 快速搜索 -->
+                    <div class="relative">
+                        <input type="text" id="quick-search" placeholder="搜索模特名称、标签..." 
+                               class="w-64 h-10 pl-10 pr-4 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                        <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-text-muted"></i>
+                    </div>
+                    
+                    <!-- 筛选条件 -->
+                    <div id="filter-dropdowns" class="flex items-center space-x-3">
+                        <select id="filter-gender" class="h-10 px-3 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                            <option value="">性别</option>
+                            <option value="male">男</option>
+                            <option value="female">女</option>
+                            <option value="child">儿童</option>
+                        </select>
+                        
+                        <select id="filter-body-type" class="h-10 px-3 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                            <option value="">体型</option>
+                            <option value="slim">苗条</option>
+                            <option value="athletic">运动型</option>
+                            <option value="curvy">曲线型</option>
+                            <option value="plus-size">大码</option>
+                        </select>
+                        
+                        <select id="filter-ethnicity" class="h-10 px-3 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                            <option value="">人种</option>
+                            <option value="asian">亚洲</option>
+                            <option value="caucasian">欧美</option>
+                            <option value="african">非洲</option>
+                            <option value="mixed">混血</option>
+                        </select>
+                        
+                        <select id="filter-status" class="h-10 px-3 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                            <option value="">状态</option>
+                            <option value="active">启用</option>
+                            <option value="inactive">禁用</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- 排序和视图 -->
+                <div id="sort-view" class="flex items-center space-x-4">
+                    <select id="sort-options" class="h-10 px-3 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                        <option value="latest">最新添加</option>
+                        <option value="name-asc">名称 A-Z</option>
+                        <option value="name-desc">名称 Z-A</option>
+                        <option value="popular">使用次数</option>
+                    </select>
+                    
+                    <div id="view-toggle" class="flex items-center space-x-2">
+                        <button id="grid-view" class="p-2 bg-accent rounded-lg">
+                            <i class="fas fa-th text-text-primary"></i>
+                        </button>
+                        <button id="list-view" class="p-2 hover:bg-accent rounded-lg transition-colors">
+                            <i class="fas fa-list text-text-muted"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 内容展示区域 -->
+        <div id="content-area" class="p-8">
+            <div id="models-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-6">
+                <!-- 模特素材卡片将通过JavaScript动态加载 -->
+            </div>
+            
+            <!-- 加载指示器 -->
+            <div id="loading-indicator" class="hidden">
+                <div class="loader"></div>
+                <span>加载中...</span>
+            </div>
+            
+            <!-- 分页控件 -->
+            <div id="pagination-controls" class="flex justify-between items-center mt-6">
+                <div class="text-text-muted text-sm">
+                    显示 <span id="showing-start">1</span>-<span id="showing-end">20</span> 个，共 <span id="total-items">156</span> 个
+                </div>
+                <div class="flex items-center">
+                    <button id="prev-page" class="pagination-item" disabled>
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <div id="page-numbers" class="flex">
+                        <!-- 页码将通过JavaScript动态生成 -->
+                    </div>
+                    <button id="next-page" class="pagination-item">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 瀑布流懒加载提示 -->
+        <div id="lazy-load-hint" class="text-center py-8 text-text-muted text-sm">
+            滚动到底部加载更多内容
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 模拟数据 - 模特素材数据
+            const modelData = [
+                {
+                    id: 1,
+                    name: "李明",
+                    image: "https://s.coze.cn/image/XZ5_y4fckIk/",
+                    alt: "商务风格男性模特半身照",
+                    dataCategory: "人物",
+                    gender: "male",
+                    bodyType: "athletic",
+                    ethnicity: "asian",
+                    height: "185cm",
+                    weight: "75kg",
+                    measurements: "96-80-92",
+                    addTime: "2023-06-15 10:30:00",
+                    status: "active",
+                    usageCount: 128,
+                    tags: ["商务", "成熟", "亚洲"]
+                },
+                {
+                    id: 2,
+                    name: "王芳",
+                    image: "https://s.coze.cn/image/pqvGiWrh9xQ/",
+                    alt: "时尚风格女性模特全身照",
+                    dataCategory: "人物",
+                    gender: "female",
+                    bodyType: "slim",
+                    ethnicity: "asian",
+                    height: "178cm",
+                    weight: "55kg",
+                    measurements: "86-60-88",
+                    addTime: "2023-06-14 14:20:00",
+                    status: "active",
+                    usageCount: 256,
+                    tags: ["时尚", "甜美", "亚洲"]
+                },
+                {
+                    id: 3,
+                    name: "Sarah Johnson",
+                    image: "https://s.coze.cn/image/j3MvaTZZ62I/",
+                    alt: "欧美风格女性模特写真",
+                    dataCategory: "人物",
+                    gender: "female",
+                    bodyType: "curvy",
+                    ethnicity: "caucasian",
+                    height: "180cm",
+                    weight: "62kg",
+                    measurements: "92-65-95",
+                    addTime: "2023-06-13 09:15:00",
+                    status: "active",
+                    usageCount: 189,
+                    tags: ["欧美", "性感", "曲线"]
+                },
+                {
+                    id: 4,
+                    name: "David Chen",
+                    image: "https://s.coze.cn/image/9x7hsrzy3JI/",
+                    alt: "休闲风格混血男性模特",
+                    dataCategory: "人物",
+                    gender: "male",
+                    bodyType: "slim",
+                    ethnicity: "mixed",
+                    height: "183cm",
+                    weight: "70kg",
+                    measurements: "92-78-90",
+                    addTime: "2023-06-12 16:45:00",
+                    status: "active",
+                    usageCount: 98,
+                    tags: ["休闲", "混血", "年轻"]
+                },
+                {
+                    id: 5,
+                    name: "张小明",
+                    image: "https://s.coze.cn/image/Jm17u6S7G3Q/",
+                    alt: "可爱风格亚洲儿童模特",
+                    dataCategory: "人物",
+                    gender: "child",
+                    bodyType: "slim",
+                    ethnicity: "asian",
+                    height: "120cm",
+                    weight: "25kg",
+                    measurements: "60-55-62",
+                    addTime: "2023-06-11 11:20:00",
+                    status: "active",
+                    usageCount: 156,
+                    tags: ["儿童", "可爱", "亚洲"]
+                },
+                {
+                    id: 6,
+                    name: "Emily Wilson",
+                    image: "https://s.coze.cn/image/ZjfC6-QbjOI/",
+                    alt: "运动风格欧美女性模特",
+                    dataCategory: "人物",
+                    gender: "female",
+                    bodyType: "athletic",
+                    ethnicity: "caucasian",
+                    height: "175cm",
+                    weight: "60kg",
+                    measurements: "88-62-90",
+                    addTime: "2023-06-10 13:30:00",
+                    status: "active",
+                    usageCount: 112,
+                    tags: ["运动", "健康", "欧美"]
+                },
+                {
+                    id: 7,
+                    name: "Michael Brown",
+                    image: "https://s.coze.cn/image/F3TKOJ39dWw/",
+                    alt: "肌肉风格非洲男性模特",
+                    dataCategory: "人物",
+                    gender: "male",
+                    bodyType: "athletic",
+                    ethnicity: "african",
+                    height: "190cm",
+                    weight: "85kg",
+                    measurements: "105-85-98",
+                    addTime: "2023-06-09 15:10:00",
+                    status: "active",
+                    usageCount: 87,
+                    tags: ["肌肉", "运动", "非洲"]
+                },
+                {
+                    id: 8,
+                    name: "刘婷",
+                    image: "https://s.coze.cn/image/4Y9BLYd20PA/",
+                    alt: "大码风格亚洲女性模特",
+                    dataCategory: "人物",
+                    gender: "female",
+                    bodyType: "plus-size",
+                    ethnicity: "asian",
+                    height: "170cm",
+                    weight: "75kg",
+                    measurements: "100-85-105",
+                    addTime: "2023-06-08 10:45:00",
+                    status: "inactive",
+                    usageCount: 45,
+                    tags: ["大码", "自信", "亚洲"]
+                },
+                {
+                    id: 9,
+                    name: "Tommy Lee",
+                    image: "https://s.coze.cn/image/SqMSDglZjBs/",
+                    alt: "潮流风格亚洲男性模特",
+                    dataCategory: "人物",
+                    gender: "male",
+                    bodyType: "slim",
+                    ethnicity: "asian",
+                    height: "182cm",
+                    weight: "68kg",
+                    measurements: "90-76-88",
+                    addTime: "2023-06-07 14:20:00",
+                    status: "active",
+                    usageCount: 203,
+                    tags: ["潮流", "年轻", "亚洲"]
+                },
+                {
+                    id: 10,
+                    name: "Olivia Smith",
+                    image: "https://s.coze.cn/image/jm1fs6z7GUc/",
+                    alt: "优雅风格欧美女性模特",
+                    dataCategory: "人物",
+                    gender: "female",
+                    bodyType: "slim",
+                    ethnicity: "caucasian",
+                    height: "176cm",
+                    weight: "53kg",
+                    measurements: "84-58-86",
+                    addTime: "2023-06-06 09:30:00",
+                    status: "active",
+                    usageCount: 178,
+                    tags: ["优雅", "气质", "欧美"]
+                },
+                {
+                    id: 11,
+                    name: "张伟",
+                    image: "https://s.coze.cn/image/zuZdU0U5020/",
+                    alt: "复古风格亚洲男性模特",
+                    dataCategory: "人物",
+                    gender: "male",
+                    bodyType: "athletic",
+                    ethnicity: "asian",
+                    height: "184cm",
+                    weight: "73kg",
+                    measurements: "94-79-92",
+                    addTime: "2023-06-05 16:20:00",
+                    status: "active",
+                    usageCount: 134,
+                    tags: ["复古", "成熟", "亚洲"]
+                },
+                {
+                    id: 12,
+                    name: "Sophia Garcia",
+                    image: "https://s.coze.cn/image/9TuU3mAAzPg/",
+                    alt: "混血风格女性模特写真",
+                    dataCategory: "人物",
+                    gender: "female",
+                    bodyType: "curvy",
+                    ethnicity: "mixed",
+                    height: "177cm",
+                    weight: "61kg",
+                    measurements: "90-63-93",
+                    addTime: "2023-06-04 11:10:00",
+                    status: "active",
+                    usageCount: 167,
+                    tags: ["混血", "性感", "时尚"]
+                }
+            ];
+            
+            const modelsGrid = document.getElementById('models-grid');
+            const loadingIndicator = document.getElementById('loading-indicator');
+            const prevPageBtn = document.getElementById('prev-page');
+            const nextPageBtn = document.getElementById('next-page');
+            const pageNumbers = document.getElementById('page-numbers');
+            const showingStart = document.getElementById('showing-start');
+            const showingEnd = document.getElementById('showing-end');
+            const totalItems = document.getElementById('total-items');
+            
+            let currentPage = 1;
+            const itemsPerPage = 12;
+            let isLoading = false;
+            let filteredData = [...modelData];
+            
+            // 初始化加载第一页
+            loadItems(1);
+            
+            // 上一页
+            prevPageBtn.addEventListener('click', function() {
+                if (currentPage > 1) {
+                    loadItems(currentPage - 1);
+                }
+            });
+            
+            // 下一页
+            nextPageBtn.addEventListener('click', function() {
+                const totalPages = Math.ceil(filteredData.length / itemsPerPage);
+                if (currentPage < totalPages) {
+                    loadItems(currentPage + 1);
+                }
+            });
+            
+            // 筛选功能
+            document.querySelectorAll('#filter-dropdowns select').forEach(select => {
+                select.addEventListener('change', function() {
+                    applyFilters();
+                });
+            });
+            
+            // 快速搜索功能
+            document.querySelector('#quick-search').addEventListener('input', function(e) {
+                applyFilters();
+            });
+            
+            // 全局搜索功能
+            document.querySelector('#global-search-input').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    applyFilters();
+                }
+            });
+            
+            // 排序功能
+            document.querySelector('#sort-options').addEventListener('change', function(e) {
+                sortData(e.target.value);
+                loadItems(1);
+            });
+            
+            // 视图切换功能
+            document.querySelector('#grid-view').addEventListener('click', function() {
+                this.classList.add('bg-accent');
+                this.querySelector('i').classList.add('text-text-primary');
+                this.querySelector('i').classList.remove('text-text-muted');
+                
+                document.querySelector('#list-view').classList.remove('bg-accent');
+                document.querySelector('#list-view i').classList.remove('text-text-primary');
+                document.querySelector('#list-view i').classList.add('text-text-muted');
+                
+                console.log('切换到网格视图');
+                // 实际应用中这里会切换到网格视图
+            });
+            
+            document.querySelector('#list-view').addEventListener('click', function() {
+                this.classList.add('bg-accent');
+                this.querySelector('i').classList.add('text-text-primary');
+                this.querySelector('i').classList.remove('text-text-muted');
+                
+                document.querySelector('#grid-view').classList.remove('bg-accent');
+                document.querySelector('#grid-view i').classList.remove('text-text-primary');
+                document.querySelector('#grid-view i').classList.add('text-text-muted');
+                
+                console.log('切换到列表视图');
+                // 实际应用中这里会切换到列表视图
+            });
+            
+            // 用户操作区
+            document.querySelector('#notifications-btn').addEventListener('click', function() {
+                console.log('打开通知');
+            });
+            
+            document.querySelector('#user-profile-btn').addEventListener('click', function() {
+                console.log('打开用户资料');
+            });
+            
+            // 添加模特按钮
+            document.querySelector('#add-model-btn').addEventListener('click', function() {
+                console.log('添加模特');
+                // 实际应用中这里会打开添加模特对话框
+            });
+            
+            // 批量操作按钮
+            document.querySelector('#batch-actions-btn').addEventListener('click', function() {
+                console.log('批量操作');
+                // 实际应用中这里会显示批量操作菜单
+            });
+            
+            // 监听滚动事件，实现懒加载
+            window.addEventListener('scroll', function() {
+                if (isLoading) return;
+                
+                const scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
+                const scrollHeight = document.documentElement.scrollHeight || document.body.scrollHeight;
+                const clientHeight = document.documentElement.clientHeight || window.innerHeight;
+                
+                // 当滚动到距离底部100px时，加载下一页
+                if (scrollTop + clientHeight >= scrollHeight - 100) {
+                    const totalPages = Math.ceil(filteredData.length / itemsPerPage);
+                    if (currentPage < totalPages) {
+                        loadItems(currentPage + 1);
+                    }
+                }
+            });
+            
+            // 加载指定页的数据
+            function loadItems(page) {
+                isLoading = true;
+                loadingIndicator.classList.remove('hidden');
+                
+                // 模拟网络请求延迟
+                setTimeout(() => {
+                    const startIndex = (page - 1) * itemsPerPage;
+                    const endIndex = Math.min(startIndex + itemsPerPage, filteredData.length);
+                    const itemsToLoad = filteredData.slice(startIndex, endIndex);
+                    
+                    itemsToLoad.forEach(item => {
+                        const card = createModelCard(item);
+                        modelsGrid.appendChild(card);
+                    });
+                    
+                    // 初始化新加载项的图片懒加载
+                    initLazyLoad();
+                    
+                    // 更新分页信息
+                    currentPage = page;
+                    const totalPages = Math.ceil(filteredData.length / itemsPerPage);
+                    
+                    showingStart.textContent = startIndex + 1;
+                    showingEnd.textContent = endIndex;
+                    totalItems.textContent = filteredData.length;
+                    
+                    // 更新分页按钮状态
+                    prevPageBtn.disabled = currentPage === 1;
+                    nextPageBtn.disabled = currentPage === totalPages;
+                    
+                    // 生成页码
+                    generatePageNumbers(totalPages);
+                    
+                    isLoading = false;
+                    loadingIndicator.classList.add('hidden');
+                    
+                    // 如果已经加载完所有数据，隐藏加载提示
+                    if (endIndex >= filteredData.length) {
+                        document.getElementById('lazy-load-hint').textContent = '已加载全部内容';
+                    }
+                }, 500);
+            }
+            
+            // 创建模特素材卡片
+            function createModelCard(item) {
+                const card = document.createElement('div');
+                card.className = 'model-card bg-white border border-border rounded-lg overflow-hidden card-hover cursor-pointer flex flex-col h-full';
+                card.dataset.modelId = item.id;
+                
+                const tagsHtml = item.tags.map(tag => 
+                    `<span class="px-2 py-1 bg-accent text-text-secondary text-xs rounded">${tag}</span>`
+                ).join('');
+                
+                const statusClass = item.status === 'active' 
+                    ? 'bg-green-100 text-green-800' 
+                    : 'bg-gray-100 text-gray-800';
+                
+                const statusText = item.status === 'active' ? '启用' : '禁用';
+                
+                // 性别文本映射
+                const genderMap = {
+                    'male': '男',
+                    'female': '女',
+                    'child': '儿童'
+                };
+                
+                // 体型文本映射
+                const bodyTypeMap = {
+                    'slim': '苗条',
+                    'athletic': '运动型',
+                    'curvy': '曲线型',
+                    'plus-size': '大码'
+                };
+                
+                // 人种文本映射
+                const ethnicityMap = {
+                    'asian': '亚洲',
+                    'caucasian': '欧美',
+                    'african': '非洲',
+                    'mixed': '混血'
+                };
+                
+                card.innerHTML = `
+                    <div class="relative">
+                        <img data-src="${item.image}" 
+                             alt="${item.alt}" 
+                             data-category="人物"
+                             class="w-full h-64 object-cover lazy-image">
+                        <div class="absolute top-3 right-3 flex flex-col space-y-2">
+                            <button class="edit-btn w-8 h-8 bg-white bg-opacity-80 rounded-full flex items-center justify-center hover:bg-opacity-100 transition-all" data-id="${item.id}">
+                                <i class="fas fa-edit text-text-secondary"></i>
+                            </button>
+                            <button class="delete-btn w-8 h-8 bg-white bg-opacity-80 rounded-full flex items-center justify-center hover:bg-opacity-100 transition-all" data-id="${item.id}">
+                                <i class="fas fa-trash-alt text-text-secondary"></i>
+                            </button>
+                        </div>
+                        <div class="absolute bottom-3 left-3">
+                            <span class="px-2 py-1 rounded-full text-xs ${statusClass}">${statusText}</span>
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-medium text-text-primary mb-2">${item.name}</h3>
+                        <div class="flex flex-wrap gap-1 mb-3">
+                            ${tagsHtml}
+                        </div>
+                        <div class="grid grid-cols-2 gap-2 text-text-muted text-xs mt-auto">
+                            <div><span class="text-text-secondary">性别:</span> ${genderMap[item.gender]}</div>
+                            <div><span class="text-text-secondary">体型:</span> ${bodyTypeMap[item.bodyType]}</div>
+                            <div><span class="text-text-secondary">人种:</span> ${ethnicityMap[item.ethnicity]}</div>
+                            <div><span class="text-text-secondary">身高:</span> ${item.height}</div>
+                            <div><span class="text-text-secondary">使用次数:</span> ${item.usageCount}</div>
+                            <div><span class="text-text-secondary">添加时间:</span> ${item.addTime.split(' ')[0]}</div>
+                        </div>
+                    </div>
+                `;
+                
+                // 添加点击事件
+                card.addEventListener('click', function(e) {
+                    // 如果点击的是操作按钮，不触发卡片点击
+                    if (e.target.closest('button')) return;
+                    
+                    const modelId = this.dataset.modelId;
+                    console.log('查看模特详情:', modelId);
+                    // 实际应用中这里会跳转到模特详情页面
+                });
+                
+                // 添加编辑按钮点击事件
+                const editBtn = card.querySelector('.edit-btn');
+                editBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const id = this.getAttribute('data-id');
+                    console.log('编辑模特:', id);
+                    // 实际应用中这里会打开编辑对话框
+                });
+                
+                // 添加删除按钮点击事件
+                const deleteBtn = card.querySelector('.delete-btn');
+                deleteBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const id = this.getAttribute('data-id');
+                    if (confirm('确定要删除这个模特吗？')) {
+                        console.log('删除模特:', id);
+                        // 实际应用中这里会执行删除操作
+                    }
+                });
+                
+                return card;
+            }
+            
+            // 初始化图片懒加载
+            function initLazyLoad() {
+                const lazyImages = document.querySelectorAll('.lazy-image:not(.loaded)');
+                
+                const imageObserver = new IntersectionObserver((entries, observer) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            const img = entry.target;
+                            const src = img.getAttribute('data-src');
+                            
+                            if (src) {
+                                img.src = src;
+                                img.classList.add('loaded');
+                            }
+                            
+                            observer.unobserve(img);
+                        }
+                    });
+                });
+                
+                lazyImages.forEach(img => {
+                    imageObserver.observe(img);
+                });
+            }
+            
+            // 生成页码
+            function generatePageNumbers(totalPages) {
+                pageNumbers.innerHTML = '';
+                
+                // 显示的页码数量
+                const visiblePages = 5;
+                let startPage = Math.max(1, currentPage - Math.floor(visiblePages / 2));
+                let endPage = Math.min(totalPages, startPage + visiblePages - 1);
+                
+                // 调整起始页码，确保显示足够的页码
+                if (endPage - startPage + 1 < visiblePages) {
+                    startPage = Math.max(1, endPage - visiblePages + 1);
+                }
+                
+                // 添加第一页
+                if (startPage > 1) {
+                    addPageNumber(1);
+                    if (startPage > 2) {
+                        addEllipsis();
+                    }
+                }
+                
+                // 添加中间页码
+                for (let i = startPage; i <= endPage; i++) {
+                    addPageNumber(i);
+                }
+                
+                // 添加最后一页
+                if (endPage < totalPages) {
+                    if (endPage < totalPages - 1) {
+                        addEllipsis();
+                    }
+                    addPageNumber(totalPages);
+                }
+            }
+            
+            // 添加页码
+            function addPageNumber(page) {
+                const pageNumber = document.createElement('div');
+                pageNumber.className = `pagination-item ${currentPage === page ? 'active' : ''}`;
+                pageNumber.textContent = page;
+                
+                pageNumber.addEventListener('click', function() {
+                    // 清空当前内容
+                    modelsGrid.innerHTML = '';
+                    // 重新加载指定页
+                    loadItems(page);
+                });
+                
+                pageNumbers.appendChild(pageNumber);
+            }
+            
+            // 添加省略号
+            function addEllipsis() {
+                const ellipsis = document.createElement('div');
+                ellipsis.className = 'pagination-item';
+                ellipsis.textContent = '...';
+                ellipsis.style.cursor = 'default';
+                ellipsis.style.backgroundColor = 'transparent';
+                
+                pageNumbers.appendChild(ellipsis);
+            }
+            
+            // 应用筛选条件
+            function applyFilters() {
+                const searchKeyword = document.querySelector('#quick-search').value.toLowerCase();
+                const globalSearchKeyword = document.querySelector('#global-search-input').value.toLowerCase();
+                const genderFilter = document.querySelector('#filter-gender').value;
+                const bodyTypeFilter = document.querySelector('#filter-body-type').value;
+                const ethnicityFilter = document.querySelector('#filter-ethnicity').value;
+                const statusFilter = document.querySelector('#filter-status').value;
+                
+                filteredData = modelData.filter(item => {
+                    // 搜索筛选
+                    const matchesSearch = 
+                        (searchKeyword === '' || 
+                         item.name.toLowerCase().includes(searchKeyword) || 
+                         item.tags.some(tag => tag.toLowerCase().includes(searchKeyword))) &&
+                        (globalSearchKeyword === '' || 
+                         item.name.toLowerCase().includes(globalSearchKeyword) || 
+                         item.tags.some(tag => tag.toLowerCase().includes(globalSearchKeyword)));
+                    
+                    // 性别筛选
+                    const matchesGender = genderFilter === '' || item.gender === genderFilter;
+                    
+                    // 体型筛选
+                    const matchesBodyType = bodyTypeFilter === '' || item.bodyType === bodyTypeFilter;
+                    
+                    // 人种筛选
+                    const matchesEthnicity = ethnicityFilter === '' || item.ethnicity === ethnicityFilter;
+                    
+                    // 状态筛选
+                    const matchesStatus = statusFilter === '' || item.status === statusFilter;
+                    
+                    return matchesSearch && matchesGender && matchesBodyType && matchesEthnicity && matchesStatus;
+                });
+                
+                // 清空当前内容
+                modelsGrid.innerHTML = '';
+                // 重新加载数据
+                loadItems(1);
+            }
+            
+            // 排序数据
+            function sortData(sortBy) {
+                switch (sortBy) {
+                    case 'latest':
+                        filteredData.sort((a, b) => new Date(b.addTime) - new Date(a.addTime));
+                        break;
+                    case 'name-asc':
+                        filteredData.sort((a, b) => a.name.localeCompare(b.name));
+                        break;
+                    case 'name-desc':
+                        filteredData.sort((a, b) => b.name.localeCompare(a.name));
+                        break;
+                    case 'popular':
+                        filteredData.sort((a, b) => b.usageCount - a.usageCount);
+                        break;
+                    default:
+                        break;
+                }
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,875 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图案素材管理库 - 风尚集</title>
+    <script src="https://s.coze.cn/image/ZWBeA-HCk9s/"></script>
+    <script src="https://s.coze.cn/image/fQcF-SPI-B0/" data-auto-replace-svg="nest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#000000',
+                        secondary: '#666666',
+                        accent: '#f5f5f5',
+                        border: '#e5e5e5',
+                        text: {
+                            primary: '#000000',
+                            secondary: '#666666',
+                            muted: '#999999'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .filter-active {
+            background-color: #000000;
+            color: #ffffff;
+        }
+        
+        .nav-active {
+            background-color: #f5f5f5;
+            color: #000000;
+        }
+        
+        /* 瀑布流布局 */
+        .masonry-grid {
+            column-count: 2;
+            column-gap: 24px;
+        }
+        
+        @media (min-width: 768px) {
+            .masonry-grid {
+                column-count: 3;
+            }
+        }
+        
+        @media (min-width: 1024px) {
+            .masonry-grid {
+                column-count: 4;
+            }
+        }
+        
+        @media (min-width: 1280px) {
+            .masonry-grid {
+                column-count: 5;
+            }
+        }
+        
+        .masonry-item {
+            break-inside: avoid;
+            margin-bottom: 24px;
+        }
+        
+        /* 懒加载图片样式 */
+        .lazy-image {
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .lazy-image.loaded {
+            opacity: 1;
+        }
+        
+        /* 加载指示器 */
+        #loading-indicator {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #666666;
+        }
+        
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #000000;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* 分页样式 */
+        .pagination-item {
+            padding: 6px 12px;
+            border: 1px solid #e5e5e5;
+            border-radius: 4px;
+            margin: 0 4px;
+            cursor: pointer;
+        }
+        
+        .pagination-item.active {
+            background-color: #000000;
+            color: #ffffff;
+            border-color: #000000;
+        }
+        
+        .pagination-item:hover:not(.active) {
+            background-color: #f5f5f5;
+        }
+    </style>
+</head>
+<body class="bg-white font-sans">
+    <!-- 顶部导航栏 -->
+    <header id="top-header" class="fixed top-0 left-0 right-0 bg-white border-b border-border h-16 z-50">
+        <div class="flex items-center justify-between h-full px-6">
+            <!-- Logo区域 -->
+            <div id="logo-section" class="flex items-center space-x-4">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-primary rounded"></div>
+                    <span class="text-xl font-bold text-text-primary">风尚集</span>
+                </div>
+            </div>
+            
+            <!-- 全局搜索框 -->
+            <div id="global-search" class="flex-1 max-w-md mx-8">
+                <div class="relative">
+                    <input type="text" id="global-search-input" 
+                           placeholder="搜索图片素材、服装款式、模特..." 
+                           class="w-full h-10 pl-10 pr-4 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                    <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-text-muted"></i>
+                </div>
+            </div>
+            
+            <!-- 用户操作区 -->
+            <div id="user-actions" class="flex items-center space-x-4">
+                <button id="notifications-btn" class="p-2 hover:bg-accent rounded-lg transition-colors">
+                    <i class="fas fa-bell text-text-secondary"></i>
+                </button>
+                <button id="user-profile-btn" class="flex items-center space-x-2 p-2 hover:bg-accent rounded-lg transition-colors">
+                    <div class="w-8 h-8 bg-accent rounded-full flex items-center justify-center">
+                        <i class="fas fa-user text-text-muted text-sm"></i>
+                    </div>
+                    <span class="text-text-secondary text-sm">管理员</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main id="main-content" class="pt-16 min-h-screen">
+        <!-- 页面头部 -->
+        <div id="page-header" class="bg-white border-b border-border px-8 py-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 id="page-title" class="text-2xl font-bold text-text-primary">图案素材管理库</h1>
+                    <nav id="breadcrumb" class="flex items-center space-x-2 mt-2">
+                        <span class="text-text-muted text-sm">首页</span>
+                        <i class="fas fa-chevron-right text-text-muted text-xs"></i>
+                        <span class="text-text-primary text-sm">管理中心</span>
+                        <i class="fas fa-chevron-right text-text-muted text-xs"></i>
+                        <span class="text-text-primary text-sm">图案素材管理</span>
+                    </nav>
+                </div>
+                <div id="page-actions" class="flex items-center space-x-3">
+                    <button id="upload-image-btn" class="flex items-center space-x-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-opacity-90 transition-colors">
+                        <i class="fas fa-upload"></i>
+                        <span>上传图片</span>
+                    </button>
+                    <button id="batch-actions-btn" class="flex items-center space-x-2 px-4 py-2 border border-border rounded-lg hover:bg-accent transition-colors">
+                        <i class="fas fa-ellipsis-h"></i>
+                        <span>批量操作</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 工具栏区域 -->
+        <div id="toolbar" class="bg-white border-b border-border px-8 py-4">
+            <div class="flex items-center justify-between">
+                <!-- 搜索和筛选 -->
+                <div id="search-filters" class="flex items-center space-x-4">
+                    <!-- 快速搜索 -->
+                    <div class="relative">
+                        <input type="text" id="quick-search" placeholder="搜索图片名称、标签..." 
+                               class="w-64 h-10 pl-10 pr-4 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                        <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-text-muted"></i>
+                    </div>
+                    
+                    <!-- 筛选条件 -->
+                    <div id="filter-dropdowns" class="flex items-center space-x-3">
+                        <select id="filter-category" class="h-10 px-3 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                            <option value="">图案类别</option>
+                            <option value="floral">花卉图案</option>
+                            <option value="geometric">几何图案</option>
+                            <option value="animal">动物图案</option>
+                            <option value="abstract">抽象图案</option>
+                            <option value="ethnic">民族图案</option>
+                        </select>
+                        
+                        <select id="filter-format" class="h-10 px-3 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                            <option value="">图片格式</option>
+                            <option value="jpg">JPG</option>
+                            <option value="png">PNG</option>
+                            <option value="webp">WebP</option>
+                            <option value="svg">SVG</option>
+                        </select>
+                        
+                        <select id="filter-orientation" class="h-10 px-3 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                            <option value="">横竖版</option>
+                            <option value="horizontal">横版</option>
+                            <option value="vertical">竖版</option>
+                            <option value="square">方形</option>
+                        </select>
+                        
+                        <select id="filter-status" class="h-10 px-3 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                            <option value="">状态</option>
+                            <option value="active">启用</option>
+                            <option value="inactive">禁用</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- 排序和视图 -->
+                <div id="sort-view" class="flex items-center space-x-4">
+                    <select id="sort-options" class="h-10 px-3 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                        <option value="latest">最新上传</option>
+                        <option value="name-asc">名称 A-Z</option>
+                        <option value="name-desc">名称 Z-A</option>
+                        <option value="size-asc">尺寸从小到大</option>
+                        <option value="size-desc">尺寸从大到小</option>
+                    </select>
+                    
+                    <div id="view-toggle" class="flex items-center space-x-2">
+                        <button id="grid-view" class="p-2 bg-accent rounded-lg">
+                            <i class="fas fa-th text-text-primary"></i>
+                        </button>
+                        <button id="list-view" class="p-2 hover:bg-accent rounded-lg transition-colors">
+                            <i class="fas fa-list text-text-muted"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 内容展示区域 -->
+        <div id="content-area" class="p-8">
+            <div id="images-grid" class="masonry-grid">
+                <!-- 图片素材卡片将通过JavaScript动态加载 -->
+            </div>
+            
+            <!-- 加载指示器 -->
+            <div id="loading-indicator" class="hidden">
+                <div class="loader"></div>
+                <span>加载中...</span>
+            </div>
+            
+            <!-- 分页控件 -->
+            <div id="pagination-controls" class="flex justify-between items-center mt-6">
+                <div class="text-text-muted text-sm">
+                    显示 <span id="showing-start">1</span>-<span id="showing-end">20</span> 张，共 <span id="total-items">568</span> 张
+                </div>
+                <div class="flex items-center">
+                    <button id="prev-page" class="pagination-item" disabled>
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <div id="page-numbers" class="flex">
+                        <!-- 页码将通过JavaScript动态生成 -->
+                    </div>
+                    <button id="next-page" class="pagination-item">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 瀑布流懒加载提示 -->
+        <div id="lazy-load-hint" class="text-center py-8 text-text-muted text-sm">
+            滚动到底部加载更多内容
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 模拟数据 - 图片素材数据
+            const imageData = [
+                {
+                    id: 1,
+                    name: "时尚女装模特图",
+                    image: "https://s.coze.cn/image/JF55K4EL7wE/",
+                    alt: "时尚女装模特展示图，白色连衣裙",
+                    category: "时尚服饰",
+                    format: "jpg",
+                    orientation: "vertical",
+                    size: "2MB",
+                    dimensions: "1080x1920",
+                    uploadTime: "2023-06-15 10:30:00",
+                    status: "active",
+                    tags: ["女装", "连衣裙", "夏季"]
+                },
+                {
+                    id: 2,
+                    name: "商务男装展示",
+                    image: "https://s.coze.cn/image/Te_5nxN2z7c/",
+                    alt: "商务男装模特展示，黑色西装",
+                    category: "时尚服饰",
+                    format: "jpg",
+                    orientation: "vertical",
+                    size: "3MB",
+                    dimensions: "1080x1920",
+                    uploadTime: "2023-06-14 14:20:00",
+                    status: "active",
+                    tags: ["男装", "西装", "商务"]
+                },
+                {
+                    id: 3,
+                    name: "甜美童装设计",
+                    image: "https://s.coze.cn/image/d2AFU-jW96U/",
+                    alt: "甜美童装模特展示，粉色公主裙",
+                    category: "时尚服饰",
+                    format: "jpg",
+                    orientation: "vertical",
+                    size: "2.5MB",
+                    dimensions: "1080x1920",
+                    uploadTime: "2023-06-13 09:15:00",
+                    status: "active",
+                    tags: ["童装", "公主裙", "甜美"]
+                },
+                {
+                    id: 4,
+                    name: "复古格纹面料",
+                    image: "https://s.coze.cn/image/Jp4ocWQbpxI/",
+                    alt: "复古格纹面料图案，棕色系",
+                    category: "面料图案",
+                    format: "png",
+                    orientation: "square",
+                    size: "1.8MB",
+                    dimensions: "1000x1000",
+                    uploadTime: "2023-06-12 16:45:00",
+                    status: "active",
+                    tags: ["格纹", "复古", "面料"]
+                },
+                {
+                    id: 5,
+                    name: "简约T恤设计",
+                    image: "https://s.coze.cn/image/48YmfBcSZGU/",
+                    alt: "简约T恤设计图，灰色基础款",
+                    category: "时尚服饰",
+                    format: "jpg",
+                    orientation: "vertical",
+                    size: "2.2MB",
+                    dimensions: "1080x1920",
+                    uploadTime: "2023-06-11 11:20:00",
+                    status: "active",
+                    tags: ["T恤", "基础款", "休闲"]
+                },
+                {
+                    id: 6,
+                    name: "家居服套装",
+                    image: "https://s.coze.cn/image/GDKNfAn5R2s/",
+                    alt: "舒适家居服套装展示，蓝色系",
+                    category: "时尚服饰",
+                    format: "jpg",
+                    orientation: "vertical",
+                    size: "2.7MB",
+                    dimensions: "1080x1920",
+                    uploadTime: "2023-06-10 13:30:00",
+                    status: "active",
+                    tags: ["家居服", "舒适", "套装"]
+                },
+                {
+                    id: 7,
+                    name: "宠物服装展示",
+                    image: "https://s.coze.cn/image/osZ-wPYxRgk/",
+                    alt: "小型犬保暖外套展示图",
+                    category: "时尚服饰",
+                    format: "jpg",
+                    orientation: "vertical",
+                    size: "2.1MB",
+                    dimensions: "1080x1920",
+                    uploadTime: "2023-06-09 15:10:00",
+                    status: "active",
+                    tags: ["宠物服", "小型犬", "保暖"]
+                },
+                {
+                    id: 8,
+                    name: "简约帆布袋设计",
+                    image: "https://s.coze.cn/image/HLDEPEbivoc/",
+                    alt: "简约帆布袋设计图，多用途",
+                    category: "时尚服饰",
+                    format: "png",
+                    orientation: "square",
+                    size: "1.9MB",
+                    dimensions: "1000x1000",
+                    uploadTime: "2023-06-08 10:45:00",
+                    status: "inactive",
+                    tags: ["帆布袋", "简约", "环保"]
+                },
+                {
+                    id: 9,
+                    name: "针织面料纹理",
+                    image: "https://s.coze.cn/image/eI9Hqz8N5hI/",
+                    alt: "针织面料纹理细节图，米色",
+                    category: "面料图案",
+                    format: "jpg",
+                    orientation: "horizontal",
+                    size: "2.3MB",
+                    dimensions: "1920x1080",
+                    uploadTime: "2023-06-07 14:20:00",
+                    status: "active",
+                    tags: ["针织", "面料", "纹理"]
+                },
+                {
+                    id: 10,
+                    name: "商务衬衫设计",
+                    image: "https://s.coze.cn/image/IY9WgGYv93M/",
+                    alt: "免烫商务衬衫设计图，白色",
+                    category: "时尚服饰",
+                    format: "jpg",
+                    orientation: "vertical",
+                    size: "2.6MB",
+                    dimensions: "1080x1920",
+                    uploadTime: "2023-06-06 09:30:00",
+                    status: "active",
+                    tags: ["衬衫", "商务", "免烫"]
+                },
+                {
+                    id: 11,
+                    name: "时尚背景场景",
+                    image: "https://s.coze.cn/image/zmFY1usmzqg/",
+                    alt: "时尚摄影背景场景图，灰色调",
+                    category: "场景背景",
+                    format: "jpg",
+                    orientation: "horizontal",
+                    size: "3.2MB",
+                    dimensions: "1920x1080",
+                    uploadTime: "2023-06-05 16:20:00",
+                    status: "active",
+                    tags: ["背景", "场景", "灰色"]
+                },
+                {
+                    id: 12,
+                    name: "牛仔面料纹理",
+                    image: "https://s.coze.cn/image/IkLfOV9qgeo/",
+                    alt: "牛仔面料纹理细节图，蓝色",
+                    category: "面料图案",
+                    format: "jpg",
+                    orientation: "square",
+                    size: "2.0MB",
+                    dimensions: "1000x1000",
+                    uploadTime: "2023-06-04 11:10:00",
+                    status: "active",
+                    tags: ["牛仔", "面料", "纹理"]
+                }
+            ];
+            
+            const imagesGrid = document.getElementById('images-grid');
+            const loadingIndicator = document.getElementById('loading-indicator');
+            const prevPageBtn = document.getElementById('prev-page');
+            const nextPageBtn = document.getElementById('next-page');
+            const pageNumbers = document.getElementById('page-numbers');
+            const showingStart = document.getElementById('showing-start');
+            const showingEnd = document.getElementById('showing-end');
+            const totalItems = document.getElementById('total-items');
+            
+            let currentPage = 1;
+            const itemsPerPage = 12;
+            let isLoading = false;
+            let filteredData = [...imageData];
+            
+            // 初始化加载第一页
+            loadItems(1);
+            
+            // 上一页
+            prevPageBtn.addEventListener('click', function() {
+                if (currentPage > 1) {
+                    loadItems(currentPage - 1);
+                }
+            });
+            
+            // 下一页
+            nextPageBtn.addEventListener('click', function() {
+                const totalPages = Math.ceil(filteredData.length / itemsPerPage);
+                if (currentPage < totalPages) {
+                    loadItems(currentPage + 1);
+                }
+            });
+            
+            // 筛选功能
+            document.querySelectorAll('#filter-dropdowns select').forEach(select => {
+                select.addEventListener('change', function() {
+                    applyFilters();
+                });
+            });
+            
+            // 快速搜索功能
+            document.querySelector('#quick-search').addEventListener('input', function(e) {
+                applyFilters();
+            });
+            
+            // 全局搜索功能
+            document.querySelector('#global-search-input').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    applyFilters();
+                }
+            });
+            
+            // 排序功能
+            document.querySelector('#sort-options').addEventListener('change', function(e) {
+                sortData(e.target.value);
+                loadItems(1);
+            });
+            
+            // 视图切换功能
+            document.querySelector('#grid-view').addEventListener('click', function() {
+                this.classList.add('bg-accent');
+                this.querySelector('i').classList.add('text-text-primary');
+                this.querySelector('i').classList.remove('text-text-muted');
+                
+                document.querySelector('#list-view').classList.remove('bg-accent');
+                document.querySelector('#list-view i').classList.remove('text-text-primary');
+                document.querySelector('#list-view i').classList.add('text-text-muted');
+                
+                console.log('切换到网格视图');
+                // 实际应用中这里会切换到网格视图
+            });
+            
+            document.querySelector('#list-view').addEventListener('click', function() {
+                this.classList.add('bg-accent');
+                this.querySelector('i').classList.add('text-text-primary');
+                this.querySelector('i').classList.remove('text-text-muted');
+                
+                document.querySelector('#grid-view').classList.remove('bg-accent');
+                document.querySelector('#grid-view i').classList.remove('text-text-primary');
+                document.querySelector('#grid-view i').classList.add('text-text-muted');
+                
+                console.log('切换到列表视图');
+                // 实际应用中这里会切换到列表视图
+            });
+            
+            // 用户操作区
+            document.querySelector('#notifications-btn').addEventListener('click', function() {
+                console.log('打开通知');
+            });
+            
+            document.querySelector('#user-profile-btn').addEventListener('click', function() {
+                console.log('打开用户资料');
+            });
+            
+            // 上传图片按钮
+            document.querySelector('#upload-image-btn').addEventListener('click', function() {
+                console.log('上传图片');
+                // 实际应用中这里会打开上传对话框
+            });
+            
+            // 批量操作按钮
+            document.querySelector('#batch-actions-btn').addEventListener('click', function() {
+                console.log('批量操作');
+                // 实际应用中这里会显示批量操作菜单
+            });
+            
+            // 监听滚动事件，实现懒加载
+            window.addEventListener('scroll', function() {
+                if (isLoading) return;
+                
+                const scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
+                const scrollHeight = document.documentElement.scrollHeight || document.body.scrollHeight;
+                const clientHeight = document.documentElement.clientHeight || window.innerHeight;
+                
+                // 当滚动到距离底部100px时，加载下一页
+                if (scrollTop + clientHeight >= scrollHeight - 100) {
+                    const totalPages = Math.ceil(filteredData.length / itemsPerPage);
+                    if (currentPage < totalPages) {
+                        loadItems(currentPage + 1);
+                    }
+                }
+            });
+            
+            // 加载指定页的数据
+            function loadItems(page) {
+                isLoading = true;
+                loadingIndicator.classList.remove('hidden');
+                
+                // 模拟网络请求延迟
+                setTimeout(() => {
+                    const startIndex = (page - 1) * itemsPerPage;
+                    const endIndex = Math.min(startIndex + itemsPerPage, filteredData.length);
+                    const itemsToLoad = filteredData.slice(startIndex, endIndex);
+                    
+                    itemsToLoad.forEach(item => {
+                        const card = createImageCard(item);
+                        imagesGrid.appendChild(card);
+                    });
+                    
+                    // 初始化新加载项的图片懒加载
+                    initLazyLoad();
+                    
+                    // 更新分页信息
+                    currentPage = page;
+                    const totalPages = Math.ceil(filteredData.length / itemsPerPage);
+                    
+                    showingStart.textContent = startIndex + 1;
+                    showingEnd.textContent = endIndex;
+                    totalItems.textContent = filteredData.length;
+                    
+                    // 更新分页按钮状态
+                    prevPageBtn.disabled = currentPage === 1;
+                    nextPageBtn.disabled = currentPage === totalPages;
+                    
+                    // 生成页码
+                    generatePageNumbers(totalPages);
+                    
+                    isLoading = false;
+                    loadingIndicator.classList.add('hidden');
+                    
+                    // 如果已经加载完所有数据，隐藏加载提示
+                    if (endIndex >= filteredData.length) {
+                        document.getElementById('lazy-load-hint').textContent = '已加载全部内容';
+                    }
+                }, 500);
+            }
+            
+            // 创建图片素材卡片
+            function createImageCard(item) {
+                const card = document.createElement('div');
+                card.className = 'masonry-item image-card bg-white border border-border rounded-lg overflow-hidden card-hover cursor-pointer';
+                card.dataset.imageId = item.id;
+                
+                const tagsHtml = item.tags.map(tag => 
+                    `<span class="px-2 py-1 bg-accent text-text-secondary text-xs rounded">${tag}</span>`
+                ).join('');
+                
+                const statusClass = item.status === 'active' 
+                    ? 'bg-green-100 text-green-800' 
+                    : 'bg-gray-100 text-gray-800';
+                
+                const statusText = item.status === 'active' ? '启用' : '禁用';
+                
+                card.innerHTML = `
+                    <div class="relative">
+                        <img data-src="${item.image}" 
+                             alt="${item.alt}" 
+                             data-category="${item.category}"
+                             class="w-full aspect-[3/4] object-cover lazy-image">
+                        <div class="absolute top-3 right-3 flex flex-col space-y-2">
+                            <button class="edit-btn w-8 h-8 bg-white bg-opacity-80 rounded-full flex items-center justify-center hover:bg-opacity-100 transition-all" data-id="${item.id}">
+                                <i class="fas fa-edit text-text-secondary"></i>
+                            </button>
+                            <button class="delete-btn w-8 h-8 bg-white bg-opacity-80 rounded-full flex items-center justify-center hover:bg-opacity-100 transition-all" data-id="${item.id}">
+                                <i class="fas fa-trash-alt text-text-secondary"></i>
+                            </button>
+                        </div>
+                        <div class="absolute bottom-3 left-3">
+                            <span class="px-2 py-1 rounded-full text-xs ${statusClass}">${statusText}</span>
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-medium text-text-primary mb-2">${item.name}</h3>
+                        <div class="flex flex-wrap gap-1 mb-3">
+                            ${tagsHtml}
+                        </div>
+                        <div class="flex justify-between text-text-muted text-xs">
+                            <span>${item.format} · ${item.dimensions}</span>
+                            <span>${item.uploadTime.split(' ')[0]}</span>
+                        </div>
+                    </div>
+                `;
+                
+                // 添加点击事件
+                card.addEventListener('click', function(e) {
+                    // 如果点击的是操作按钮，不触发卡片点击
+                    if (e.target.closest('button')) return;
+                    
+                    const imageId = this.dataset.imageId;
+                    console.log('查看图片详情:', imageId);
+                    // 实际应用中这里会跳转到图片详情页面
+                });
+                
+                // 添加编辑按钮点击事件
+                const editBtn = card.querySelector('.edit-btn');
+                editBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const id = this.getAttribute('data-id');
+                    console.log('编辑图片:', id);
+                    // 实际应用中这里会打开编辑对话框
+                });
+                
+                // 添加删除按钮点击事件
+                const deleteBtn = card.querySelector('.delete-btn');
+                deleteBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const id = this.getAttribute('data-id');
+                    if (confirm('确定要删除这个图片吗？')) {
+                        console.log('删除图片:', id);
+                        // 实际应用中这里会执行删除操作
+                    }
+                });
+                
+                return card;
+            }
+            
+            // 初始化图片懒加载
+            function initLazyLoad() {
+                const lazyImages = document.querySelectorAll('.lazy-image:not(.loaded)');
+                
+                const imageObserver = new IntersectionObserver((entries, observer) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            const img = entry.target;
+                            const src = img.getAttribute('data-src');
+                            
+                            if (src) {
+                                img.src = src;
+                                img.classList.add('loaded');
+                            }
+                            
+                            observer.unobserve(img);
+}
+                    });
+                });
+                
+                lazyImages.forEach(img => {
+                    imageObserver.observe(img);
+                });
+            }
+            
+            // 生成页码
+            function generatePageNumbers(totalPages) {
+                pageNumbers.innerHTML = '';
+                
+                // 显示的页码数量
+                const visiblePages = 5;
+                let startPage = Math.max(1, currentPage - Math.floor(visiblePages / 2));
+                let endPage = Math.min(totalPages, startPage + visiblePages - 1);
+                
+                // 调整起始页码，确保显示足够的页码
+                if (endPage - startPage + 1 < visiblePages) {
+                    startPage = Math.max(1, endPage - visiblePages + 1);
+                }
+                
+                // 添加第一页
+                if (startPage > 1) {
+                    addPageNumber(1);
+                    if (startPage > 2) {
+                        addEllipsis();
+                    }
+                }
+                
+                // 添加中间页码
+                for (let i = startPage; i <= endPage; i++) {
+                    addPageNumber(i);
+                }
+                
+                // 添加最后一页
+                if (endPage < totalPages) {
+                    if (endPage < totalPages - 1) {
+                        addEllipsis();
+                    }
+                    addPageNumber(totalPages);
+                }
+            }
+            
+            // 添加页码
+            function addPageNumber(page) {
+                const pageNumber = document.createElement('div');
+                pageNumber.className = `pagination-item ${currentPage === page ? 'active' : ''}`;
+                pageNumber.textContent = page;
+                
+                pageNumber.addEventListener('click', function() {
+                    // 清空当前内容
+                    imagesGrid.innerHTML = '';
+                    // 重新加载指定页
+                    loadItems(page);
+                });
+                
+                pageNumbers.appendChild(pageNumber);
+            }
+            
+            // 添加省略号
+            function addEllipsis() {
+                const ellipsis = document.createElement('div');
+                ellipsis.className = 'pagination-item';
+                ellipsis.textContent = '...';
+                ellipsis.style.cursor = 'default';
+                ellipsis.style.backgroundColor = 'transparent';
+                
+                pageNumbers.appendChild(ellipsis);
+            }
+            
+            // 应用筛选条件
+            function applyFilters() {
+                const searchKeyword = document.querySelector('#quick-search').value.toLowerCase();
+                const globalSearchKeyword = document.querySelector('#global-search-input').value.toLowerCase();
+                const categoryFilter = document.querySelector('#filter-category').value;
+                const formatFilter = document.querySelector('#filter-format').value;
+                const orientationFilter = document.querySelector('#filter-orientation').value;
+                const statusFilter = document.querySelector('#filter-status').value;
+                
+                filteredData = imageData.filter(item => {
+                    // 搜索筛选
+                    const matchesSearch = 
+                        (searchKeyword === '' || 
+                         item.name.toLowerCase().includes(searchKeyword) || 
+                         item.tags.some(tag => tag.toLowerCase().includes(searchKeyword))) &&
+                        (globalSearchKeyword === '' || 
+                         item.name.toLowerCase().includes(globalSearchKeyword) || 
+                         item.tags.some(tag => tag.toLowerCase().includes(globalSearchKeyword)));
+                    
+                    // 类别筛选
+                    const matchesCategory = categoryFilter === '' || item.category === categoryFilter;
+                    
+                    // 格式筛选
+                    const matchesFormat = formatFilter === '' || item.format === formatFilter;
+                    
+                    // 横竖版筛选
+                    const matchesOrientation = orientationFilter === '' || item.orientation === orientationFilter;
+                    
+                    // 状态筛选
+                    const matchesStatus = statusFilter === '' || item.status === statusFilter;
+                    
+                    return matchesSearch && matchesCategory && matchesFormat && matchesOrientation && matchesStatus;
+                });
+                
+                // 清空当前内容
+                imagesGrid.innerHTML = '';
+                // 重新加载数据
+                loadItems(1);
+            }
+            
+            // 排序数据
+            function sortData(sortBy) {
+                switch (sortBy) {
+                    case 'latest':
+                        filteredData.sort((a, b) => new Date(b.uploadTime) - new Date(a.uploadTime));
+                        break;
+                    case 'name-asc':
+                        filteredData.sort((a, b) => a.name.localeCompare(b.name));
+                        break;
+                    case 'name-desc':
+                        filteredData.sort((a, b) => b.name.localeCompare(a.name));
+                        break;
+                    case 'size-asc':
+                        // 模拟按文件大小排序，实际应用中应该使用真实的文件大小数值
+                        filteredData.sort((a, b) => parseInt(a.size) - parseInt(b.size));
+                        break;
+                    case 'size-desc':
+                        // 模拟按文件大小排序，实际应用中应该使用真实的文件大小数值
+                        filteredData.sort((a, b) => parseInt(b.size) - parseInt(a.size));
+                        break;
+                    default:
+                        break;
+                }
+            }
+        });
+    </script>
+</body>
+</html>

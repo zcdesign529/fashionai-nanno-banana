@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>样衣版式详情 - 风尚集</title>
+    <script src="https://unpkg.byted-static.com/coze/space_ppt_lib/1.0.3-alpha.12/lib/tailwindcss.js"></script>
+    <script src="https://unpkg.byted-static.com/fortawesome/fontawesome-free/6.7.2/js/all.min.js" data-auto-replace-svg="nest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#000000',
+                        secondary: '#666666',
+                        accent: '#f5f5f5',
+                        border: '#e5e5e5',
+                        text: {
+                            primary: '#000000',
+                            secondary: '#666666',
+                            muted: '#999999'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        
+        .image-zoom-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .image-zoom-content {
+            max-width: 90%;
+            max-height: 90%;
+            position: relative;
+        }
+        
+        .image-zoom-close {
+            position: absolute;
+            top: -40px;
+            right: -40px;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+        
+        .thumbnail-active {
+            border-color: #000000;
+        }
+    </style>
+</head>
+<body class="bg-white font-sans">
+    <!-- 顶部导航栏 -->
+    <header id="top-header" class="fixed top-0 left-0 right-0 bg-white border-b border-border h-16 z-50">
+        <div class="flex items-center justify-between h-full px-6">
+            <!-- Logo区域 -->
+            <div id="logo-section" class="flex items-center space-x-4">
+                <!-- 侧边栏已移除 -->
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-primary rounded"></div>
+                    <span class="text-xl font-bold text-text-primary">风尚集</span>
+                </div>
+            </div>
+            
+            <!-- 全局搜索框 -->
+            <div id="global-search" class="flex-1 max-w-md mx-8">
+                <div class="relative">
+                    <input type="text" id="global-search-input" 
+                           placeholder="搜索服装款式、图案面料、模特、趋势..." 
+                           class="w-full h-10 pl-10 pr-4 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                    <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-text-muted"></i>
+                </div>
+            </div>
+            
+            <!-- 用户操作区 -->
+            <div id="user-actions" class="flex items-center space-x-4">
+                <button id="notifications-btn" class="p-2 hover:bg-accent rounded-lg transition-colors">
+                    <i class="fas fa-bell text-text-secondary"></i>
+                </button>
+                <button id="user-profile-btn" class="flex items-center space-x-2 p-2 hover:bg-accent rounded-lg transition-colors">
+                    <div class="w-8 h-8 bg-accent rounded-full flex items-center justify-center">
+                        <i class="fas fa-user text-text-muted text-sm"></i>
+                    </div>
+                    <span class="text-text-secondary text-sm">用户</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+
+    <!-- 主内容区 -->
+    <main id="main-content" class="pt-16 min-h-screen">
+        <!-- 页面头部 -->
+        <div id="page-header" class="bg-white border-b border-border px-8 py-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <button id="back-button" class="flex items-center space-x-2 px-4 py-2 border border-border rounded-lg hover:bg-accent transition-colors">
+                        <i class="fas fa-arrow-left text-text-secondary"></i>
+                        <span class="text-text-secondary">返回</span>
+                    </button>
+                    <div>
+                        <h1 id="page-title" class="text-2xl font-bold text-text-primary">简约休闲连衣裙</h1>
+                        <nav id="breadcrumb" class="flex items-center space-x-2 mt-2">
+                            <span class="text-text-muted text-sm">首页</span>
+                            <i class="fas fa-chevron-right text-text-muted text-xs"></i>
+                            <span class="text-text-muted text-sm">样衣版式</span>
+                            <i class="fas fa-chevron-right text-text-muted text-xs"></i>
+                            <span class="text-text-primary text-sm">简约休闲连衣裙</span>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 内容展示区域 -->
+        <div id="content-area" class="p-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- 左侧：高清图片轮播/画廊 -->
+                <div id="image-gallery" class="space-y-4">
+                    <!-- 主图展示区 -->
+                    <div class="relative">
+                        <img id="main-image" 
+                             src="https://s.coze.cn/image/AzhxdEaV7f8/" 
+                             alt="简约休闲连衣裙，白色，正面视图" 
+                             data-category="服饰时尚"
+                             class="w-full h-96 object-cover rounded-lg cursor-pointer hover:opacity-90 transition-opacity">
+                        <button id="zoom-button" class="absolute top-4 right-4 w-10 h-10 bg-white bg-opacity-80 rounded-full flex items-center justify-center hover:bg-opacity-100 transition-all">
+                            <i class="fas fa-search-plus text-text-secondary"></i>
+                        </button>
+                        
+                        <!-- 图片切换按钮 -->
+                        <button id="prev-image" class="absolute left-4 top-1/2 transform -translate-y-1/2 w-10 h-10 bg-white bg-opacity-80 rounded-full flex items-center justify-center hover:bg-opacity-100 transition-all">
+                            <i class="fas fa-chevron-left text-text-secondary"></i>
+                        </button>
+                        <button id="next-image" class="absolute right-4 top-1/2 transform -translate-y-1/2 w-10 h-10 bg-white bg-opacity-80 rounded-full flex items-center justify-center hover:bg-opacity-100 transition-all">
+                            <i class="fas fa-chevron-right text-text-secondary"></i>
+                        </button>
+                    </div>
+                    
+                    <!-- 缩略图导航 -->
+                    <div id="thumbnail-nav" class="flex space-x-3 overflow-x-auto">
+                        <img src="https://s.coze.cn/image/e3LAEsq_raw/" 
+                             alt="正面视图" 
+                             data-category="服饰时尚"
+                             class="w-20 h-20 object-cover rounded-lg cursor-pointer thumbnail-active border-2 border-transparent hover:border-primary transition-colors">
+                        <img src="https://s.coze.cn/image/zLhRXwXPPKc/" 
+                             alt="侧面视图" 
+                             data-category="服饰时尚"
+                             class="w-20 h-20 object-cover rounded-lg cursor-pointer border-2 border-transparent hover:border-primary transition-colors">
+                        <img src="https://s.coze.cn/image/4Iu1h2zcb1M/" 
+                             alt="背面视图" 
+                             data-category="服饰时尚"
+                             class="w-20 h-20 object-cover rounded-lg cursor-pointer border-2 border-transparent hover:border-primary transition-colors">
+                        <img src="https://s.coze.cn/image/b4O2BEdPqD8/" 
+                             alt="细节特写" 
+                             data-category="服饰时尚"
+                             class="w-20 h-20 object-cover rounded-lg cursor-pointer border-2 border-transparent hover:border-primary transition-colors">
+                    </div>
+                </div>
+
+                <!-- 右侧：款式详细信息区 -->
+                <div id="style-details" class="space-y-6">
+                    <!-- 基本信息 -->
+                    <div class="space-y-4">
+                        <h2 class="text-xl font-semibold text-text-primary">基本信息</h2>
+                        
+                        <!-- 标签展示 -->
+                        <div class="flex flex-wrap gap-2 mb-4">
+                            <span class="px-3 py-1 bg-accent text-text-secondary text-sm rounded">休闲</span>
+                            <span class="px-3 py-1 bg-accent text-text-secondary text-sm rounded">夏季</span>
+                            <span class="px-3 py-1 bg-accent text-text-secondary text-sm rounded">连衣裙</span>
+                            <span class="px-3 py-1 bg-accent text-text-secondary text-sm rounded">纯棉</span>
+                        </div>
+                        
+                        <!-- 详细信息表格 -->
+                        <div class="space-y-3">
+                            <div class="flex justify-between py-2 border-b border-border">
+                                <span class="text-text-secondary">风格</span>
+                                <span class="text-text-primary">休闲</span>
+                            </div>
+                            <div class="flex justify-between py-2 border-b border-border">
+                                <span class="text-text-secondary">季节</span>
+                                <span class="text-text-primary">夏季</span>
+                            </div>
+                            <div class="flex justify-between py-2 border-b border-border">
+                                <span class="text-text-secondary">主要种类</span>
+                                <span class="text-text-primary">童装</span>
+                            </div>
+                            <div class="flex justify-between py-2 border-b border-border">
+                                <span class="text-text-secondary">性别</span>
+                                <span class="text-text-primary">女</span>
+                            </div>
+                            <div class="flex justify-between py-2 border-b border-border">
+                                <span class="text-text-secondary">尺码范围</span>
+                                <span class="text-text-primary">S, M, L, XL, XXL, XXXL</span>
+                            </div>
+                            <div class="flex justify-between py-2 border-b border-border">
+                                <span class="text-text-secondary">面料材质</span>
+                                <span class="text-text-primary">纯棉</span>
+                            </div>
+                            <div class="flex justify-between py-2 border-b border-border">
+                                <span class="text-text-secondary">适用性别</span>
+                                <span class="text-text-primary">女性</span>
+                            </div>
+                            <div class="flex justify-between py-2 border-b border-border">
+                                <span class="text-text-secondary">适用年龄</span>
+                                <span class="text-text-primary">18-35岁</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 购买信息 -->
+                    <div class="space-y-4 bg-accent p-5 rounded-lg">
+                        <h2 class="text-xl font-semibold text-text-primary">购买信息</h2>
+                        
+                        <!-- 价格信息 -->
+                        <div class="flex items-baseline space-x-3">
+                            <span class="text-3xl font-bold text-primary">¥299</span>
+                            <span class="text-text-muted line-through">¥399</span>
+                            <span class="px-2 py-1 bg-primary text-white text-xs rounded">7.5折</span>
+                        </div>
+                        
+                        <!-- 库存信息 -->
+                        <div class="flex items-center space-x-2">
+                            <span class="text-text-secondary">库存：</span>
+                            <span class="text-text-primary">235件</span>
+                        </div>
+                        
+                        <!-- 颜色选择 -->
+                        <div class="space-y-2">
+                            <span class="text-text-secondary">颜色：</span>
+                            <div class="flex space-x-3">
+                                <button id="color-white" class="w-10 h-10 rounded-full bg-white border-2 border-primary flex items-center justify-center">
+                                    <span class="w-6 h-6 rounded-full bg-white"></span>
+                                </button>
+                                <button id="color-blue" class="w-10 h-10 rounded-full bg-white border-2 border-transparent hover:border-primary flex items-center justify-center">
+                                    <span class="w-6 h-6 rounded-full bg-blue-500"></span>
+                                </button>
+                                <button id="color-pink" class="w-10 h-10 rounded-full bg-white border-2 border-transparent hover:border-primary flex items-center justify-center">
+                                    <span class="w-6 h-6 rounded-full bg-pink-400"></span>
+                                </button>
+                            </div>
+                        </div>
+                        
+                        <!-- 尺码选择 -->
+                        <div class="space-y-2">
+                            <span class="text-text-secondary">尺码：</span>
+                            <div class="flex flex-wrap gap-2">
+                                <button id="size-S" class="px-3 py-1 border border-primary text-primary rounded">S</button>
+                                <button id="size-M" class="px-3 py-1 border border-border text-text-secondary rounded hover:border-primary hover:text-primary">M</button>
+                                <button id="size-L" class="px-3 py-1 border border-border text-text-secondary rounded hover:border-primary hover:text-primary">L</button>
+                                <button id="size-XL" class="px-3 py-1 border border-border text-text-secondary rounded hover:border-primary hover:text-primary">XL</button>
+                                <button id="size-XXL" class="px-3 py-1 border border-border text-text-secondary rounded hover:border-primary hover:text-primary">XXL</button>
+                                <button id="size-XXXL" class="px-3 py-1 border border-border text-text-secondary rounded hover:border-primary hover:text-primary">XXXL</button>
+                            </div>
+                        </div>
+                        
+                        <!-- 数量选择 -->
+                        <div class="space-y-2">
+                            <span class="text-text-secondary">数量：</span>
+                            <div class="flex items-center space-x-3">
+                                <button id="decrease-quantity" class="w-8 h-8 border border-border rounded flex items-center justify-center text-text-secondary hover:border-primary hover:text-primary">
+                                    <i class="fas fa-minus text-xs"></i>
+                                </button>
+                                <input type="number" id="quantity-input" value="1" min="1" max="99" class="w-16 h-8 border border-border rounded text-center focus:outline-none focus:border-primary">
+                                <button id="increase-quantity" class="w-8 h-8 border border-border rounded flex items-center justify-center text-text-secondary hover:border-primary hover:text-primary">
+                                    <i class="fas fa-plus text-xs"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 设计说明 -->
+                    <div class="space-y-4">
+                        <h2 class="text-xl font-semibold text-text-primary">设计说明</h2>
+                        <div class="bg-accent rounded-lg p-4">
+                            <p class="text-text-primary leading-relaxed">
+                                这款简约休闲连衣裙采用优质纯棉面料制作，质地柔软舒适，透气性极佳，非常适合夏季穿着。设计上采用了经典的A字版型，能够很好地修饰身形，展现女性优雅的曲线美。
+                            </p>
+                            <br>
+                            <p class="text-text-primary leading-relaxed">
+                                领口采用圆领设计，简约大方；袖口为短袖设计，清爽利落。整体线条流畅，没有过多的装饰，突出了简约而不简单的设计理念。
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- 适用场景 -->
+                    <div class="space-y-4">
+                        <h2 class="text-xl font-semibold text-text-primary">适用场景</h2>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div class="flex items-center space-x-3 p-3 bg-accent rounded-lg">
+                                <i class="fas fa-home text-text-secondary"></i>
+                                <span class="text-text-primary">日常居家</span>
+                            </div>
+                            <div class="flex items-center space-x-3 p-3 bg-accent rounded-lg">
+                                <i class="fas fa-coffee text-text-secondary"></i>
+                                <span class="text-text-primary">咖啡约会</span>
+                            </div>
+                            <div class="flex items-center space-x-3 p-3 bg-accent rounded-lg">
+                                <i class="fas fa-shopping-bag text-text-secondary"></i>
+                                <span class="text-text-primary">购物逛街</span>
+                            </div>
+                            <div class="flex items-center space-x-3 p-3 bg-accent rounded-lg">
+                                <i class="fas fa-park text-text-secondary"></i>
+                                <span class="text-text-primary">户外休闲</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 面料特性 -->
+                    <div class="space-y-4">
+                        <h2 class="text-xl font-semibold text-text-primary">面料特性</h2>
+                        <div class="space-y-3">
+                            <div class="flex justify-between py-2 border-b border-border">
+                                <span class="text-text-secondary">成分</span>
+                                <span class="text-text-primary">100% 纯棉</span>
+                            </div>
+                            <div class="flex justify-between py-2 border-b border-border">
+                                <span class="text-text-secondary">克重</span>
+                                <span class="text-text-primary">180g/m²</span>
+                            </div>
+                            <div class="flex justify-between py-2 border-b border-border">
+                                <span class="text-text-secondary">透气性</span>
+                                <span class="text-text-primary">优秀</span>
+                            </div>
+                            <div class="flex justify-between py-2 border-b border-border">
+                                <span class="text-text-secondary">弹性</span>
+                                <span class="text-text-primary">良好</span>
+                            </div>
+                            <div class="flex justify-between py-2 border-b border-border">
+                                <span class="text-text-secondary">耐磨性</span>
+                                <span class="text-text-primary">良好</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 生产厂家信息 -->
+                    <div class="space-y-4">
+                        <h2 class="text-xl font-semibold text-text-primary">生产厂家</h2>
+                        <div class="bg-accent rounded-lg p-5">
+                            <div class="flex items-start space-x-4">
+                                <div class="w-16 h-16 bg-white rounded-lg flex items-center justify-center flex-shrink-0">
+                                    <i class="fas fa-building text-2xl text-primary"></i>
+                                </div>
+                                <div class="space-y-3">
+                                    <div>
+                                        <h3 class="text-lg font-medium text-text-primary">杭州风尚服饰有限公司</h3>
+                                        <p class="text-text-secondary text-sm mt-1">专注于高品质女装设计与生产的现代化企业</p>
+                                    </div>
+                                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                                        <div class="flex items-center space-x-2">
+                                            <i class="fas fa-map-marker-alt text-text-muted w-5 text-center"></i>
+                                            <span class="text-text-primary">浙江省杭州市余杭区乔司街道杭海路123号</span>
+                                        </div>
+                                        <div class="flex items-center space-x-2">
+                                            <i class="fas fa-phone-alt text-text-muted w-5 text-center"></i>
+                                            <span class="text-text-primary">0571-88887777</span>
+                                        </div>
+                                        <div class="flex items-center space-x-2">
+                                            <i class="fas fa-envelope text-text-muted w-5 text-center"></i>
+                                            <span class="text-text-primary">info@fashionstyle.com</span>
+                                        </div>
+                                        <div class="flex items-center space-x-2">
+                                            <i class="fas fa-globe text-text-muted w-5 text-center"></i>
+                                            <span class="text-text-primary">www.fashionstyle.com</span>
+                                        </div>
+                                    </div>
+                                    <div class="pt-2">
+                                        <button id="view-factory-details" class="text-primary hover:text-gray-700 flex items-center">
+                                            <span>查看厂家详情</span>
+                                            <i class="fas fa-chevron-right ml-1 text-xs"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 新增：板式图和实物样衣图区域 -->
+            <div id="technical-info" class="mt-12 space-y-8">
+                <!-- 板式图区域 -->
+                <div class="space-y-4">
+                    <h2 class="text-xl font-semibold text-text-primary">板式图</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-accent rounded-lg p-4">
+                            <h3 class="text-lg font-medium text-text-primary mb-3">前片板式</h3>
+                            <img src="https://s.coze.cn/image/nB1fZSVHrX8/" 
+                                 alt="简约休闲连衣裙前片板式图" 
+                                 data-category="服饰时尚"
+                                 class="w-full h-auto object-contain rounded-lg">
+                        </div>
+                        <div class="bg-accent rounded-lg p-4">
+                            <h3 class="text-lg font-medium text-text-primary mb-3">后片板式</h3>
+                            <img src="https://s.coze.cn/image/9DIMDL-1YR4/" 
+                                 alt="简约休闲连衣裙后片板式图" 
+                                 data-category="服饰时尚"
+                                 class="w-full h-auto object-contain rounded-lg">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 实物样衣图区域 -->
+                <div class="space-y-4">
+                    <h2 class="text-xl font-semibold text-text-primary">实物样衣图</h2>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <img src="https://s.coze.cn/image/ftYKvLjuIYc/" 
+                             alt="简约休闲连衣裙实物正面图" 
+                             data-category="服饰时尚"
+                             class="w-full h-48 object-cover rounded-lg">
+                        <img src="https://s.coze.cn/image/72mHk2U-toI/" 
+                             alt="简约休闲连衣裙实物侧面图" 
+                             data-category="服饰时尚"
+                             class="w-full h-48 object-cover rounded-lg">
+                        <img src="https://s.coze.cn/image/mMDYYo6PNC8/" 
+                             alt="简约休闲连衣裙实物细节图" 
+                             data-category="服饰时尚"
+                             class="w-full h-48 object-cover rounded-lg">
+                    </div>
+                </div>
+
+                <!-- 材料表区域 -->
+                <div class="space-y-4">
+                    <h2 class="text-xl font-semibold text-text-primary">材料表</h2>
+                    <div class="overflow-x-auto">
+                        <table class="w-full border-collapse">
+                            <thead>
+                                <tr class="bg-accent">
+                                    <th class="border border-border px-4 py-3 text-left text-text-primary">材料名称</th>
+                                    <th class="border border-border px-4 py-3 text-left text-text-primary">规格</th>
+                                    <th class="border border-border px-4 py-3 text-left text-text-primary">用量</th>
+                                    <th class="border border-border px-4 py-3 text-left text-text-primary">备注</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="border border-border px-4 py-3 text-text-primary">面料</td>
+                                    <td class="border border-border px-4 py-3 text-text-primary">纯棉平纹布</td>
+                                    <td class="border border-border px-4 py-3 text-text-primary">1.5m</td>
+                                    <td class="border border-border px-4 py-3 text-text-primary">幅宽150cm</td>
+                                </tr>
+                                <tr>
+                                    <td class="border border-border px-4 py-3 text-text-primary">里料</td>
+                                    <td class="border border-border px-4 py-3 text-text-primary">棉里布</td>
+                                    <td class="border border-border px-4 py-3 text-text-primary">0.8m</td>
+                                    <td class="border border-border px-4 py-3 text-text-primary">幅宽150cm</td>
+                                </tr>
+                                <tr>
+                                    <td class="border border-border px-4 py-3 text-text-primary">拉链</td>
+                                    <td class="border border-border px-4 py-3 text-text-primary">隐形拉链</td>
+                                    <td class="border border-border px-4 py-3 text-text-primary">1条</td>
+                                    <td class="border border-border px-4 py-3 text-text-primary">长度25cm</td>
+                                </tr>
+                                <tr>
+                                    <td class="border border-border px-4 py-3 text-text-primary">缝线</td>
+                                    <td class="border border-border px-4 py-3 text-text-primary">涤纶线</td>
+                                    <td class="border border-border px-4 py-3 text-text-primary">1轴线</td>
+                                    <td class="border border-border px-4 py-3 text-text-primary">与面料同色</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 底部操作按钮 -->
+            <div id="action-buttons" class="mt-8 flex flex-wrap items-center justify-center space-x-6">
+                <button id="add-to-cart-button" class="flex items-center space-x-3 px-8 py-3 border border-primary text-primary rounded-lg hover:bg-primary hover:text-white transition-colors">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span>加入购物车</span>
+                </button>
+                <button id="buy-sample-button" class="flex items-center space-x-3 px-8 py-3 bg-primary text-white rounded-lg hover:bg-gray-800 transition-colors">
+                    <i class="fas fa-tshirt"></i>
+                    <span>购买样衣</span>
+                </button>
+                <button id="buy-design-button" class="flex items-center space-x-3 px-8 py-3 bg-secondary text-white rounded-lg hover:bg-gray-700 transition-colors">
+                    <i class="fas fa-file-alt"></i>
+                    <span>购买设计图</span>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <!-- 图片放大模态框 -->
+    <div id="image-zoom-overlay" class="image-zoom-overlay">
+        <div class="image-zoom-content">
+            <button id="image-zoom-close" class="image-zoom-close">
+                <i class="fas fa-times"></i>
+            </button>
+            <img id="image-zoom-src" 
+                 src="" 
+                 alt="放大查看" 
+                 data-category="服饰时尚"
+                 class="max-w-full max-h-full">
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+
+            // 返回按钮
+            document.querySelector('#back-button').addEventListener('click', function() {
+                window.location.href = 'P-STYLE_LIST.html';
+            });
+
+            // 图片轮播功能
+            const mainImage = document.querySelector('#main-image');
+            const thumbnails = document.querySelectorAll('#thumbnail-nav img');
+            const prevButton = document.querySelector('#prev-image');
+            const nextButton = document.querySelector('#next-image');
+            let currentImageIndex = 0;
+
+            const images = [
+                {
+                    src: 'https://s.coze.cn/image/i3HdFZ6voBI/',
+                    alt: '简约休闲连衣裙，白色，正面视图'
+                },
+                {
+                    src: 'https://s.coze.cn/image/49sD27YKPyQ/',
+                    alt: '简约休闲连衣裙，白色，侧面视图'
+                },
+                {
+                    src: 'https://s.coze.cn/image/hliGBoPBiR8/',
+                    alt: '简约休闲连衣裙，白色，背面视图'
+                },
+                {
+                    src: 'https://s.coze.cn/image/iDZQu64Clow/',
+                    alt: '简约休闲连衣裙，白色，细节特写'
+                }
+            ];
+
+            function updateMainImage(index) {
+                mainImage.src = images[index].src;
+                mainImage.alt = images[index].alt;
+                
+                // 更新缩略图激活状态
+                thumbnails.forEach((thumb, i) => {
+                    if (i === index) {
+                        thumb.classList.add('thumbnail-active');
+                    } else {
+                        thumb.classList.remove('thumbnail-active');
+                    }
+                });
+                
+                currentImageIndex = index;
+            }
+
+            // 缩略图点击事件
+            thumbnails.forEach((thumb, index) => {
+                thumb.addEventListener('click', function() {
+                    updateMainImage(index);
+                });
+            });
+
+            // 上一张/下一张按钮
+            prevButton.addEventListener('click', function() {
+                currentImageIndex = currentImageIndex > 0 ? currentImageIndex - 1 : images.length - 1;
+                updateMainImage(currentImageIndex);
+            });
+
+            nextButton.addEventListener('click', function() {
+                currentImageIndex = currentImageIndex < images.length - 1 ? currentImageIndex + 1 : 0;
+                updateMainImage(currentImageIndex);
+            });
+
+            // 图片放大功能
+            const zoomOverlay = document.querySelector('#image-zoom-overlay');
+            const zoomImage = document.querySelector('#image-zoom-src');
+            const zoomButton = document.querySelector('#zoom-button');
+            const zoomClose = document.querySelector('#image-zoom-close');
+
+            function openImageZoom() {
+                zoomImage.src = mainImage.src;
+                zoomImage.alt = mainImage.alt;
+                zoomOverlay.style.display = 'flex';
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeImageZoom() {
+                zoomOverlay.style.display = 'none';
+                document.body.style.overflow = 'auto';
+            }
+
+            mainImage.addEventListener('click', openImageZoom);
+            zoomButton.addEventListener('click', openImageZoom);
+            zoomClose.addEventListener('click', closeImageZoom);
+
+            // 点击遮罩关闭
+            zoomOverlay.addEventListener('click', function(e) {
+                if (e.target === zoomOverlay) {
+                    closeImageZoom();
+                }
+            });
+
+            // ESC键关闭
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && zoomOverlay.style.display === 'flex') {
+                    closeImageZoom();
+                }
+            });
+
+            // 全局搜索
+            document.querySelector('#global-search-input').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    const keyword = e.target.value.trim();
+                    if (keyword) {
+                        window.location.href = `P-STYLE_LIST.html?search=${encodeURIComponent(keyword)}`;
+                    }
+                }
+            });
+
+            // 工具函数：显示提示消息
+            function showToast(message) {
+                const toast = document.createElement('div');
+                toast.className = 'fixed top-20 right-4 bg-primary text-white px-4 py-2 rounded-lg z-50';
+                toast.textContent = message;
+                document.body.appendChild(toast);
+                
+                setTimeout(() => {
+                    toast.remove();
+                }, 3000);
+            }
+
+            // 解析URL参数
+            function getUrlParams() {
+                const params = {};
+                const queryString = window.location.search.substring(1);
+                const urlParams = new URLSearchParams(queryString);
+                
+                for(const [key, value] of urlParams.entries()) {
+                    params[key] = value;
+                }
+                return params;
+            }
+
+            // 根据URL参数加载款式详情
+            const params = getUrlParams();
+            if (params.id) {
+                loadStyleDetails(params.id);
+            }
+
+            // 加载款式详情的函数
+            function loadStyleDetails(styleId) {
+                // 在实际应用中，这里会调用API获取数据
+                // 这里使用模拟数据
+                const mockStyles = {
+                    "1": {
+                        name: "简约休闲连衣裙",
+                        style: "休闲",
+                        season: "夏季",
+                        category: "连衣裙",
+                        material: "纯棉",
+                        gender: "女性",
+                        ageRange: "18-35岁",
+                        sizeRange: "S, M, L, XL, XXL, XXXL",
+                        description: "这款简约休闲连衣裙采用优质纯棉面料制作，质地柔软舒适，透气性极佳，非常适合夏季穿着。设计上采用了经典的A字版型，能够很好地修饰身形，展现女性优雅的曲线美。",
+                        images: images
+                    },
+                    "2": {
+                        name: "经典商务西装",
+                        style: "商务",
+                        season: "四季",
+                        category: "外套",
+                        material: "羊毛混纺",
+                        gender: "男女通用",
+                        ageRange: "25-45岁",
+                        sizeRange: "S, M, L, XL, XXL, XXXL",
+                        description: "经典剪裁，高品质面料，适合正式场合和商务活动。采用优质羊毛混纺面料，挺括有型，穿着舒适。",
+                        images: [
+                            {
+                                src: 'https://s.coze.cn/image/1_czr9F9ppk/',
+                                alt: '经典商务西装，黑色，正面视图'
+                            }
+                        ]
+                    }
+                };
+
+                const style = mockStyles[styleId];
+                if (style) {
+                    // 更新页面内容
+                    document.querySelector('#page-title').textContent = style.name;
+                    document.title = `${style.name} - 风尚集`;
+                    
+                    // 更新尺码范围
+                    if (style.sizeRange) {
+                        document.querySelector('#style-details .flex.justify-between.py-2.border-b.border-border:nth-child(5) span:last-child').textContent = style.sizeRange;
+                    }
+                    
+                    // 更新面包屑
+                    const breadcrumb = document.querySelector('#breadcrumb');
+                    breadcrumb.innerHTML = `
+                        <span class="text-text-muted text-sm">首页</span>
+                        <i class="fas fa-chevron-right text-text-muted text-xs"></i>
+                        <span class="text-text-muted text-sm">服装款式</span>
+                        <i class="fas fa-chevron-right text-text-muted text-xs"></i>
+                        <span class="text-text-primary text-sm">${style.name}</span>
+                    `;
+                }
+            }
+        });
+    </script>
+</body>
+</html>

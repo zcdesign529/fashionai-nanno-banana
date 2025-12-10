@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>花卉图案面料 - 风尚集</title>
+    <script src="https://unpkg.byted-static.com/coze/space_ppt_lib/1.0.3-alpha.12/lib/tailwindcss.js"></script>
+    <script src="https://unpkg.byted-static.com/fortawesome/fontawesome-free/6.7.2/js/all.min.js" data-auto-replace-svg="nest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#000000',
+                        secondary: '#666666',
+                        accent: '#f5f5f5',
+                        border: '#e5e5e5',
+                        text: {
+                            primary: '#000000',
+                            secondary: '#666666',
+                            muted: '#999999'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        
+        .image-gallery {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .gallery-image {
+            transition: transform 0.3s ease;
+        }
+        
+        .gallery-image:hover {
+            transform: scale(1.05);
+        }
+        
+        .modal-overlay {
+            background-color: rgba(0, 0, 0, 0.9);
+        }
+        
+        .modal-content {
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .material-info-card {
+            background-color: #f9f9f9;
+            border: 1px solid #e5e5e5;
+        }
+    </style>
+</head>
+<body class="bg-white font-sans">
+    <!-- 顶部导航栏 -->
+    <header id="top-header" class="fixed top-0 left-0 right-0 bg-white border-b border-border h-16 z-50">
+        <div class="flex items-center justify-between h-full px-6">
+            <!-- Logo区域 -->
+            <div id="logo-section" class="flex items-center space-x-4">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-primary rounded"></div>
+                    <span class="text-xl font-bold text-text-primary">风尚集</span>
+                </div>
+            </div>
+            
+            <!-- 全局搜索框 -->
+            <div id="global-search" class="flex-1 max-w-md mx-8">
+                <div class="relative">
+                    <input type="text" id="global-search-input" 
+                           placeholder="搜索服装款式、图案面料、模特、趋势..." 
+                           class="w-full h-10 pl-10 pr-4 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                    <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-text-muted"></i>
+                </div>
+            </div>
+            
+            <!-- 用户操作区 -->
+            <div id="user-actions" class="flex items-center space-x-4">
+                <button id="notifications-btn" class="p-2 hover:bg-accent rounded-lg transition-colors">
+                    <i class="fas fa-bell text-text-secondary"></i>
+                </button>
+                <button id="user-profile-btn" class="flex items-center space-x-2 p-2 hover:bg-accent rounded-lg transition-colors">
+                    <div class="w-8 h-8 bg-accent rounded-full flex items-center justify-center">
+                        <i class="fas fa-user text-text-muted text-sm"></i>
+                    </div>
+                    <span class="text-text-secondary text-sm">用户</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+
+    <!-- 主内容区 -->
+    <main id="main-content" class="pt-16 min-h-screen">
+        <!-- 页面头部 -->
+        <div id="page-header" class="bg-white border-b border-border px-8 py-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <button id="back-button" class="flex items-center space-x-2 px-4 py-2 border border-border rounded-lg hover:bg-accent transition-colors">
+                        <i class="fas fa-arrow-left text-text-secondary"></i>
+                        <span class="text-text-secondary">返回</span>
+                    </button>
+                    <div>
+                        <h1 id="page-title" class="text-2xl font-bold text-text-primary">花卉图案面料</h1>
+                        <nav id="breadcrumb" class="flex items-center space-x-2 mt-2">
+                            <span class="text-text-muted text-sm">首页</span>
+                            <i class="fas fa-chevron-right text-text-muted text-xs"></i>
+                            <span class="text-text-muted text-sm">图案面料</span>
+                            <i class="fas fa-chevron-right text-text-muted text-xs"></i>
+                            <span class="text-text-primary text-sm">花卉图案面料</span>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 内容展示区域 -->
+        <div id="content-area" class="p-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- 左侧：图片展示区 -->
+                <div id="image-section" class="space-y-6">
+                    <!-- 主图展示 -->
+                    <div id="main-image-container" class="relative image-gallery cursor-pointer">
+                        <img id="main-image" 
+                             src="https://s.coze.cn/image/JEetRRPsubw/" 
+                             alt="花卉图案面料，粉色背景，白色花朵图案" 
+                             data-category="服饰时尚"
+                             class="w-full h-96 object-cover rounded-lg gallery-image">
+                        <button id="zoom-button" class="absolute top-4 right-4 w-10 h-10 bg-white bg-opacity-80 rounded-full flex items-center justify-center hover:bg-opacity-100 transition-all">
+                            <i class="fas fa-search-plus text-text-secondary"></i>
+                        </button>
+                    </div>
+                    
+                    <!-- 缩略图列表 -->
+                    <div id="thumbnail-list" class="grid grid-cols-4 gap-3">
+                        <div class="thumbnail-item cursor-pointer border-2 border-primary rounded-lg overflow-hidden">
+                            <img src="https://s.coze.cn/image/-PushgkN8Ps/" 
+                                 alt="花卉图案面料主视图" 
+                                 data-category="服饰时尚"
+                                 class="w-full h-20 object-cover">
+                        </div>
+                        <div class="thumbnail-item cursor-pointer border-2 border-border rounded-lg overflow-hidden hover:border-primary transition-colors">
+                            <img src="https://s.coze.cn/image/Lj7sRByH24M/" 
+                                 alt="花卉图案面料细节图1" 
+                                 data-category="服饰时尚"
+                                 class="w-full h-20 object-cover">
+                        </div>
+                        <div class="thumbnail-item cursor-pointer border-2 border-border rounded-lg overflow-hidden hover:border-primary transition-colors">
+                            <img src="https://s.coze.cn/image/9c78KX7xBRk/" 
+                                 alt="花卉图案面料细节图2" 
+                                 data-category="服饰时尚"
+                                 class="w-full h-20 object-cover">
+                        </div>
+                        <div class="thumbnail-item cursor-pointer border-2 border-border rounded-lg overflow-hidden hover:border-primary transition-colors">
+                            <img src="https://s.coze.cn/image/wclFQgsBRS8/" 
+                                 alt="花卉图案面料细节图3" 
+                                 data-category="服饰时尚"
+                                 class="w-full h-20 object-cover">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右侧：详细信息区 -->
+                <div id="info-section" class="space-y-6">
+                    <!-- 基本信息 -->
+                    <div id="basic-info" class="bg-white border border-border rounded-lg p-6">
+                        <h2 class="text-xl font-semibold text-text-primary mb-4">基本信息</h2>
+                        <div class="space-y-4">
+                            <div class="flex justify-between">
+                                <span class="text-text-secondary">类型：</span>
+                                <span id="pattern-type" class="text-text-primary font-medium">面料</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-text-secondary">风格：</span>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="px-2 py-1 bg-accent text-text-secondary text-sm rounded">甜美</span>
+                                    <span class="px-2 py-1 bg-accent text-text-secondary text-sm rounded">复古</span>
+                                </div>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-text-secondary">元素特征：</span>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="px-2 py-1 bg-accent text-text-secondary text-sm rounded">花卉</span>
+                                    <span class="px-2 py-1 bg-accent text-text-secondary text-sm rounded">植物</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 面料材质信息 -->
+                    <div id="material-info" class="material-info-card rounded-lg p-6">
+                        <h2 class="text-xl font-semibold text-text-primary mb-4">面料材质信息</h2>
+                        <div class="space-y-4">
+                            <div class="grid grid-cols-2 gap-4">
+                                <div>
+                                    <span class="text-text-secondary text-sm">成分：</span>
+                                    <p id="material-composition" class="text-text-primary font-medium">棉 65% / 涤纶 35%</p>
+                                </div>
+                                <div>
+                                    <span class="text-text-secondary text-sm">克重：</span>
+                                    <p id="material-weight" class="text-text-primary font-medium">180g/m²</p>
+                                </div>
+                            </div>
+                            <div>
+                                <span class="text-text-secondary text-sm">特性：</span>
+                                <div class="flex flex-wrap gap-2 mt-2">
+                                    <span class="px-2 py-1 bg-accent text-text-secondary text-sm rounded">透气性好</span>
+                                    <span class="px-2 py-1 bg-accent text-text-secondary text-sm rounded">柔软舒适</span>
+                                    <span class="px-2 py-1 bg-accent text-text-secondary text-sm rounded">易护理</span>
+                                    <span class="px-2 py-1 bg-accent text-text-secondary text-sm rounded">色彩鲜艳</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 产品描述 -->
+                    <div id="product-description" class="bg-white border border-border rounded-lg p-6">
+                        <h2 class="text-xl font-semibold text-text-primary mb-4">产品描述</h2>
+                        <p id="description-text" class="text-text-secondary leading-relaxed">
+                            这款花卉图案面料采用高品质棉涤混纺材质，柔软舒适且具有良好的透气性。精美的花卉图案设计，色彩搭配和谐，既保留了复古的优雅韵味，又不失现代的时尚感。面料克重适中，适合制作连衣裙、衬衫、半身裙等多种服装款式。无论是日常穿着还是特殊场合，都能展现出独特的女性魅力。
+                        </p>
+                    </div>
+
+                    <!-- 适用场景 -->
+                    <div id="application-scenarios" class="bg-white border border-border rounded-lg p-6">
+                        <h2 class="text-xl font-semibold text-text-primary mb-4">适用场景</h2>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-check-circle text-green-500"></i>
+                                <span class="text-text-secondary">日常穿着</span>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-check-circle text-green-500"></i>
+                                <span class="text-text-secondary">春季服装</span>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-check-circle text-green-500"></i>
+                                <span class="text-text-secondary">连衣裙制作</span>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-check-circle text-green-500"></i>
+                                <span class="text-text-secondary">衬衫制作</span>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-check-circle text-green-500"></i>
+                                <span class="text-text-secondary">半身裙制作</span>
+                            </div>
+                            <div class="flex items-center space-x-3">
+                                <i class="fas fa-check-circle text-green-500"></i>
+                                <span class="text-text-secondary">时尚配饰</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 厂家信息 -->
+                <div id="manufacturer-info" class="bg-white border border-border rounded-lg p-6">
+                    <h2 class="text-xl font-semibold text-text-primary mb-4">厂家信息</h2>
+                    <div class="space-y-4">
+                        <div class="flex justify-between">
+                            <span class="text-text-secondary">公司名称：</span>
+                            <span id="company-name" class="text-text-primary font-medium">杭州风尚纺织品有限公司</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-text-secondary">地址：</span>
+                            <span id="company-address" class="text-text-primary">浙江省杭州市余杭区临平大道100号</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-text-secondary">联系电话：</span>
+                            <span id="company-phone" class="text-text-primary">0571-88888888</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-text-secondary">联系人：</span>
+                            <span id="company-contact" class="text-text-primary">张经理</span>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-text-secondary">成立时间：</span>
+                            <span id="company-established" class="text-text-primary">2010年</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 底部操作区 -->
+        <div id="bottom-actions" class="mt-8 bg-white border border-border rounded-lg p-6">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <button id="favorite-button" class="flex items-center space-x-2 px-6 py-3 bg-primary text-white rounded-lg hover:bg-gray-800 transition-colors">
+                            <i class="far fa-heart"></i>
+                            <span>收藏</span>
+                        </button>
+                        <button id="share-button" class="flex items-center space-x-2 px-6 py-3 border border-border text-text-secondary rounded-lg hover:bg-accent transition-colors">
+                            <i class="fas fa-share-alt"></i>
+                            <span>分享</span>
+                        </button>
+                    </div>
+                    <div class="text-text-muted text-sm">
+                        <i class="far fa-eye mr-1"></i>
+                        已被查看 1,234 次
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 图片放大模态框 -->
+    <div id="image-modal" class="fixed inset-0 z-50 hidden">
+        <div class="modal-overlay absolute inset-0"></div>
+        <div class="relative z-10 flex items-center justify-center min-h-screen p-4">
+            <div class="modal-content bg-white rounded-lg shadow-2xl max-w-4xl w-full">
+                <div class="relative">
+                    <button id="close-modal" class="absolute top-4 right-4 w-10 h-10 bg-black bg-opacity-50 text-white rounded-full flex items-center justify-center hover:bg-opacity-70 transition-all z-20">
+                        <i class="fas fa-times"></i>
+                    </button>
+                    <img id="modal-image" 
+                         src="" 
+                         alt="放大查看" 
+                         data-category="服饰时尚"
+                         class="w-full h-auto max-h-96 object-contain">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 解析URL参数的辅助函数
+            function getUrlParams() {
+                const params = {};
+                const queryString = window.location.search.substring(1);
+                const urlParams = new URLSearchParams(queryString);
+                
+                for(const [key, value] of urlParams.entries()) {
+                    params[key] = value;
+                }
+                return params;
+            }
+
+            // 获取URL参数
+            const params = getUrlParams();
+            
+            // 模拟图案面料数据
+            const mockPatterns = {
+                "pf1": {
+                    name: "花卉图案面料",
+                    type: "面料",
+                    style: ["甜美", "复古"],
+                    elements: ["花卉", "植物"],
+                    composition: "棉 65% / 涤纶 35%",
+                    weight: "180g/m²",
+                    features: ["透气性好", "柔软舒适", "易护理", "色彩鲜艳"],
+                    description: "这款花卉图案面料采用高品质棉涤混纺材质，柔软舒适且具有良好的透气性。精美的花卉图案设计，色彩搭配和谐，既保留了复古的优雅韵味，又不失现代的时尚感。",
+                    images: [
+                        "https://s.coze.cn/image/54cnR5_Jv1U/",
+                        "https://s.coze.cn/image/8igU6oKLfmM/",
+                        "https://s.coze.cn/image/j_UmiwqfM7Q/",
+                        "https://s.coze.cn/image/YvcY3EmE1go/"
+                    ]
+                },
+                "pf2": {
+                    name: "几何图案",
+                    type: "图案",
+                    style: ["现代", "简约"],
+                    elements: ["几何", "线条"],
+                    composition: "涤纶 100%",
+                    weight: "150g/m²",
+                    features: ["挺括有型", "不易皱", "色彩鲜明"],
+                    description: "现代简约的几何图案设计，线条流畅，色彩对比鲜明，适合制作时尚前卫的服装款式。",
+                    images: [
+                        "https://s.coze.cn/image/OcQl1yqDhqg/",
+                        "https://s.coze.cn/image/CEQljgY73wA/",
+                        "https://s.coze.cn/image/hDTm-oZP8I8/",
+                        "https://s.coze.cn/image/uRLubmbEPEU/"
+                    ]
+                }
+            };
+
+            // 加载图案面料详情
+            function loadPatternDetails(pfId) {
+                const pattern = mockPatterns[pfId] || mockPatterns["pf1"];
+                
+                // 更新页面标题和基本信息
+                document.querySelector('#page-title').textContent = pattern.name;
+                document.querySelector('#breadcrumb span:last-child').textContent = pattern.name;
+                document.querySelector('#pattern-type').textContent = pattern.type;
+                
+                // 更新风格标签
+                const styleContainer = document.querySelector('#basic-info .flex.flex-wrap:nth-child(2)');
+                styleContainer.innerHTML = '';
+                pattern.style.forEach(tag => {
+                    const span = document.createElement('span');
+                    span.className = 'px-2 py-1 bg-accent text-text-secondary text-sm rounded';
+                    span.textContent = tag;
+                    styleContainer.appendChild(span);
+                });
+                
+                // 更新元素特征标签
+                const elementsContainer = document.querySelector('#basic-info .flex.flex-wrap:nth-child(3)');
+                elementsContainer.innerHTML = '';
+                pattern.elements.forEach(tag => {
+                    const span = document.createElement('span');
+                    span.className = 'px-2 py-1 bg-accent text-text-secondary text-sm rounded';
+                    span.textContent = tag;
+                    elementsContainer.appendChild(span);
+                });
+                
+                // 更新面料材质信息
+                if (pattern.type === '面料') {
+                    document.querySelector('#material-composition').textContent = pattern.composition;
+                    document.querySelector('#material-weight').textContent = pattern.weight;
+                    
+                    const featuresContainer = document.querySelector('#material-info .flex.flex-wrap');
+                    featuresContainer.innerHTML = '';
+                    pattern.features.forEach(feature => {
+                        const span = document.createElement('span');
+                        span.className = 'px-2 py-1 bg-accent text-text-secondary text-sm rounded';
+                        span.textContent = feature;
+                        featuresContainer.appendChild(span);
+                    });
+                } else {
+                    // 如果是图案，隐藏面料材质信息
+                    document.querySelector('#material-info').style.display = 'none';
+                }
+                
+                // 更新产品描述
+                document.querySelector('#description-text').textContent = pattern.description;
+                
+                // 更新图片
+                mainImage.src = pattern.images[0];
+                mainImage.alt = `${pattern.name}主视图`;
+                
+                // 更新缩略图
+                const thumbnails = document.querySelectorAll('.thumbnail-item img');
+                thumbnails.forEach((thumb, index) => {
+                    if (pattern.images[index]) {
+                        thumb.src = pattern.images[index];
+                        thumb.alt = `${pattern.name}细节图${index + 1}`;
+                    }
+                });
+            }
+
+            // 加载详情数据
+            if (params.pfId) {
+                loadPatternDetails(params.pfId);
+            } else {
+                loadPatternDetails("pf1"); // 默认加载第一个
+            }
+
+
+            // 返回按钮
+            document.querySelector('#back-button').addEventListener('click', function() {
+                // 确保返回按钮能够正确导航到图案面料列表页面
+                window.location.href = 'P-PATTERN_LIST.html';
+            });
+
+            // 收藏按钮
+            document.querySelector('#favorite-button').addEventListener('click', function() {
+                const icon = this.querySelector('i');
+                const text = this.querySelector('span');
+                
+                if (icon.classList.contains('far')) {
+                    icon.classList.remove('far');
+                    icon.classList.add('fas');
+                    text.textContent = '已收藏';
+                    this.classList.remove('bg-primary');
+                    this.classList.add('bg-gray-800');
+                    
+                    // 显示收藏成功提示
+                    const notification = document.createElement('div');
+                    notification.className = 'fixed top-20 right-6 bg-green-500 text-white px-4 py-2 rounded-lg shadow-lg z-50';
+                    notification.textContent = '收藏成功！';
+                    document.body.appendChild(notification);
+                    
+                    setTimeout(() => {
+                        notification.remove();
+                    }, 2000);
+                } else {
+                    icon.classList.remove('fas');
+                    icon.classList.add('far');
+                    text.textContent = '收藏';
+                    this.classList.remove('bg-gray-800');
+                    this.classList.add('bg-primary');
+                }
+            });
+
+            // 分享按钮
+            document.querySelector('#share-button').addEventListener('click', function() {
+                console.log('分享功能');
+                // 这里可以添加分享功能的实现
+            });
+
+            // 图片放大功能
+            const mainImage = document.querySelector('#main-image');
+            const zoomButton = document.querySelector('#zoom-button');
+            const imageModal = document.querySelector('#image-modal');
+            const modalImage = document.querySelector('#modal-image');
+            const closeModal = document.querySelector('#close-modal');
+            const modalOverlay = document.querySelector('.modal-overlay');
+
+            function openImageModal() {
+                modalImage.src = mainImage.src;
+                modalImage.alt = mainImage.alt;
+                imageModal.classList.remove('hidden');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeImageModal() {
+                imageModal.classList.add('hidden');
+                document.body.style.overflow = 'auto';
+            }
+
+            mainImage.addEventListener('click', openImageModal);
+            zoomButton.addEventListener('click', openImageModal);
+            closeModal.addEventListener('click', closeImageModal);
+            modalOverlay.addEventListener('click', closeImageModal);
+
+            // ESC键关闭模态框
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && !imageModal.classList.contains('hidden')) {
+                    closeImageModal();
+                }
+            });
+
+            // 缩略图切换
+            document.querySelectorAll('.thumbnail-item').forEach((thumb, index) => {
+                thumb.addEventListener('click', function() {
+                    // 移除所有缩略图的选中状态
+                    document.querySelectorAll('.thumbnail-item').forEach(t => {
+                        t.classList.remove('border-primary');
+                        t.classList.add('border-border');
+                    });
+                    
+                    // 设置当前缩略图为选中状态
+                    this.classList.remove('border-border');
+                    this.classList.add('border-primary');
+                    
+                    // 切换主图
+                    const pattern = mockPatterns[params.pfId] || mockPatterns["pf1"];
+                    if (pattern.images[index]) {
+                        mainImage.src = pattern.images[index];
+                        mainImage.alt = `${pattern.name}细节图${index + 1}`;
+                    }
+                });
+            });
+
+            // 全局搜索
+            document.querySelector('#global-search-input').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    const keyword = e.target.value.trim();
+                    if (keyword) {
+                        window.location.href = `P-PATTERN_LIST.html?search=${encodeURIComponent(keyword)}`;
+                    }
+                }
+            });
+
+        });
+    </script>
+</body>
+</html>

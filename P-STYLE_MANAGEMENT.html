@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>服装款式管理 - 风尚集</title>
+    <script src="https://unpkg.byted-static.com/coze/space_ppt_lib/1.0.3-alpha.12/lib/tailwindcss.js"></script>
+    <script src="https://unpkg.byted-static.com/fortawesome/fontawesome-free/6.7.2/js/all.min.js" data-auto-replace-svg="nest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#000000',
+                        secondary: '#666666',
+                        accent: '#f5f5f5',
+                        border: '#e5e5e5',
+                        text: {
+                            primary: '#000000',
+                            secondary: '#666666',
+                            muted: '#999999'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .filter-active {
+            background-color: #000000;
+            color: #ffffff;
+        }
+        
+        .nav-active {
+            background-color: #f5f5f5;
+            color: #000000;
+        }
+        
+        /* 表格样式 */
+        .table-hover tr:hover {
+            background-color: #f5f5f5;
+        }
+        
+        /* 加载指示器 */
+        #loading-indicator {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #666666;
+        }
+        
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #000000;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* 分页样式 */
+        .pagination-item {
+            padding: 6px 12px;
+            border: 1px solid #e5e5e5;
+            border-radius: 4px;
+            margin: 0 4px;
+            cursor: pointer;
+        }
+        
+        .pagination-item.active {
+            background-color: #000000;
+            color: #ffffff;
+            border-color: #000000;
+        }
+        
+        .pagination-item:hover:not(.active) {
+            background-color: #f5f5f5;
+        }
+    </style>
+</head>
+<body class="bg-white font-sans">
+    <!-- 顶部导航栏 -->
+    <header id="top-header" class="fixed top-0 left-0 right-0 bg-white border-b border-border h-16 z-50">
+        <div class="flex items-center justify-between h-full px-6">
+            <!-- Logo区域 -->
+            <div id="logo-section" class="flex items-center space-x-4">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-primary rounded"></div>
+                    <span class="text-xl font-bold text-text-primary">风尚集</span>
+                </div>
+            </div>
+            
+            <!-- 全局搜索框 -->
+            <div id="global-search" class="flex-1 max-w-md mx-8">
+                <div class="relative">
+                    <input type="text" id="global-search-input" 
+                           placeholder="搜索服装款式、图案面料、模特、趋势..." 
+                           class="w-full h-10 pl-10 pr-4 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                    <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-text-muted"></i>
+                </div>
+            </div>
+            
+            <!-- 用户操作区 -->
+            <div id="user-actions" class="flex items-center space-x-4">
+                <button id="notifications-btn" class="p-2 hover:bg-accent rounded-lg transition-colors">
+                    <i class="fas fa-bell text-text-secondary"></i>
+                </button>
+                <button id="user-profile-btn" class="flex items-center space-x-2 p-2 hover:bg-accent rounded-lg transition-colors">
+                    <div class="w-8 h-8 bg-accent rounded-full flex items-center justify-center">
+                        <i class="fas fa-user text-text-muted text-sm"></i>
+                    </div>
+                    <span class="text-text-secondary text-sm">管理员</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main id="main-content" class="pt-16 min-h-screen">
+        <!-- 页面头部 -->
+        <div id="page-header" class="bg-white border-b border-border px-8 py-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 id="page-title" class="text-2xl font-bold text-text-primary">服装款式管理</h1>
+                    <nav id="breadcrumb" class="flex items-center space-x-2 mt-2">
+                        <span class="text-text-muted text-sm">首页</span>
+                        <i class="fas fa-chevron-right text-text-muted text-xs"></i>
+                        <span class="text-text-primary text-sm">管理中心</span>
+                        <i class="fas fa-chevron-right text-text-muted text-xs"></i>
+                        <span class="text-text-primary text-sm">服装款式管理</span>
+                    </nav>
+                </div>
+                <div id="page-actions" class="flex items-center space-x-3">
+                    <button id="add-style-btn" class="flex items-center space-x-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-opacity-90 transition-colors">
+                        <i class="fas fa-plus"></i>
+                        <span>新增款式</span>
+                    </button>
+                    <button id="batch-actions-btn" class="flex items-center space-x-2 px-4 py-2 border border-border rounded-lg hover:bg-accent transition-colors">
+                        <i class="fas fa-ellipsis-h"></i>
+                        <span>批量操作</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 工具栏区域 -->
+        <div id="toolbar" class="bg-white border-b border-border px-8 py-4">
+            <div class="flex items-center justify-between">
+                <!-- 搜索和筛选 -->
+                <div id="search-filters" class="flex items-center space-x-4">
+                    <!-- 快速搜索 -->
+                    <div class="relative">
+                        <input type="text" id="quick-search" placeholder="搜索款式名称、ID..." 
+                               class="w-64 h-10 pl-10 pr-4 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                        <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-text-muted"></i>
+                    </div>
+                    
+                    <!-- 筛选条件 -->
+                    <div id="filter-dropdowns" class="flex items-center space-x-3">
+                        <select id="filter-status" class="h-10 px-3 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                            <option value="">状态</option>
+                            <option value="active">启用</option>
+                            <option value="inactive">禁用</option>
+                        </select>
+                        
+                        <select id="filter-style" class="h-10 px-3 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                            <option value="">风格</option>
+                            <option value="casual">休闲</option>
+                            <option value="business">商务</option>
+                            <option value="sweet">甜美</option>
+                            <option value="retro">复古</option>
+                        </select>
+                        
+                        <select id="filter-season" class="h-10 px-3 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                            <option value="">季节</option>
+                            <option value="spring">春季</option>
+                            <option value="summer">夏季</option>
+                            <option value="autumn">秋季</option>
+                            <option value="winter">冬季</option>
+                        </select>
+                        
+                        <select id="filter-category" class="h-10 px-3 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                            <option value="">主要种类</option>
+                            <option value="lazy-homewear">懒人家纺</option>
+                            <option value="petwear">宠物服</option>
+                            <option value="children">童装</option>
+                            <option value="homewear">家居服</option>
+                            <option value="canvas-bag">帆布袋</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- 排序和视图 -->
+                <div id="sort-view" class="flex items-center space-x-4">
+                    <select id="sort-options" class="h-10 px-3 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                        <option value="latest">最新</option>
+                        <option value="popular">最热</option>
+                        <option value="name-asc">名称 A-Z</option>
+                        <option value="name-desc">名称 Z-A</option>
+                    </select>
+                    
+                    <div id="view-toggle" class="flex items-center space-x-2">
+                        <button id="grid-view" class="p-2 hover:bg-accent rounded-lg transition-colors">
+                            <i class="fas fa-th text-text-muted"></i>
+                        </button>
+                        <button id="list-view" class="p-2 bg-accent rounded-lg">
+                            <i class="fas fa-list text-text-primary"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 内容展示区域 -->
+        <div id="content-area" class="p-8">
+            <!-- 表格展示 -->
+            <div class="overflow-x-auto">
+                <table id="styles-table" class="w-full border-collapse table-hover">
+                    <thead>
+                        <tr class="bg-accent">
+                            <th class="py-3 px-4 text-left text-text-primary font-medium border-b border-border">
+                                <input type="checkbox" id="select-all" class="rounded border-border text-primary focus:ring-primary">
+                            </th>
+                            <th class="py-3 px-4 text-left text-text-primary font-medium border-b border-border">ID</th>
+                            <th class="py-3 px-4 text-left text-text-primary font-medium border-b border-border">款式图片</th>
+                            <th class="py-3 px-4 text-left text-text-primary font-medium border-b border-border">款式名称</th>
+                            <th class="py-3 px-4 text-left text-text-primary font-medium border-b border-border">风格</th>
+                            <th class="py-3 px-4 text-left text-text-primary font-medium border-b border-border">季节</th>
+                            <th class="py-3 px-4 text-left text-text-primary font-medium border-b border-border">种类</th>
+                            <th class="py-3 px-4 text-left text-text-primary font-medium border-b border-border">创建时间</th>
+                            <th class="py-3 px-4 text-left text-text-primary font-medium border-b border-border">状态</th>
+                            <th class="py-3 px-4 text-left text-text-primary font-medium border-b border-border">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="styles-table-body">
+                        <!-- 表格数据将通过JavaScript动态加载 -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- 加载指示器 -->
+            <div id="loading-indicator" class="hidden">
+                <div class="loader"></div>
+                <span>加载中...</span>
+            </div>
+            
+            <!-- 分页控件 -->
+            <div id="pagination-controls" class="flex justify-between items-center mt-6">
+                <div class="text-text-muted text-sm">
+                    显示 <span id="showing-start">1</span>-<span id="showing-end">20</span> 条，共 <span id="total-items">1248</span> 条
+                </div>
+                <div class="flex items-center">
+                    <button id="prev-page" class="pagination-item" disabled>
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <div id="page-numbers" class="flex">
+                        <!-- 页码将通过JavaScript动态生成 -->
+                    </div>
+                    <button id="next-page" class="pagination-item">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 模拟数据 - 服装款式管理数据
+            const styleData = [
+                {
+                    id: 1,
+                    name: "简约休闲连衣裙",
+                    image: "https://s.coze.cn/image/fOFiZdDDlA4/",
+                    alt: "休闲连衣裙，白色，简约设计",
+                    category: "服饰时尚",
+                    style: "休闲",
+                    season: "夏季",
+                    mainCategory: "童装",
+                    createTime: "2023-06-15 10:30:00",
+                    status: "active"
+                },
+                {
+                    id: 2,
+                    name: "经典商务西装",
+                    image: "https://s.coze.cn/image/hSNISHLLgoA/",
+                    alt: "商务西装外套，黑色，正式设计",
+                    category: "服饰时尚",
+                    style: "商务",
+                    season: "四季",
+                    mainCategory: "懒人家纺",
+                    createTime: "2023-06-14 14:20:00",
+                    status: "active"
+                },
+                {
+                    id: 3,
+                    name: "甜美蕾丝公主裙",
+                    image: "https://s.coze.cn/image/yXEqgyyhkL8/",
+                    alt: "甜美公主裙，粉色，蕾丝设计",
+                    category: "服饰时尚",
+                    style: "甜美",
+                    season: "春季",
+                    mainCategory: "童装",
+                    createTime: "2023-06-13 09:15:00",
+                    status: "active"
+                },
+                {
+                    id: 4,
+                    name: "复古格纹大衣",
+                    image: "https://s.coze.cn/image/gyGn0EGpu3Q/",
+                    alt: "复古格纹外套，棕色，经典设计",
+                    category: "服饰时尚",
+                    style: "复古",
+                    season: "冬季",
+                    mainCategory: "懒人家纺",
+                    createTime: "2023-06-12 16:45:00",
+                    status: "inactive"
+                },
+                {
+                    id: 5,
+                    name: "基础款纯棉T恤",
+                    image: "https://s.coze.cn/image/iupW85NTRqQ/",
+                    alt: "简约T恤，灰色，基础款",
+                    category: "服饰时尚",
+                    style: "休闲",
+                    season: "夏季",
+                    mainCategory: "童装",
+                    createTime: "2023-06-11 11:20:00",
+                    status: "active"
+                },
+                {
+                    id: 6,
+                    name: "舒适家居服套装",
+                    image: "https://s.coze.cn/image/GvDYrhqbxnE/",
+                    alt: "家居服套装，蓝色，舒适设计",
+                    category: "服饰时尚",
+                    style: "休闲",
+                    season: "四季",
+                    mainCategory: "家居服",
+                    createTime: "2023-06-10 13:30:00",
+                    status: "active"
+                },
+                {
+                    id: 7,
+                    name: "小型犬保暖外套",
+                    image: "https://s.coze.cn/image/8K7QCArpn8k/",
+                    alt: "宠物服装，小型犬，保暖设计",
+                    category: "服饰时尚",
+                    style: "休闲",
+                    season: "冬季",
+                    mainCategory: "宠物服",
+                    createTime: "2023-06-09 15:10:00",
+                    status: "active"
+                },
+                {
+                    id: 8,
+                    name: "简约帆布袋",
+                    image: "https://s.coze.cn/image/zqcBG24ltpU/",
+                    alt: "帆布袋，简约设计，多用途",
+                    category: "服饰时尚",
+                    style: "休闲",
+                    season: "四季",
+                    mainCategory: "帆布袋",
+                    createTime: "2023-06-08 10:45:00",
+                    status: "inactive"
+                },
+                {
+                    id: 9,
+                    name: "温暖针织开衫",
+                    image: "https://s.coze.cn/image/cgzNzRkVg-4/",
+                    alt: "秋季针织衫，米色，温暖设计",
+                    category: "服饰时尚",
+                    style: "休闲",
+                    season: "秋季",
+                    mainCategory: "外套",
+                    createTime: "2023-06-07 14:20:00",
+                    status: "active"
+                },
+                {
+                    id: 10,
+                    name: "免烫商务衬衫",
+                    image: "https://s.coze.cn/image/ey4YC_94v6Q/",
+                    alt: "商务衬衫，白色，正式设计",
+                    category: "服饰时尚",
+                    style: "商务",
+                    season: "四季",
+                    mainCategory: "懒人家纺",
+                    createTime: "2023-06-06 09:30:00",
+                    status: "active"
+                }
+            ];
+            
+            const tableBody = document.getElementById('styles-table-body');
+            const loadingIndicator = document.getElementById('loading-indicator');
+            const selectAllCheckbox = document.getElementById('select-all');
+            const prevPageBtn = document.getElementById('prev-page');
+            const nextPageBtn = document.getElementById('next-page');
+            const pageNumbers = document.getElementById('page-numbers');
+            const showingStart = document.getElementById('showing-start');
+            const showingEnd = document.getElementById('showing-end');
+            const totalItems = document.getElementById('total-items');
+            
+            let currentPage = 1;
+            const itemsPerPage = 10;
+            let isLoading = false;
+            let filteredData = [...styleData];
+            
+            // 初始化加载第一页
+            loadTableData(1);
+            
+            // 全选/取消全选
+            selectAllCheckbox.addEventListener('change', function() {
+                const checkboxes = document.querySelectorAll('tbody input[type="checkbox"]');
+                checkboxes.forEach(checkbox => {
+                    checkbox.checked = this.checked;
+                });
+            });
+            
+            // 上一页
+            prevPageBtn.addEventListener('click', function() {
+                if (currentPage > 1) {
+                    loadTableData(currentPage - 1);
+                }
+            });
+            
+            // 下一页
+            nextPageBtn.addEventListener('click', function() {
+                const totalPages = Math.ceil(filteredData.length / itemsPerPage);
+                if (currentPage < totalPages) {
+                    loadTableData(currentPage + 1);
+                }
+            });
+            
+            // 筛选功能
+            document.querySelectorAll('#filter-dropdowns select').forEach(select => {
+                select.addEventListener('change', function() {
+                    applyFilters();
+                });
+            });
+            
+            // 快速搜索功能
+            document.querySelector('#quick-search').addEventListener('input', function(e) {
+                applyFilters();
+            });
+            
+            // 全局搜索功能
+            document.querySelector('#global-search-input').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    applyFilters();
+                }
+            });
+            
+            // 排序功能
+            document.querySelector('#sort-options').addEventListener('change', function(e) {
+                sortData(e.target.value);
+                loadTableData(1);
+            });
+            
+            // 视图切换功能
+            document.querySelector('#grid-view').addEventListener('click', function() {
+                this.classList.add('bg-accent');
+                this.querySelector('i').classList.add('text-text-primary');
+                this.querySelector('i').classList.remove('text-text-muted');
+                
+                document.querySelector('#list-view').classList.remove('bg-accent');
+                document.querySelector('#list-view i').classList.remove('text-text-primary');
+                document.querySelector('#list-view i').classList.add('text-text-muted');
+                
+                console.log('切换到网格视图');
+                // 实际应用中这里会切换到网格视图
+            });
+            
+            document.querySelector('#list-view').addEventListener('click', function() {
+                this.classList.add('bg-accent');
+                this.querySelector('i').classList.add('text-text-primary');
+                this.querySelector('i').classList.remove('text-text-muted');
+                
+                document.querySelector('#grid-view').classList.remove('bg-accent');
+                document.querySelector('#grid-view i').classList.remove('text-text-primary');
+                document.querySelector('#grid-view i').classList.add('text-text-muted');
+                
+                console.log('切换到列表视图');
+                // 实际应用中这里会切换到列表视图
+            });
+            
+            // 用户操作区
+            document.querySelector('#notifications-btn').addEventListener('click', function() {
+                console.log('打开通知');
+            });
+            
+            document.querySelector('#user-profile-btn').addEventListener('click', function() {
+                console.log('打开用户资料');
+            });
+            
+            // 新增款式按钮
+            document.querySelector('#add-style-btn').addEventListener('click', function() {
+                console.log('新增款式');
+                // 实际应用中这里会跳转到新增款式页面
+            });
+            
+            // 批量操作按钮
+            document.querySelector('#batch-actions-btn').addEventListener('click', function() {
+                console.log('批量操作');
+                // 实际应用中这里会显示批量操作菜单
+            });
+            
+            // 加载表格数据
+            function loadTableData(page) {
+                isLoading = true;
+                loadingIndicator.classList.remove('hidden');
+                
+                // 模拟网络请求延迟
+                setTimeout(() => {
+                    const startIndex = (page - 1) * itemsPerPage;
+                    const endIndex = Math.min(startIndex + itemsPerPage, filteredData.length);
+                    const itemsToLoad = filteredData.slice(startIndex, endIndex);
+                    
+                    // 清空表格
+                    tableBody.innerHTML = '';
+                    
+                    // 添加数据行
+                    itemsToLoad.forEach(item => {
+                        const row = document.createElement('tr');
+                        row.className = 'border-b border-border';
+                        
+                        const statusClass = item.status === 'active' 
+                            ? 'bg-green-100 text-green-800' 
+                            : 'bg-gray-100 text-gray-800';
+                        
+                        const statusText = item.status === 'active' ? '启用' : '禁用';
+                        
+                        row.innerHTML = `
+                            <td class="py-4 px-4">
+                                <input type="checkbox" class="style-checkbox rounded border-border text-primary focus:ring-primary" data-id="${item.id}">
+                            </td>
+                            <td class="py-4 px-4 text-text-primary">${item.id}</td>
+                            <td class="py-4 px-4">
+                                <img src="${item.image}" alt="${item.alt}" class="w-16 h-16 object-cover rounded">
+                            </td>
+                            <td class="py-4 px-4 text-text-primary">${item.name}</td>
+                            <td class="py-4 px-4 text-text-secondary">${item.style}</td>
+                            <td class="py-4 px-4 text-text-secondary">${item.season}</td>
+                            <td class="py-4 px-4 text-text-secondary">${item.mainCategory}</td>
+                            <td class="py-4 px-4 text-text-secondary">${item.createTime}</td>
+                            <td class="py-4 px-4">
+                                <span class="px-2 py-1 rounded-full text-xs ${statusClass}">${statusText}</span>
+                            </td>
+                            <td class="py-4 px-4">
+                                <div class="flex space-x-2">
+                                    <button class="edit-btn p-1 text-text-secondary hover:text-primary" data-id="${item.id}">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="delete-btn p-1 text-text-secondary hover:text-red-500" data-id="${item.id}">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                    <button class="view-btn p-1 text-text-secondary hover:text-primary" data-id="${item.id}">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        `;
+                        
+                        tableBody.appendChild(row);
+                    });
+                    
+                    // 添加编辑、删除、查看按钮事件
+                    document.querySelectorAll('.edit-btn').forEach(btn => {
+                        btn.addEventListener('click', function() {
+                            const id = this.getAttribute('data-id');
+                            console.log('编辑款式:', id);
+                            // 实际应用中这里会跳转到编辑页面
+                        });
+                    });
+                    
+                    document.querySelectorAll('.delete-btn').forEach(btn => {
+                        btn.addEventListener('click', function() {
+                            const id = this.getAttribute('data-id');
+                            if (confirm('确定要删除这个款式吗？')) {
+                                console.log('删除款式:', id);
+                                // 实际应用中这里会执行删除操作
+                            }
+                        });
+                    });
+                    
+                    document.querySelectorAll('.view-btn').forEach(btn => {
+                        btn.addEventListener('click', function() {
+                            const id = this.getAttribute('data-id');
+                            console.log('查看款式:', id);
+                            // 实际应用中这里会跳转到详情页面
+                        });
+                    });
+                    
+                    // 更新分页信息
+                    currentPage = page;
+                    const totalPages = Math.ceil(filteredData.length / itemsPerPage);
+                    
+                    showingStart.textContent = startIndex + 1;
+                    showingEnd.textContent = endIndex;
+                    totalItems.textContent = filteredData.length;
+                    
+                    // 更新分页按钮状态
+                    prevPageBtn.disabled = currentPage === 1;
+                    nextPageBtn.disabled = currentPage === totalPages;
+                    
+                    // 生成页码
+                    generatePageNumbers(totalPages);
+                    
+                    isLoading = false;
+                    loadingIndicator.classList.add('hidden');
+                }, 300);
+            }
+            
+            // 生成页码
+            function generatePageNumbers(totalPages) {
+                pageNumbers.innerHTML = '';
+                
+                // 显示的页码数量
+                const visiblePages = 5;
+                let startPage = Math.max(1, currentPage - Math.floor(visiblePages / 2));
+                let endPage = Math.min(totalPages, startPage + visiblePages - 1);
+                
+                // 调整起始页码，确保显示足够的页码
+                if (endPage - startPage + 1 < visiblePages) {
+                    startPage = Math.max(1, endPage - visiblePages + 1);
+                }
+                
+                // 添加第一页
+                if (startPage > 1) {
+                    addPageNumber(1);
+                    if (startPage > 2) {
+                        addEllipsis();
+                    }
+                }
+                
+                // 添加中间页码
+                for (let i = startPage; i <= endPage; i++) {
+                    addPageNumber(i);
+                }
+                
+                // 添加最后一页
+                if (endPage < totalPages) {
+                    if (endPage < totalPages - 1) {
+                        addEllipsis();
+                    }
+                    addPageNumber(totalPages);
+                }
+            }
+            
+            // 添加页码
+            function addPageNumber(page) {
+                const pageNumber = document.createElement('div');
+                pageNumber.className = `pagination-item ${currentPage === page ? 'active' : ''}`;
+                pageNumber.textContent = page;
+                
+                pageNumber.addEventListener('click', function() {
+                    loadTableData(page);
+                });
+                
+                pageNumbers.appendChild(pageNumber);
+            }
+            
+            // 添加省略号
+            function addEllipsis() {
+                const ellipsis = document.createElement('div');
+                ellipsis.className = 'pagination-item';
+                ellipsis.textContent = '...';
+                ellipsis.style.cursor = 'default';
+                ellipsis.style.backgroundColor = 'transparent';
+                
+                pageNumbers.appendChild(ellipsis);
+            }
+            
+            // 应用筛选条件
+            function applyFilters() {
+                const searchKeyword = document.querySelector('#quick-search').value.toLowerCase();
+                const globalSearchKeyword = document.querySelector('#global-search-input').value.toLowerCase();
+                const statusFilter = document.querySelector('#filter-status').value;
+                const styleFilter = document.querySelector('#filter-style').value;
+                const seasonFilter = document.querySelector('#filter-season').value;
+                const categoryFilter = document.querySelector('#filter-category').value;
+                
+                filteredData = styleData.filter(item => {
+                    // 搜索筛选
+                    const matchesSearch = 
+                        (searchKeyword === '' || 
+                         item.name.toLowerCase().includes(searchKeyword) || 
+                         item.id.toString().includes(searchKeyword)) &&
+                        (globalSearchKeyword === '' || 
+                         item.name.toLowerCase().includes(globalSearchKeyword) || 
+                         item.id.toString().includes(globalSearchKeyword));
+                    
+                    // 状态筛选
+                    const matchesStatus = statusFilter === '' || item.status === statusFilter;
+                    
+                    // 风格筛选
+                    const matchesStyle = styleFilter === '' || item.style === styleFilter;
+                    
+                    // 季节筛选
+                    const matchesSeason = seasonFilter === '' || item.season === seasonFilter;
+                    
+                    // 种类筛选
+                    const matchesCategory = categoryFilter === '' || item.mainCategory === categoryFilter;
+                    
+                    return matchesSearch && matchesStatus && matchesStyle && matchesSeason && matchesCategory;
+                });
+                
+                // 重新加载数据
+                loadTableData(1);
+            }
+            
+            // 排序数据
+            function sortData(sortBy) {
+                switch (sortBy) {
+                    case 'latest':
+                        filteredData.sort((a, b) => new Date(b.createTime) - new Date(a.createTime));
+                        break;
+                    case 'popular':
+                        // 模拟热门排序，实际应用中应该使用真实的热门数据
+                        filteredData.sort((a, b) => b.id - a.id);
+                        break;
+                    case 'name-asc':
+                        filteredData.sort((a, b) => a.name.localeCompare(b.name));
+                        break;
+                    case 'name-desc':
+                        filteredData.sort((a, b) => b.name.localeCompare(a.name));
+                        break;
+                    default:
+                        break;
+                }
+            }
+        });
+    </script>
+</body>
+</html>

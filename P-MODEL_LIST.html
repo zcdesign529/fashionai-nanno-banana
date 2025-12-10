@@ -1,0 +1,1115 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>模特展示库 - 风尚集</title>
+    <script src="https://unpkg.byted-static.com/coze/space_ppt_lib/1.0.3-alpha.12/lib/tailwindcss.js"></script>
+    <script src="https://unpkg.byted-static.com/fortawesome/fontawesome-free/6.7.2/js/all.min.js" data-auto-replace-svg="nest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#000000',
+                        secondary: '#666666',
+                        accent: '#f5f5f5',
+                        border: '#e5e5e5',
+                        text: {
+                            primary: '#000000',
+                            secondary: '#666666',
+                            muted: '#999999'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .filter-active {
+            background-color: #000000;
+            color: #ffffff;
+        }
+        
+        .nav-active {
+            background-color: #f5f5f5;
+            color: #000000;
+        }
+        
+        /* 瀑布流布局 */
+        .masonry-grid {
+            column-count: 2;
+            column-gap: 24px;
+        }
+        
+        @media (min-width: 768px) {
+            .masonry-grid {
+                column-count: 3;
+            }
+        }
+        
+        @media (min-width: 1024px) {
+            .masonry-grid {
+                column-count: 4;
+            }
+        }
+        
+        @media (min-width: 1280px) {
+            .masonry-grid {
+                column-count: 6;
+            }
+        }
+        
+        .masonry-item {
+            break-inside: avoid;
+            margin-bottom: 24px;
+        }
+        
+        /* 懒加载图片样式 */
+        .lazy-image {
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .lazy-image.loaded {
+            opacity: 1;
+        }
+        
+        /* 加载指示器 */
+        #loading-indicator {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #666666;
+        }
+        
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #000000;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-white font-sans">
+    <!-- 顶部导航栏 -->
+    <header id="top-header" class="fixed top-0 left-0 right-0 bg-white border-b border-border h-16 z-50">
+        <div class="flex items-center justify-between h-full px-6">
+            <!-- Logo区域 -->
+            <div id="logo-section" class="flex items-center space-x-4">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-primary rounded"></div>
+                    <span class="text-xl font-bold text-text-primary">风尚集</span>
+                </div>
+            </div>
+            
+            <!-- 全局搜索框 -->
+            <div id="global-search" class="flex-1 max-w-md mx-8">
+                <div class="relative">
+                    <input type="text" id="global-search-input" 
+                           placeholder="搜索服装款式、图案面料、模特、趋势..." 
+                           class="w-full h-10 pl-10 pr-4 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                    <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-text-muted"></i>
+                </div>
+            </div>
+            
+            <!-- 用户操作区 -->
+            <div id="user-actions" class="flex items-center space-x-4">
+                <button id="notifications-btn" class="p-2 hover:bg-accent rounded-lg transition-colors">
+                    <i class="fas fa-bell text-text-secondary"></i>
+                </button>
+                <button id="user-profile-btn" class="flex items-center space-x-2 p-2 hover:bg-accent rounded-lg transition-colors">
+                    <div class="w-8 h-8 bg-accent rounded-full flex items-center justify-center">
+                        <i class="fas fa-user text-text-muted text-sm"></i>
+                    </div>
+                    <span class="text-text-secondary text-sm">用户</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+
+    <!-- 主内容区 -->
+    <main id="main-content" class="pt-16 min-h-screen">
+        <!-- 页面头部 -->
+        <div id="page-header" class="bg-white border-b border-border px-8 py-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 id="page-title" class="text-2xl font-bold text-text-primary">模特展示库</h1>
+                    <nav id="breadcrumb" class="flex items-center space-x-2 mt-2">
+                        <span class="text-text-muted text-sm">首页</span>
+                        <i class="fas fa-chevron-right text-text-muted text-xs"></i>
+                        <span class="text-text-primary text-sm">模特展示库</span>
+                    </nav>
+                </div>
+                <div id="page-actions" class="flex items-center space-x-3">
+                    <span class="text-text-muted text-sm">共 86 位模特</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 工具栏区域 -->
+        <div id="toolbar" class="bg-white border-b border-border px-8 py-4">
+            <div class="flex items-center justify-between">
+                <!-- 筛选条件 -->
+                <div id="filter-dropdowns" class="flex items-center space-x-4">
+                    <select id="filter-gender" class="h-10 px-3 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                        <option value="">性别</option>
+                        <option value="female">女</option>
+                        <option value="male">男</option>
+                    </select>
+                    
+                    <select id="filter-age" class="h-10 px-3 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                        <option value="">年龄</option>
+                        <option value="adult">成人</option>
+                        <option value="child">儿童</option>
+                        <option value="elderly">中老年</option>
+                    </select>
+                    
+                    <select id="filter-height" class="h-10 px-3 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                        <option value="">身高</option>
+                        <option value="150-160">150-160cm</option>
+                        <option value="160-170">160-170cm</option>
+                        <option value="170-180">170-180cm</option>
+                        <option value="180+">180cm以上</option>
+                    </select>
+                    
+                    <select id="filter-weight" class="h-10 px-3 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                        <option value="">体重</option>
+                        <option value="40-50">40-50kg</option>
+                        <option value="50-60">50-60kg</option>
+                        <option value="60-70">60-70kg</option>
+                        <option value="70+">70kg以上</option>
+                    </select>
+                    
+                    <select id="filter-race" class="h-10 px-3 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                        <option value="">人种</option>
+                        <option value="asian">亚洲模特</option>
+                        <option value="african">非洲模特</option>
+                        <option value="european">欧洲模特</option>
+                        <option value="american">美洲模特</option>
+                        <option value="australian">澳洲模特</option>
+                    </select>
+                </div>
+                <!-- 排序和视图 -->
+                <div id="sort-view" class="flex items-center space-x-4">
+                    <select id="sort-options" class="h-10 px-3 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                        <option value="latest">最新</option>
+                        <option value="popular">最热</option>
+                        <option value="name-asc">姓名 A-Z</option>
+                        <option value="name-desc">姓名 Z-A</option>
+                    </select>
+                    
+                    <div id="view-toggle" class="flex items-center space-x-2">
+                        <button id="grid-view" class="p-2 bg-accent rounded-lg">
+                            <i class="fas fa-th text-text-primary"></i>
+                        </button>
+                        <button id="list-view" class="p-2 hover:bg-accent rounded-lg transition-colors">
+                            <i class="fas fa-list text-text-muted"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 内容展示区域 -->
+        <div id="content-area" class="p-8">
+            <div id="models-grid" class="masonry-grid">
+                <!-- 模特卡片 1-60 将通过JavaScript动态加载 -->
+            </div>
+            
+            <!-- 加载指示器 -->
+            <div id="loading-indicator" class="hidden">
+                <div class="loader"></div>
+                <span>加载中...</span>
+            </div>
+        </div>
+
+        <!-- 瀑布流懒加载提示 -->
+        <div id="lazy-load-hint" class="text-center py-8 text-text-muted text-sm">
+            滚动到底部加载更多内容
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 模拟数据 - 60个模特
+            const modelData = [
+                {
+                    id: 1,
+                    name: "林雅诗",
+                    image: "https://s.coze.cn/image/tj5Wh7RJGSk/",
+                    alt: "女性模特全身照，长发，气质优雅，展示服装效果",
+                    category: "人物",
+                    tags: ["女", "成人"],
+                    height: "172cm",
+                    weight: "52kg",
+                    isFavorite: false
+                },
+                {
+                    id: 2,
+                    name: "陈浩然",
+                    image: "https://s.coze.cn/image/UQfEXT24WW8/",
+                    alt: "男性模特全身照，短发，英俊帅气，展示服装效果",
+                    category: "人物",
+                    tags: ["男", "成人"],
+                    height: "185cm",
+                    weight: "70kg",
+                    isFavorite: true
+                },
+                {
+                    id: 3,
+                    name: "王雨萱",
+                    image: "https://s.coze.cn/image/vOnwQhrwSSc/",
+                    alt: "女性模特全身照，短发，清新自然，展示服装效果",
+                    category: "人物",
+                    tags: ["女", "成人"],
+                    height: "168cm",
+                    weight: "48kg",
+                    isFavorite: false
+                },
+                {
+                    id: 4,
+                    name: "李梓轩",
+                    image: "https://s.coze.cn/image/LsYooSNU7X8/",
+                    alt: "男性模特全身照，长发，艺术气质，展示服装效果",
+                    category: "人物",
+                    tags: ["男", "成人"],
+                    height: "180cm",
+                    weight: "65kg",
+                    isFavorite: false
+                },
+                {
+                    id: 5,
+                    name: "张小萌",
+                    image: "https://s.coze.cn/image/Z5wiEBXBTNI/",
+                    alt: "儿童模特全身照，女孩，可爱甜美，展示服装效果",
+                    category: "人物",
+                    tags: ["女", "儿童"],
+                    height: "125cm",
+                    weight: "25kg",
+                    isFavorite: false
+                },
+                {
+                    id: 6,
+                    name: "刘美娟",
+                    image: "https://s.coze.cn/image/hqFPsJb5JHo/",
+                    alt: "中老年模特全身照，女性，优雅端庄，展示服装效果",
+                    category: "人物",
+                    tags: ["女", "中老年"],
+                    height: "160cm",
+                    weight: "55kg",
+                    isFavorite: false
+                },
+                {
+                    id: 7,
+                    name: "赵天宇",
+                    image: "https://s.coze.cn/image/zM_jxJmgWcE/",
+                    alt: "男性模特全身照，短发，阳光帅气，展示服装效果",
+                    category: "人物",
+                    tags: ["男", "成人"],
+                    height: "183cm",
+                    weight: "68kg",
+                    isFavorite: false
+                },
+                {
+                    id: 8,
+                    name: "陈思琪",
+                    image: "https://s.coze.cn/image/1D9FfT6FOi0/",
+                    alt: "女性模特全身照，长发，古典气质，展示服装效果",
+                    category: "人物",
+                    tags: ["女", "成人"],
+                    height: "170cm",
+                    weight: "50kg",
+                    isFavorite: false
+                },
+                {
+                    id: 9,
+                    name: "孙小宝",
+                    image: "https://s.coze.cn/image/MdwloDLrAwg/",
+                    alt: "儿童模特全身照，男孩，活泼可爱，展示服装效果",
+                    category: "人物",
+                    tags: ["男", "儿童"],
+                    height: "130cm",
+                    weight: "28kg",
+                    isFavorite: false
+                },
+                {
+                    id: 10,
+                    name: "杨建国",
+                    image: "https://s.coze.cn/image/wUofPNw8CfU/",
+                    alt: "中老年模特全身照，男性，稳重儒雅，展示服装效果",
+                    category: "人物",
+                    tags: ["男", "中老年"],
+                    height: "175cm",
+                    weight: "75kg",
+                    isFavorite: false
+                },
+                {
+                    id: 11,
+                    name: "周雨桐",
+                    image: "https://s.coze.cn/image/UKg--9I0JBs/",
+                    alt: "女性模特全身照，短发，时尚前卫，展示服装效果",
+                    category: "人物",
+                    tags: ["女", "成人"],
+                    height: "174cm",
+                    weight: "53kg",
+                    isFavorite: false
+                },
+                {
+                    id: 12,
+                    name: "吴志强",
+                    image: "https://s.coze.cn/image/qBPltpPKfPg/",
+                    alt: "男性模特全身照，短发，商务气质，展示服装效果",
+                    category: "人物",
+                    tags: ["男", "成人"],
+                    height: "182cm",
+                    weight: "72kg",
+                    isFavorite: false
+                },
+                // 添加更多数据，总共60个
+                {
+                    id: 13,
+                    name: "张雨晴",
+                    image: "https://s.coze.cn/image/rxMy86b8jzY/",
+                    alt: "女性模特全身照，长发，甜美可爱，展示服装效果",
+                    category: "人物",
+                    tags: ["女", "成人"],
+                    height: "165cm",
+                    weight: "47kg",
+                    isFavorite: false
+                },
+                {
+                    id: 14,
+                    name: "刘浩然",
+                    image: "https://s.coze.cn/image/_gllIlFueew/",
+                    alt: "男性模特全身照，短发，运动阳光，展示服装效果",
+                    category: "人物",
+                    tags: ["男", "成人"],
+                    height: "180cm",
+                    weight: "68kg",
+                    isFavorite: false
+                },
+                {
+                    id: 15,
+                    name: "王梦琪",
+                    image: "https://s.coze.cn/image/2PxES6iRfbY/",
+                    alt: "女性模特全身照，长发，优雅气质，展示服装效果",
+                    category: "人物",
+                    tags: ["女", "成人"],
+                    height: "173cm",
+                    weight: "51kg",
+                    isFavorite: false
+                },
+                {
+                    id: 16,
+                    name: "李明远",
+                    image: "https://s.coze.cn/image/HCo_s9rr_ko/",
+                    alt: "男性模特全身照，短发，成熟稳重，展示服装效果",
+                    category: "人物",
+                    tags: ["男", "成人"],
+                    height: "185cm",
+                    weight: "75kg",
+                    isFavorite: false
+                },
+                {
+                    id: 17,
+                    name: "陈小雨",
+                    image: "https://s.coze.cn/image/Q79kIsAPdj0/",
+                    alt: "儿童模特全身照，女孩，活泼可爱，展示服装效果",
+                    category: "人物",
+                    tags: ["女", "儿童"],
+                    height: "120cm",
+                    weight: "22kg",
+                    isFavorite: false
+                },
+                {
+                    id: 18,
+                    name: "张伟",
+                    image: "https://s.coze.cn/image/nQUX88486u8/",
+                    alt: "中老年模特全身照，男性，成熟稳重，展示服装效果",
+                    category: "人物",
+                    tags: ["男", "中老年"],
+                    height: "178cm",
+                    weight: "78kg",
+                    isFavorite: false
+                },
+                {
+                    id: 19,
+                    name: "林小琳",
+                    image: "https://s.coze.cn/image/QtXQbu6-b_M/",
+                    alt: "女性模特全身照，短发，时尚个性，展示服装效果",
+                    category: "人物",
+                    tags: ["女", "成人"],
+                    height: "168cm",
+                    weight: "49kg",
+                    isFavorite: false
+                },
+                {
+                    id: 20,
+                    name: "黄俊杰",
+                    image: "https://s.coze.cn/image/1D9FfT6FOi0/",
+                    alt: "男性模特全身照，短发，阳光活力，展示服装效果",
+                    category: "人物",
+                    tags: ["男", "成人"],
+                    height: "181cm",
+                    weight: "67kg",
+                    isFavorite: false
+                },
+                {
+                    id: 21,
+                    name: "赵小明",
+                    image: "https://s.coze.cn/image/oylHI77LdxE/",
+                    alt: "儿童模特全身照，男孩，天真可爱，展示服装效果",
+                    category: "人物",
+                    tags: ["男", "儿童"],
+                    height: "115cm",
+                    weight: "20kg",
+                    isFavorite: false
+                },
+                {
+                    id: 22,
+                    name: "王丽华",
+                    image: "https://s.coze.cn/image/KrVfPvLamIE/",
+                    alt: "中老年模特全身照，女性，慈祥优雅，展示服装效果",
+                    category: "人物",
+                    tags: ["女", "中老年"],
+                    height: "162cm",
+                    weight: "58kg",
+                    isFavorite: false
+                },
+                {
+                    id: 23,
+                    name: "陈佳丽",
+                    image: "https://s.coze.cn/image/gdAdbzi3oB0/",
+                    alt: "女性模特全身照，长发，温柔甜美，展示服装效果",
+                    category: "人物",
+                    tags: ["女", "成人"],
+                    height: "170cm",
+                    weight: "52kg",
+                    isFavorite: false
+                },
+                {
+                    id: 24,
+                    name: "刘阳",
+                    image: "https://s.coze.cn/image/U1kzcrv27EE/",
+                    alt: "男性模特全身照，短发，商务精英，展示服装效果",
+                    category: "人物",
+                    tags: ["男", "成人"],
+                    height: "183cm",
+                    weight: "70kg",
+                    isFavorite: false
+                },
+                {
+                    id: 25,
+                    name: "周雪",
+                    image: "https://s.coze.cn/image/bwwhrtE_Vj8/",
+                    alt: "女性模特全身照，长发，清冷气质，展示服装效果",
+                    category: "人物",
+                    tags: ["女", "成人"],
+                    height: "175cm",
+                    weight: "54kg",
+                    isFavorite: false
+                },
+                {
+                    id: 26,
+                    name: "吴子轩",
+                    image: "https://s.coze.cn/image/Wi4JjPqoDyo/",
+                    alt: "男性模特全身照，短发，文艺气质，展示服装效果",
+                    category: "人物",
+                    tags: ["男", "成人"],
+                    height: "178cm",
+                    weight: "65kg",
+                    isFavorite: false
+                },
+                {
+                    id: 27,
+                    name: "郑梦琪",
+                    image: "https://s.coze.cn/image/FrGVslUfhjg/",
+                    alt: "女性模特全身照，长发，活泼开朗，展示服装效果",
+                    category: "人物",
+                    tags: ["女", "成人"],
+                    height: "167cm",
+                    weight: "48kg",
+                    isFavorite: false
+                },
+                {
+                    id: 28,
+                    name: "孙浩宇",
+                    image: "https://s.coze.cn/image/8lc4OhXbacY/",
+                    alt: "男性模特全身照，短发，阳刚帅气，展示服装效果",
+                    category: "人物",
+                    tags: ["男", "成人"],
+                    height: "186cm",
+                    weight: "73kg",
+                    isFavorite: false
+                },
+                {
+                    id: 29,
+                    name: "林小美",
+                    image: "https://s.coze.cn/image/XkFvMxzcCSs/",
+                    alt: "儿童模特全身照，女孩，乖巧可爱，展示服装效果",
+                    category: "人物",
+                    tags: ["女", "儿童"],
+                    height: "118cm",
+                    weight: "21kg",
+                    isFavorite: false
+                },
+                {
+                    id: 30,
+                    name: "陈建国",
+                    image: "https://s.coze.cn/image/HHrjATiJCZc/",
+                    alt: "中老年模特全身照，男性，硬朗气质，展示服装效果",
+                    category: "人物",
+                    tags: ["男", "中老年"],
+                    height: "176cm",
+                    weight: "76kg",
+                    isFavorite: false
+                },
+                {
+                    id: 31,
+                    name: "王佳丽",
+                    image: "https://s.coze.cn/image/cXiNVerycP0/",
+                    alt: "女性模特全身照，长发，高贵优雅，展示服装效果",
+                    category: "人物",
+                    tags: ["女", "成人"],
+                    height: "172cm",
+                    weight: "51kg",
+                    isFavorite: false
+                },
+                {
+                    id: 32,
+                    name: "李阳",
+                    image: "https://s.coze.cn/image/k28_dbwYGbQ/",
+                    alt: "男性模特全身照，短发，时尚型男，展示服装效果",
+                    category: "人物",
+                    tags: ["男", "成人"],
+                    height: "180cm",
+                    weight: "68kg",
+                    isFavorite: false
+                },
+                {
+                    id: 33,
+                    name: "张小强",
+                    image: "https://s.coze.cn/image/RvPVw78XnBU/",
+                    alt: "儿童模特全身照，男孩，调皮可爱，展示服装效果",
+                    category: "人物",
+                    tags: ["男", "儿童"],
+                    height: "122cm",
+                    weight: "24kg",
+                    isFavorite: false
+                },
+                {
+                    id: 34,
+                    name: "刘淑华",
+                    image: "https://s.coze.cn/image/td9q3tx438A/",
+                    alt: "中老年模特全身照，女性，温柔慈祥，展示服装效果",
+                    category: "人物",
+                    tags: ["女", "中老年"],
+                    height: "158cm",
+                    weight: "55kg",
+                    isFavorite: false
+                },
+                {
+                    id: 35,
+                    name: "周丽",
+                    image: "https://s.coze.cn/image/GSyoyHLbPS4/",
+                    alt: "女性模特全身照，短发，干练利落，展示服装效果",
+                    category: "人物",
+                    tags: ["女", "成人"],
+                    height: "166cm",
+                    weight: "49kg",
+                    isFavorite: false
+                },
+                {
+                    id: 36,
+                    name: "吴浩",
+                    image: "https://s.coze.cn/image/gEbkSAA6B3Y/",
+                    alt: "男性模特全身照，短发，成熟魅力，展示服装效果",
+                    category: "人物",
+                    tags: ["男", "成人"],
+                    height: "184cm",
+                    weight: "72kg",
+                    isFavorite: false
+                },
+                {
+                    id: 37,
+                    name: "郑琳",
+                    image: "https://s.coze.cn/image/WR0WSUZv4SQ/",
+                    alt: "女性模特全身照，长发，青春活力，展示服装效果",
+                    category: "人物",
+                    tags: ["女", "成人"],
+                    height: "169cm",
+                    weight: "50kg",
+                    isFavorite: false
+                },
+                {
+                    id: 38,
+                    name: "孙阳",
+                    image: "https://s.coze.cn/image/u3qjjOJKtp4/",
+                    alt: "男性模特全身照，短发，运动健将，展示服装效果",
+                    category: "人物",
+                    tags: ["男", "成人"],
+                    height: "182cm",
+                    weight: "75kg",
+                    isFavorite: false
+                },
+                {
+                    id: 39,
+                    name: "林小雨",
+                    image: "https://s.coze.cn/image/WZRLLkoOs-M/",
+                    alt: "女性模特全身照，长发，清新自然，展示服装效果",
+                    category: "人物",
+                    tags: ["女", "成人"],
+                    height: "171cm",
+                    weight: "53kg",
+                    isFavorite: false
+                },
+                {
+                    id: 40,
+                    name: "陈明亮",
+                    image: "https://s.coze.cn/image/eegLNBABBrw/",
+                    alt: "男性模特全身照，短发，阳光男孩，展示服装效果",
+                    category: "人物",
+                    tags: ["男", "成人"],
+                    height: "179cm",
+                    weight: "66kg",
+                    isFavorite: false
+                },
+                {
+                    id: 41,
+                    name: "王小明",
+                    image: "https://s.coze.cn/image/ZvhdXRfKIOE/",
+                    alt: "儿童模特全身照，男孩，天真活泼，展示服装效果",
+                    category: "人物",
+                    tags: ["男", "儿童"],
+                    height: "116cm",
+                    weight: "20kg",
+                    isFavorite: false
+                },
+                {
+                    id: 42,
+                    name: "张丽华",
+                    image: "https://s.coze.cn/image/FGm_Fq4UtzQ/",
+                    alt: "中老年模特全身照，女性，优雅大方，展示服装效果",
+                    category: "人物",
+                    tags: ["女", "中老年"],
+                    height: "161cm",
+                    weight: "56kg",
+                    isFavorite: false
+                },
+                {
+                    id: 43,
+                    name: "刘梦琪",
+                    image: "https://s.coze.cn/image/x_YqXoTUozI/",
+                    alt: "女性模特全身照，长发，梦幻气质，展示服装效果",
+                    category: "人物",
+                    tags: ["女", "成人"],
+                    height: "173cm",
+                    weight: "52kg",
+                    isFavorite: false
+                },
+                {
+                    id: 44,
+                    name: "赵浩宇",
+                    image: "https://s.coze.cn/image/Gjjc2IJgwlA/",
+                    alt: "男性模特全身照，短发，时尚潮流，展示服装效果",
+                    category: "人物",
+                    tags: ["男", "成人"],
+                    height: "181cm",
+                    weight: "69kg",
+                    isFavorite: false
+                },
+                {
+                    id: 45,
+                    name: "陈小芳",
+                    image: "https://s.coze.cn/image/uj4BkSZPu70/",
+                    alt: "儿童模特全身照，女孩，可爱甜美，展示服装效果",
+                    category: "人物",
+                    tags: ["女", "儿童"],
+                    height: "119cm",
+                    weight: "22kg",
+                    isFavorite: false
+                },
+                {
+                    id: 46,
+                    name: "李建国",
+                    image: "https://s.coze.cn/image/0U0ePWz9nxE/",
+                    alt: "中老年模特全身照，男性，稳重成熟，展示服装效果",
+                    category: "人物",
+                    tags: ["男", "中老年"],
+                    height: "177cm",
+                    weight: "74kg",
+                    isFavorite: false
+                },
+                {
+                    id: 47,
+                    name: "周梦琪",
+                    image: "https://s.coze.cn/image/OKwbvMsqjeA/",
+                    alt: "女性模特全身照，长发，温柔可人，展示服装效果",
+                    category: "人物",
+                    tags: ["女", "成人"],
+                    height: "168cm",
+                    weight: "49kg",
+                    isFavorite: false
+                },
+                {
+                    id: 48,
+                    name: "吴俊杰",
+                    image: "https://s.coze.cn/image/vpp6fFnUeAg/",
+                    alt: "男性模特全身照，短发，英俊潇洒，展示服装效果",
+                    category: "人物",
+                    tags: ["男", "成人"],
+                    height: "183cm",
+                    weight: "71kg",
+                    isFavorite: false
+                },
+                {
+                    id: 49,
+                    name: "郑阳",
+                    image: "https://s.coze.cn/image/2EiZL-fHQQY/",
+                    alt: "女性模特全身照，短发，个性时尚，展示服装效果",
+                    category: "人物",
+                    tags: ["女", "成人"],
+                    height: "167cm",
+                    weight: "48kg",
+                    isFavorite: false
+                },
+                {
+                    id: 50,
+                    name: "孙明亮",
+                    image: "https://s.coze.cn/image/pQeXsxIi4c4/",
+                    alt: "男性模特全身照，短发，阳刚之气，展示服装效果",
+                    category: "人物",
+                    tags: ["男", "成人"],
+                    height: "185cm",
+                    weight: "76kg",
+                    isFavorite: false
+                },
+                {
+                    id: 51,
+                    name: "林小燕",
+                    image: "https://s.coze.cn/image/x62RYVd6zRY/",
+                    alt: "女性模特全身照，长发，小鸟依人，展示服装效果",
+                    category: "人物",
+                    tags: ["女", "成人"],
+                    height: "164cm",
+                    weight: "46kg",
+                    isFavorite: false
+                },
+                {
+                    id: 52,
+                    name: "陈明",
+                    image: "https://s.coze.cn/image/seMcNhJSiAQ/",
+                    alt: "男性模特全身照，短发，成熟稳重，展示服装效果",
+                    category: "人物",
+                    tags: ["男", "成人"],
+                    height: "180cm",
+                    weight: "70kg",
+                    isFavorite: false
+                },
+                {
+                    id: 53,
+                    name: "王小龙",
+                    image: "https://s.coze.cn/image/-h90EADxeU4/",
+                    alt: "儿童模特全身照，男孩，活泼好动，展示服装效果",
+                    category: "人物",
+                    tags: ["男", "儿童"],
+                    height: "121cm",
+                    weight: "23kg",
+                    isFavorite: false
+                },
+                {
+                    id: 54,
+                    name: "刘芳",
+                    image: "https://s.coze.cn/image/wH7wV4WqQ9g/",
+                    alt: "中老年模特全身照，女性，端庄大方，展示服装效果",
+                    category: "人物",
+                    tags: ["女", "中老年"],
+                    height: "160cm",
+                    weight: "57kg",
+                    isFavorite: false
+                },
+                {
+                    id: 55,
+                    name: "赵琳",
+                    image: "https://s.coze.cn/image/Dw57UErJRTE/",
+                    alt: "女性模特全身照，长发，气质出众，展示服装效果",
+                    category: "人物",
+                    tags: ["女", "成人"],
+                    height: "172cm",
+                    weight: "51kg",
+                    isFavorite: false
+                },
+                {
+                    id: 56,
+                    name: "李阳阳",
+                    image: "https://s.coze.cn/image/NMg7X6QmIC8/",
+                    alt: "男性模特全身照，短发，阳光开朗，展示服装效果",
+                    category: "人物",
+                    tags: ["男", "成人"],
+                    height: "182cm",
+                    weight: "68kg",
+                    isFavorite: false
+                },
+                {
+                    id: 57,
+                    name: "张小燕",
+                    image: "https://s.coze.cn/image/Z5Xcitms_NI/",
+                    alt: "儿童模特全身照，女孩，活泼可爱，展示服装效果",
+                   category: "人物",
+                    tags: ["女", "儿童"],
+                    height: "117cm",
+                    weight: "21kg",
+                    isFavorite: false
+                },
+                {
+                    id: 58,
+                    name: "陈志强",
+                    image: "https://s.coze.cn/image/jZ8fc3sabXU/",
+                    alt: "中老年模特全身照，男性，硬朗结实，展示服装效果",
+                    category: "人物",
+                    tags: ["男", "中老年"],
+                    height: "179cm",
+                    weight: "77kg",
+                    isFavorite: false
+                },
+                {
+                    id: 59,
+                    name: "周丽娟",
+                    image: "https://s.coze.cn/image/YgbqW1kIScQ/",
+                    alt: "女性模特全身照，长发，温柔贤淑，展示服装效果",
+                    category: "人物",
+                    tags: ["女", "成人"],
+                    height: "169cm",
+                    weight: "50kg",
+                    isFavorite: false
+                },
+                {
+                    id: 60,
+                    name: "吴子豪",
+                    image: "https://s.coze.cn/image/5OYftePqMrY/",
+                    alt: "男性模特全身照，短发，时尚型男，展示服装效果",
+                    category: "人物",
+                    tags: ["男", "成人"],
+                    height: "184cm",
+                    weight: "73kg",
+                    isFavorite: false
+                }
+            ];
+            
+            const modelsGrid = document.getElementById('models-grid');
+            const loadingIndicator = document.getElementById('loading-indicator');
+            let currentPage = 1;
+            const itemsPerPage = 20;
+            let isLoading = false;
+            
+            // 初始化加载第一页
+            loadItems(1);
+            
+            // 监听滚动事件，实现懒加载
+            window.addEventListener('scroll', function() {
+                if (isLoading) return;
+                
+                const scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
+                const scrollHeight = document.documentElement.scrollHeight || document.body.scrollHeight;
+                const clientHeight = document.documentElement.clientHeight || window.innerHeight;
+                
+                // 当滚动到距离底部100px时，加载下一页
+                if (scrollTop + clientHeight >= scrollHeight - 100) {
+                    const totalPages = Math.ceil(modelData.length / itemsPerPage);
+                    if (currentPage < totalPages) {
+                        loadItems(currentPage + 1);
+                    }
+                }
+            });
+            
+            // 加载指定页的数据
+            function loadItems(page) {
+                isLoading = true;
+                loadingIndicator.classList.remove('hidden');
+                
+                // 模拟网络请求延迟
+                setTimeout(() => {
+                    const startIndex = (page - 1) * itemsPerPage;
+                    const endIndex = Math.min(startIndex + itemsPerPage, modelData.length);
+                    const itemsToLoad = modelData.slice(startIndex, endIndex);
+                    
+                    itemsToLoad.forEach(item => {
+                        const card = createModelCard(item);
+                        modelsGrid.appendChild(card);
+                    });
+                    
+                    // 初始化新加载项的图片懒加载
+                    initLazyLoad();
+                    
+                    currentPage = page;
+                    isLoading = false;
+                    loadingIndicator.classList.add('hidden');
+                    
+                    // 如果已经加载完所有数据，隐藏加载提示
+                    if (endIndex >= modelData.length) {
+                        document.getElementById('lazy-load-hint').textContent = '已加载全部内容';
+                    }
+                }, 500);
+            }
+            
+            // 创建模特卡片
+            function createModelCard(item) {
+                const card = document.createElement('div');
+                card.className = 'masonry-item model-card bg-white border border-border rounded-lg overflow-hidden card-hover cursor-pointer';
+                card.dataset.modelId = item.id;
+                
+                const tagsHtml = item.tags.map(tag => 
+                    `<span class="px-2 py-1 bg-accent text-text-secondary text-xs rounded">${tag}</span>`
+                ).join('');
+                
+                card.innerHTML = `
+                    <div class="relative">
+                        <img data-src="${item.image}" 
+                             alt="${item.alt}" 
+                             data-category="${item.category}"
+                             class="w-full h-64 object-cover lazy-image">
+                        <button class="absolute top-3 right-3 w-8 h-8 bg-white bg-opacity-80 rounded-full flex items-center justify-center hover:bg-opacity-100 transition-all">
+                            <i class="far fa-heart text-text-muted hover:text-red-500 ${item.isFavorite ? 'fas text-red-500' : 'far'}"></i>
+                        </button>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-medium text-text-primary mb-2">${item.name}</h3>
+                        <div class="flex flex-wrap gap-1 mb-3">
+                            ${tagsHtml}
+                        </div>
+                        <div class="text-text-muted text-sm space-y-1">
+                            <div class="flex justify-between">
+                                <span>身高:</span>
+                                <span>${item.height}</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span>体重:</span>
+                                <span>${item.weight}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                // 添加点击事件
+                card.addEventListener('click', function(e) {
+                    // 如果点击的是收藏按钮，不触发卡片点击
+                    if (e.target.closest('button')) return;
+                    
+                    const modelId = this.dataset.modelId;
+                    window.location.href = `P-MODEL_DETAIL.html?id=${modelId}`;
+                });
+                
+                // 添加收藏按钮点击事件
+                const favoriteBtn = card.querySelector('button');
+                favoriteBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const icon = this.querySelector('i');
+                    
+                    if (icon.classList.contains('far')) {
+                        icon.classList.remove('far');
+                        icon.classList.add('fas');
+                        icon.classList.add('text-red-500');
+                    } else {
+                        icon.classList.remove('fas');
+                        icon.classList.add('far');
+                        icon.classList.remove('text-red-500');
+                    }
+                });
+                
+                return card;
+            }
+            
+            // 初始化图片懒加载
+            function initLazyLoad() {
+                const lazyImages = document.querySelectorAll('.lazy-image:not(.loaded)');
+                
+                const imageObserver = new IntersectionObserver((entries, observer) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            const img = entry.target;
+                            const src = img.getAttribute('data-src');
+                            
+                            if (src) {
+                                img.src = src;
+                                img.classList.add('loaded');
+                            }
+                            
+                            observer.unobserve(img);
+                        }
+                    });
+                });
+                
+                lazyImages.forEach(img => {
+                    imageObserver.observe(img);
+                });
+            }
+            
+            // 筛选功能
+            document.querySelectorAll('#filter-dropdowns select').forEach(select => {
+                select.addEventListener('change', function() {
+                    console.log('筛选条件变更:', select.id, select.value);
+                    // 在实际应用中，这里会触发数据重新加载
+                    resetAndLoadItems();
+                });
+            });
+            
+            // 全局搜索
+            document.querySelector('#global-search-input').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    console.log('全局搜索:', e.target.value);
+                    // 在实际应用中，这里会在当前页面进行搜索
+                    resetAndLoadItems();
+                }
+            });
+            
+            // 排序功能
+            document.querySelector('#sort-options').addEventListener('change', function(e) {
+                console.log('排序方式:', e.target.value);
+                // 在实际应用中，这里会重新排序显示结果
+                resetAndLoadItems();
+            });
+            
+            // 视图切换
+            document.querySelector('#grid-view').addEventListener('click', function() {
+                document.querySelector('#grid-view').classList.add('bg-accent');
+                document.querySelector('#list-view').classList.remove('bg-accent');
+                // 这里可以添加网格视图逻辑
+            });
+            
+            document.querySelector('#list-view').addEventListener('click', function() {
+                document.querySelector('#list-view').classList.add('bg-accent');
+                document.querySelector('#grid-view').classList.remove('bg-accent');
+                // 这里可以添加列表视图逻辑
+            });
+            
+            // 重置并重新加载数据
+            function resetAndLoadItems() {
+                modelsGrid.innerHTML = '';
+                currentPage = 0;
+                loadItems(1);
+            }
+        });
+    </script>
+</body>
+</html>

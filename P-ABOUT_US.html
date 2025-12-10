@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>关于我们 - 风尚集</title>
+    <script src="https://unpkg.byted-static.com/coze/space_ppt_lib/1.0.3-alpha.12/lib/tailwindcss.js"></script>
+    <script src="https://unpkg.byted-static.com/fortawesome/fontawesome-free/6.7.2/js/all.min.js" data-auto-replace-svg="nest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#000000',
+                        secondary: '#666666',
+                        accent: '#f5f5f5',
+                        border: '#e5e5e5',
+                        text: {
+                            primary: '#000000',
+                            secondary: '#666666',
+                            muted: '#999999'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -29px;
+            top: 0;
+            height: 100%;
+            width: 2px;
+            background-color: #e5e5e5;
+        }
+        
+        .timeline-item::after {
+            content: '';
+            position: absolute;
+            left: -35px;
+            top: 18px;
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background-color: #000000;
+        }
+        
+        .timeline-item:last-child::before {
+            height: 18px;
+        }
+        
+        .partner-logo {
+            transition: all 0.3s ease;
+        }
+        
+        .partner-logo:hover {
+            transform: scale(1.05);
+        }
+        
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease, transform 0.6s ease;
+        }
+        
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body class="bg-white font-sans">
+    <!-- 顶部导航栏 -->
+    <header id="top-header" class="fixed top-0 left-0 right-0 bg-white border-b border-border h-16 z-50">
+        <div class="flex items-center justify-between h-full px-6">
+            <!-- Logo区域 -->
+            <div id="logo-section" class="flex items-center space-x-4">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-primary rounded"></div>
+                    <span class="text-xl font-bold text-text-primary">风尚集</span>
+                </div>
+            </div>
+            
+            <!-- 全局搜索框 -->
+            <div id="global-search" class="flex-1 max-w-md mx-8">
+                <div class="relative">
+                    <input type="text" id="global-search-input" 
+                           placeholder="搜索服装款式、图案面料、模特、趋势..." 
+                           class="w-full h-10 pl-10 pr-4 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                    <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-text-muted"></i>
+                </div>
+            </div>
+            
+            <!-- 用户操作区 -->
+            <div id="user-actions" class="flex items-center space-x-4">
+                <button id="notifications-btn" class="p-2 hover:bg-accent rounded-lg transition-colors">
+                    <i class="fas fa-bell text-text-secondary"></i>
+                </button>
+                <button id="user-profile-btn" class="flex items-center space-x-2 p-2 hover:bg-accent rounded-lg transition-colors">
+                    <div class="w-8 h-8 bg-accent rounded-full flex items-center justify-center">
+                        <i class="fas fa-user text-text-muted text-sm"></i>
+                    </div>
+                    <span class="text-text-secondary text-sm">用户</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main id="main-content" class="pt-16 min-h-screen">
+        <!-- 页面头部 -->
+        <div id="page-header" class="bg-white border-b border-border px-8 py-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 id="page-title" class="text-2xl font-bold text-text-primary">关于我们</h1>
+                    <nav id="breadcrumb" class="flex items-center space-x-2 mt-2">
+                        <span class="text-text-muted text-sm">首页</span>
+                        <i class="fas fa-chevron-right text-text-muted text-xs"></i>
+                        <span class="text-text-primary text-sm">关于我们</span>
+                    </nav>
+                </div>
+            </div>
+        </div>
+
+        <!-- 公司简介 -->
+        <section id="company-intro" class="py-12 px-8 bg-white">
+            <div class="max-w-6xl mx-auto">
+                <div class="flex flex-col md:flex-row items-center gap-12">
+                    <div class="w-full md:w-1/2 fade-in">
+                        <h2 id="intro-title" class="text-3xl font-bold text-text-primary mb-6">AIGC时尚设计-创作-交易平台</h2>
+                        <p id="intro-text" class="text-text-secondary text-lg leading-relaxed mb-6">
+                            风尚集是一家专注于AIGC时尚设计的创新平台，致力于连接全球设计师、品牌和消费者，通过人工智能技术赋能时尚产业，
+                            打造从设计到交易的全链路生态系统。我们相信科技与艺术的完美结合能够引领时尚产业的未来发展。
+                        </p>
+                        <p id="intro-text-2" class="text-text-secondary text-lg leading-relaxed">
+                            自成立以来，我们已服务超过10,000名设计师和500家时尚品牌，平台交易额突破1亿元，成为AIGC时尚领域的领军企业。
+                            我们的使命是让每个人都能享受个性化、可持续的时尚体验。
+                        </p>
+                    </div>
+                    <div class="w-full md:w-1/2 fade-in">
+                        <img id="intro-image" src="https://s.coze.cn/image/SzZaIct2kj0/" alt="风尚集办公环境，现代简约风格" data-category="建筑城市" class="w-full h-auto rounded-lg shadow-lg">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 战略背景 -->
+        <section id="strategic-background" class="py-12 px-8 bg-accent">
+            <div class="max-w-6xl mx-auto">
+                <h2 id="strategy-title" class="text-3xl font-bold text-text-primary mb-10 text-center fade-in">战略背景</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div id="strategy-card-1" class="bg-white p-8 rounded-lg shadow-md card-hover fade-in">
+                        <div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-6">
+                            <i class="fas fa-lightbulb text-2xl text-primary"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-text-primary mb-4">行业变革</h3>
+                        <p class="text-text-secondary">
+                            时尚产业正经历数字化转型，消费者对个性化、定制化产品的需求日益增长，传统设计模式已无法满足市场快速变化的需求。
+                        </p>
+                    </div>
+                    <div id="strategy-card-2" class="bg-white p-8 rounded-lg shadow-md card-hover fade-in">
+                        <div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-6">
+                            <i class="fas fa-robot text-2xl text-primary"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-text-primary mb-4">技术驱动</h3>
+                        <p class="text-text-secondary">
+                            人工智能、大数据和云计算等技术的发展，为时尚设计带来了革命性的变化，AIGC技术能够大幅提升设计效率和创意多样性。
+                        </p>
+                    </div>
+                    <div id="strategy-card-3" class="bg-white p-8 rounded-lg shadow-md card-hover fade-in">
+                        <div class="w-16 h-16 bg-primary/10 rounded-full flex items-center justify-center mb-6">
+                            <i class="fas fa-globe text-2xl text-primary"></i>
+                        </div>
+                        <h3 class="text-xl font-bold text-text-primary mb-4">全球连接</h3>
+                        <p class="text-text-secondary">
+                            全球化背景下，设计师、品牌和消费者之间的连接需求日益增长，我们致力于构建一个无国界的时尚创意交易平台。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 发展历程 -->
+        <section id="development-history" class="py-12 px-8 bg-white">
+            <div class="max-w-6xl mx-auto">
+                <h2 id="history-title" class="text-3xl font-bold text-text-primary mb-10 text-center fade-in">发展历程</h2>
+                <div class="relative pl-10 ml-8">
+                    <div id="timeline-2020" class="timeline-item relative mb-12 fade-in">
+                        <div class="absolute -left-36 top-0 text-xl font-bold text-primary">2020</div>
+                        <h3 class="text-xl font-bold text-text-primary mb-2">公司成立</h3>
+                        <p class="text-text-secondary">
+                            风尚集在上海成立，创始团队来自顶尖科技公司和时尚行业，获得天使轮融资1000万元。
+                        </p>
+                    </div>
+                    <div id="timeline-2021" class="timeline-item relative mb-12 fade-in">
+                        <div class="absolute -left-36 top-0 text-xl font-bold text-primary">2021</div>
+                        <h3 class="text-xl font-bold text-text-primary mb-2">平台上线</h3>
+                        <p class="text-text-secondary">
+                            风尚集AIGC时尚设计平台正式上线，首批入驻设计师超过1000名，获得A轮融资5000万元。
+                        </p>
+                    </div>
+                    <div id="timeline-2022" class="timeline-item relative mb-12 fade-in">
+                        <div class="absolute -left-36 top-0 text-xl font-bold text-primary">2022</div>
+                        <h3 class="text-xl font-bold text-text-primary mb-2">快速发展</h3>
+                        <p class="text-text-secondary">
+                            平台交易额突破5000万元，与100家时尚品牌达成合作，获得B轮融资1亿元。
+                        </p>
+                    </div>
+                    <div id="timeline-2023" class="timeline-item relative mb-12 fade-in">
+                        <div class="absolute -left-36 top-0 text-xl font-bold text-primary">2023</div>
+                        <h3 class="text-xl font-bold text-text-primary mb-2">行业领先</h3>
+                        <p class="text-text-secondary">
+                            平台设计师数量突破10,000名，合作品牌超过500家，交易额突破1亿元，成为AIGC时尚领域的领军企业。
+                        </p>
+                    </div>
+                    <div id="timeline-2024" class="timeline-item relative fade-in">
+                        <div class="absolute -left-36 top-0 text-xl font-bold text-primary">2024</div>
+                        <h3 class="text-xl font-bold text-text-primary mb-2">全球化布局</h3>
+                        <p class="text-text-secondary">
+                            启动全球化战略，拓展海外市场，推出多语言版本，与国际时尚周达成合作。
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 合作对象 -->
+        <section id="partners" class="py-12 px-8 bg-accent">
+            <div class="max-w-6xl mx-auto">
+                <h2 id="partners-title" class="text-3xl font-bold text-text-primary mb-10 text-center fade-in">合作对象</h2>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-8">
+                    <div id="partner-1" class="bg-white p-6 rounded-lg shadow-md flex items-center justify-center partner-logo fade-in">
+                        <img src="https://s.coze.cn/image/BJvAs0QXz4I/" alt="时尚品牌A" data-category="商业科技" class="max-h-16">
+                    </div>
+                    <div id="partner-2" class="bg-white p-6 rounded-lg shadow-md flex items-center justify-center partner-logo fade-in">
+                        <img src="https://s.coze.cn/image/ypwLbpZ-ysU/" alt="时尚品牌B" data-category="商业科技" class="max-h-16">
+                    </div>
+                    <div id="partner-3" class="bg-white p-6 rounded-lg shadow-md flex items-center justify-center partner-logo fade-in">
+                        <img src="https://s.coze.cn/image/qOANGnLX25k/" alt="时尚品牌C" data-category="商业科技" class="max-h-16">
+                    </div>
+                    <div id="partner-4" class="bg-white p-6 rounded-lg shadow-md flex items-center justify-center partner-logo fade-in">
+                        <img src="https://s.coze.cn/image/7mv8e6HJigM/" alt="时尚品牌D" data-category="商业科技" class="max-h-16">
+                    </div>
+                    <div id="partner-5" class="bg-white p-6 rounded-lg shadow-md flex items-center justify-center partner-logo fade-in">
+                        <img src="https://s.coze.cn/image/yXp0yC21YQE/" alt="时尚品牌E" data-category="商业科技" class="max-h-16">
+                    </div>
+                    <div id="partner-6" class="bg-white p-6 rounded-lg shadow-md flex items-center justify-center partner-logo fade-in">
+                        <img src="https://s.coze.cn/image/J46FpExEbq4/" alt="时尚品牌F" data-category="商业科技" class="max-h-16">
+                    </div>
+                    <div id="partner-7" class="bg-white p-6 rounded-lg shadow-md flex items-center justify-center partner-logo fade-in">
+                        <img src="https://s.coze.cn/image/N1aJdBgLDcY/" alt="时尚品牌G" data-category="商业科技" class="max-h-16">
+                    </div>
+                    <div id="partner-8" class="bg-white p-6 rounded-lg shadow-md flex items-center justify-center partner-logo fade-in">
+                        <img src="https://s.coze.cn/image/a1spXbVp9Ro/" alt="时尚品牌H" data-category="商业科技" class="max-h-16">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 联系我们 -->
+        <section id="contact-us" class="py-12 px-8 bg-white">
+            <div class="max-w-6xl mx-auto">
+                <h2 id="contact-title" class="text-3xl font-bold text-text-primary mb-10 text-center fade-in">联系我们</h2>
+                <div class="flex flex-col md:flex-row gap-12">
+                    <div class="w-full md:w-1/2 fade-in">
+                        <div id="contact-form" class="bg-white p-8 rounded-lg shadow-md">
+                            <h3 class="text-xl font-bold text-text-primary mb-6">发送消息</h3>
+                            <form>
+                                <div class="mb-4">
+                                    <label for="name" class="block text-text-secondary mb-2">姓名</label>
+                                    <input type="text" id="name" class="w-full h-10 px-4 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                                </div>
+                                <div class="mb-4">
+                                    <label for="email" class="block text-text-secondary mb-2">邮箱</label>
+                                    <input type="email" id="email" class="w-full h-10 px-4 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                                </div>
+                                <div class="mb-6">
+                                    <label for="message" class="block text-text-secondary mb-2">消息</label>
+                                    <textarea id="message" rows="4" class="w-full px-4 py-2 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary"></textarea>
+                                </div>
+                                <button type="submit" id="submit-btn" class="w-full h-12 bg-primary text-white rounded-lg hover:bg-primary/90 transition-colors">
+                                    发送
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="w-full md:w-1/2 fade-in">
+                        <div id="contact-info" class="bg-white p-8 rounded-lg shadow-md h-full">
+                            <h3 class="text-xl font-bold text-text-primary mb-6">联系方式</h3>
+                            <div class="space-y-6">
+                                <div class="flex items-start">
+                                    <div class="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center mr-4 mt-1">
+                                        <i class="fas fa-map-marker-alt text-primary"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-text-primary mb-1">公司地址</h4>
+                                        <p class="text-text-secondary">上海市浦东新区张江高科技园区博云路2号</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start">
+                                    <div class="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center mr-4 mt-1">
+                                        <i class="fas fa-phone text-primary"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-text-primary mb-1">联系电话</h4>
+                                        <p class="text-text-secondary">+86 021-12345678</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start">
+                                    <div class="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center mr-4 mt-1">
+                                        <i class="fas fa-envelope text-primary"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-text-primary mb-1">电子邮箱</h4>
+                                        <p class="text-text-secondary">contact@fengshangji.com</p>
+                                    </div>
+                                </div>
+                                <div class="flex items-start">
+                                    <div class="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center mr-4 mt-1">
+                                        <i class="fas fa-clock text-primary"></i>
+                                    </div>
+                                    <div>
+                                        <h4 class="font-bold text-text-primary mb-1">工作时间</h4>
+                                        <p class="text-text-secondary">周一至周五: 9:00 - 18:00</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="mt-8">
+                                <h4 class="font-bold text-text-primary mb-4">关注我们</h4>
+                                <div class="flex space-x-4">
+                                    <a href="#" id="weibo-link" class="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center hover:bg-primary hover:text-white transition-colors">
+                                        <i class="fab fa-weibo"></i>
+                                    </a>
+                                    <a href="#" id="wechat-link" class="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center hover:bg-primary hover:text-white transition-colors">
+                                        <i class="fab fa-weixin"></i>
+                                    </a>
+                                    <a href="#" id="instagram-link" class="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center hover:bg-primary hover:text-white transition-colors">
+                                        <i class="fab fa-instagram"></i>
+                                    </a>
+                                    <a href="#" id="linkedin-link" class="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center hover:bg-primary hover:text-white transition-colors">
+                                        <i class="fab fa-linkedin"></i>
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 滚动动画
+            const fadeElements = document.querySelectorAll('.fade-in');
+            
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, {
+                threshold: 0.1
+            });
+            
+            fadeElements.forEach(element => {
+                observer.observe(element);
+            });
+            
+            // 表单提交
+            document.querySelector('#contact-form form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                console.log('表单提交');
+                // 在实际应用中，这里会处理表单提交逻辑
+                alert('消息发送成功！我们会尽快回复您。');
+                this.reset();
+            });
+            
+            // 用户操作区
+            document.querySelector('#notifications-btn').addEventListener('click', function() {
+                console.log('打开通知');
+            });
+            
+            document.querySelector('#user-profile-btn').addEventListener('click', function() {
+                console.log('打开用户资料');
+            });
+            
+            // 全局搜索
+            document.querySelector('#global-search-input').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    console.log('全局搜索:', e.target.value);
+                    // 在实际应用中，这里会跳转到搜索结果页面
+                }
+            });
+        });
+    </script>
+</body>
+</html>

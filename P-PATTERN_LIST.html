@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>图案面料 - 风尚集</title>
+    <script src="https://unpkg.byted-static.com/coze/space_ppt_lib/1.0.3-alpha.12/lib/tailwindcss.js"></script>
+    <script src="https://unpkg.byted-static.com/fortawesome/fontawesome-free/6.7.2/js/all.min.js" data-auto-replace-svg="nest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#000000',
+                        secondary: '#666666',
+                        accent: '#f5f5f5',
+                        border: '#e5e5e5',
+                        text: {
+                            primary: '#000000',
+                            secondary: '#666666',
+                            muted: '#999999'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .filter-active {
+            background-color: #000000;
+            color: #ffffff;
+        }
+        
+        .nav-active {
+            background-color: #f5f5f5;
+            color: #000000;
+        }
+        
+        /* 瀑布流布局 */
+        .masonry-grid {
+            column-count: 2;
+            column-gap: 24px;
+        }
+        
+        @media (min-width: 768px) {
+            .masonry-grid {
+                column-count: 3;
+            }
+        }
+        
+        @media (min-width: 1024px) {
+            .masonry-grid {
+                column-count: 4;
+            }
+        }
+        
+        @media (min-width: 1280px) {
+            .masonry-grid {
+                column-count: 5;
+            }
+        }
+        
+        .masonry-item {
+            break-inside: avoid;
+            margin-bottom: 24px;
+        }
+        
+        /* 懒加载图片样式 */
+        .lazy-image {
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .lazy-image.loaded {
+            opacity: 1;
+        }
+        
+        /* 加载指示器 */
+        #loading-indicator {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #666666;
+        }
+        
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #000000;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-white font-sans">
+    <!-- 顶部导航栏 -->
+    <header id="top-header" class="fixed top-0 left-0 right-0 bg-white border-b border-border h-16 z-50">
+        <div class="flex items-center justify-between h-full px-6">
+            <!-- Logo区域 -->
+            <div id="logo-section" class="flex items-center space-x-4">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-primary rounded"></div>
+                    <span class="text-xl font-bold text-text-primary">风尚集</span>
+                </div>
+            </div>
+            
+            <!-- 全局搜索框 -->
+            <div id="global-search" class="flex-1 max-w-md mx-8">
+                <div class="relative">
+                    <input type="text" id="global-search-input" 
+                           placeholder="搜索服装款式、图案面料、模特、趋势..." 
+                           class="w-full h-10 pl-10 pr-4 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                    <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-text-muted"></i>
+                </div>
+            </div>
+            
+            <!-- 用户操作区 -->
+            <div id="user-actions" class="flex items-center space-x-4">
+                <button id="notifications-btn" class="p-2 hover:bg-accent rounded-lg transition-colors">
+                    <i class="fas fa-bell text-text-secondary"></i>
+                </button>
+                <button id="user-profile-btn" class="flex items-center space-x-2 p-2 hover:bg-accent rounded-lg transition-colors">
+                    <div class="w-8 h-8 bg-accent rounded-full flex items-center justify-center">
+                        <i class="fas fa-user text-text-muted text-sm"></i>
+                    </div>
+                    <span class="text-text-secondary text-sm">用户</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+
+    <!-- 主内容区 -->
+    <main id="main-content" class="pt-16 min-h-screen">
+        <!-- 页面头部 -->
+        <div id="page-header" class="bg-white border-b border-border px-8 py-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 id="page-title" class="text-2xl font-bold text-text-primary">图案面料</h1>
+                    <nav id="breadcrumb" class="flex items-center space-x-2 mt-2">
+                        <span class="text-text-muted text-sm">首页</span>
+                        <i class="fas fa-chevron-right text-text-muted text-xs"></i>
+                        <span class="text-text-primary text-sm">图案面料</span>
+                    </nav>
+                </div>
+                <div id="page-actions" class="flex items-center space-x-3">
+                    <span class="text-text-muted text-sm">共 892 个图案面料</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 工具栏区域 -->
+        <div id="toolbar" class="bg-white border-b border-border px-8 py-4">
+            <div class="flex items-center justify-between">
+                <!-- 搜索和筛选 -->
+                <div id="search-filters" class="flex items-center space-x-4">
+                    <!-- 快速搜索 -->
+                    <div class="relative">
+                        <input type="text" id="quick-search" placeholder="搜索图案面料名称..." 
+                               class="w-64 h-10 pl-10 pr-4 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                        <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-text-muted"></i>
+                    </div>
+                    
+                    <!-- 筛选条件 -->
+                    <div id="filter-dropdowns" class="flex items-center space-x-3">
+                        <select id="filter-type" class="h-10 px-3 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                            <option value="">类型</option>
+                            <option value="pattern">图案</option>
+                            <option value="fabric">面料</option>
+                        </select>
+                        
+                        <select id="filter-style" class="h-10 px-3 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                            <option value="">风格</option>
+                            <option value="retro">复古</option>
+                            <option value="pop">波普</option>
+                            <option value="geometric">几何</option>
+                            <option value="floral">花卉</option>
+                            <option value="abstract">抽象</option>
+                        </select>
+                        
+                        <select id="filter-element" class="h-10 px-3 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                            <option value="">元素特征</option>
+                            <option value="floral">花卉</option>
+                            <option value="animal">动物</option>
+                            <option value="stripes">条纹</option>
+                            <option value="dots">圆点</option>
+                            <option value="checks">格纹</option>
+                        </select>
+                        
+                        <select id="filter-function" class="h-10 px-3 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                            <option value="">功能分类</option>
+                            <option value="warm">御寒</option>
+                            <option value="waterproof">防水</option>
+                            <option value="slip-resistant">防滑</option>
+                            <option value="moisture-proof">防潮</option>
+                            <option value="sun-protection">防晒</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- 排序和视图 -->
+                <div id="sort-view" class="flex items-center space-x-4">
+                    <select id="sort-options" class="h-10 px-3 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                        <option value="latest">最新</option>
+                        <option value="popular">最热</option>
+                        <option value="name-asc">名称 A-Z</option>
+                        <option value="name-desc">名称 Z-A</option>
+                    </select>
+                    
+                    <div id="view-toggle" class="flex items-center space-x-2">
+                        <button id="grid-view" class="p-2 bg-accent rounded-lg">
+                            <i class="fas fa-th text-text-primary"></i>
+                        </button>
+                        <button id="list-view" class="p-2 hover:bg-accent rounded-lg transition-colors">
+                            <i class="fas fa-list text-text-muted"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 内容展示区域 -->
+        <div id="content-area" class="p-8">
+            <div id="patterns-grid" class="masonry-grid">
+                <!-- 图案面料卡片 1-60 将通过JavaScript动态加载 -->
+            </div>
+            
+            <!-- 加载指示器 -->
+            <div id="loading-indicator" class="hidden">
+                <div class="loader"></div>
+                <span>加载中...</span>
+            </div>
+        </div>
+
+        <!-- 瀑布流懒加载提示 -->
+        <div id="lazy-load-hint" class="text-center py-8 text-text-muted text-sm">
+            滚动到底部加载更多内容
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 模拟数据 - 60个图案面料
+            const patternData = [
+                {
+                    id: 1,
+                    name: "复古玫瑰花卉图案",
+                    image: "https://s.coze.cn/image/Ie1Plwl-geg/",
+                    alt: "花卉图案，粉色玫瑰，复古风格",
+                    category: "服饰时尚",
+                    tags: ["图案", "复古", "花卉"],
+                    description: "经典玫瑰花卉图案，复古优雅，适合女性服装",
+                    isFavorite: false
+                },
+                {
+                    id: 2,
+                    name: "精梳纯棉面料",
+                    image: "https://s.coze.cn/image/1qT-kGVvjXc/",
+                    alt: "纯棉面料，白色，柔软透气",
+                    category: "服饰时尚",
+                    tags: ["面料", "休闲", "纯色"],
+                    description: "100%精梳棉，柔软透气，适合春夏服装",
+                    isFavorite: true
+                },
+                {
+                    id: 3,
+                    name: "现代几何条纹图案",
+                    image: "https://s.coze.cn/image/GORTIBEjhXY/",
+                    alt: "几何图案，黑白条纹，现代风格",
+                    category: "服饰时尚",
+                    tags: ["图案", "现代", "条纹"],
+                    description: "简约几何条纹设计，时尚百搭，适合商务休闲",
+                    isFavorite: false
+                },
+                {
+                    id: 4,
+                    name: "纯羊毛保暖面料",
+                    image: "https://s.coze.cn/image/80P0XkKVUCo/",
+                    alt: "羊毛面料，灰色，保暖厚实",
+                    category: "服饰时尚",
+                    tags: ["面料", "商务", "纯色"],
+                    description: "高品质羊毛，保暖性好，适合秋冬外套",
+                    isFavorite: false
+                },
+                {
+                    id: 5,
+                    name: "波普艺术圆点图案",
+                    image: "https://s.coze.cn/image/rAfHa3izOFo/",
+                    alt: "波普艺术图案，彩色圆点，活泼风格",
+                    category: "服饰时尚",
+                    tags: ["图案", "波普", "圆点"],
+                    description: "鲜艳彩色圆点，充满活力，适合年轻时尚服装",
+                    isFavorite: false
+                },
+                {
+                    id: 6,
+                    name: "天然亚麻面料",
+                    image: "https://s.coze.cn/image/VWMmNeF4Rh4/",
+                    alt: "亚麻面料，米色，天然质感",
+                    category: "服饰时尚",
+                    tags: ["面料", "休闲", "纯色"],
+                    description: "天然亚麻材质，透气舒适，适合春夏穿着",
+                    isFavorite: false
+                },
+                {
+                    id: 7,
+                    name: "经典豹纹动物图案",
+                    image: "https://s.coze.cn/image/Rp6WfyPLuW4/",
+                    alt: "动物图案，豹纹，野性风格",
+                    category: "服饰时尚",
+                    tags: ["图案", "复古", "动物"],
+                    description: "经典豹纹设计，野性魅力，适合个性服装",
+                    isFavorite: false
+                },
+                {
+                    id: 8,
+                    name: "轻盈雪纺面料",
+                    image: "https://s.coze.cn/image/PPpgszfhyYI/",
+                    alt: "雪纺面料，蓝色，轻盈飘逸",
+                    category: "服饰时尚",
+                    tags: ["面料", "甜美", "纯色"],
+                    description: "轻盈雪纺材质，飘逸感强，适合女性连衣裙",
+                    isFavorite: false
+                },
+                {
+                    id: 9,
+                    name: "现代抽象几何图案",
+                    image: "https://s.coze.cn/image/vuUu0NzPaVE/",
+                    alt: "抽象艺术图案，彩色几何，现代风格",
+                    category: "服饰时尚",
+                    tags: ["图案", "抽象", "几何"],
+                    description: "前卫抽象设计，色彩丰富，适合时尚单品",
+                    isFavorite: false
+                },
+                {
+                    id: 10,
+                    name: "经典牛仔面料",
+                    image: "https://s.coze.cn/image/d9ofcN5SubM/",
+                    alt: "牛仔面料，蓝色，经典耐磨",
+                    category: "服饰时尚",
+                    tags: ["面料", "休闲", "纯色"],
+                    description: "经典牛仔布，耐磨耐穿，适合各类休闲服装",
+                    isFavorite: false
+                },
+                // 添加更多数据，总共60个
+                {
+                    id: 11,
+                    name: "田园碎花图案",
+                    image: "https://s.coze.cn/image/zxO2F7YBAS0/",
+                    alt: "碎花图案，小朵花卉，田园风格",
+                    category: "服饰时尚",
+                    tags: ["图案", "田园", "花卉"],
+                    description: "小朵碎花设计，清新自然，适合春夏服装",
+                    isFavorite: false
+                },
+                {
+                    id: 12,
+                    name: "弹力针织面料",
+                    image: "https://s.coze.cn/image/8C0_C1G_2gA/",
+                    alt: "针织面料，黑色，弹力修身",
+                    category: "服饰时尚",
+                    tags: ["面料", "弹力", "修身"],
+                    description: "高弹力针织面料，修身舒适，适合各类服装",
+                    isFavorite: false
+                },
+                {
+                    id: 13,
+                    name: "复古格纹图案",
+                    image: "https://s.coze.cn/image/pUnz7b77Pj4/",
+                    alt: "格纹图案，黑白配色，复古风格",
+                    category: "服饰时尚",
+                    tags: ["图案", "复古", "格纹"],
+                    description: "经典格纹设计，复古时尚，适合秋冬服装",
+                    isFavorite: false
+                },
+                {
+                    id: 14,
+                    name: "真丝面料",
+                    image: "https://s.coze.cn/image/jxdZTH8FV-Y/",
+                    alt: "真丝面料，米白色，光滑质感",
+                    category: "服饰时尚",
+                    tags: ["面料", "高端", "光滑"],
+                    description: "高品质真丝面料，光滑柔软，适合高级服装",
+                    isFavorite: false
+                },
+                {
+                    id: 15,
+                    name: "动物斑马纹图案",
+                    image: "https://s.coze.cn/image/MaOtRqWXAkE/",
+                    alt: "斑马纹图案，黑白配色，野性风格",
+                    category: "服饰时尚",
+                    tags: ["图案", "动物", "条纹"],
+                    description: "斑马纹设计，野性时尚，适合个性服装",
+                    isFavorite: false
+                },
+                {
+                    id: 16,
+                    name: "灯芯绒面料",
+                    image: "https://s.coze.cn/image/vfVHpAFE4oc/",
+                    alt: "灯芯绒面料，棕色，复古质感",
+                    category: "服饰时尚",
+                    tags: ["面料", "复古", "保暖"],
+                    description: "经典灯芯绒面料，复古质感，适合秋冬服装",
+                    isFavorite: false
+                },
+                {
+                    id: 17,
+                    name: "波西米亚印花图案",
+                    image: "https://s.coze.cn/image/sSBBEYuTAzI/",
+                    alt: "波西米亚印花，彩色图案，度假风格",
+                    category: "服饰时尚",
+                    tags: ["图案", "波西米亚", "度假"],
+                    description: "波西米亚风格印花，色彩丰富，适合度假服装",
+                    isFavorite: false
+                },
+                {
+                    id: 18,
+                    name: "皮革面料",
+                    image: "https://s.coze.cn/image/6MvGrGSIBJw/",
+                    alt: "皮革面料，黑色，光滑质感",
+                    category: "服饰时尚",
+                    tags: ["面料", "朋克", "光滑"],
+                    description: "优质皮革面料，光滑有质感，适合秋冬外套",
+                    isFavorite: false
+                },
+                {
+                    id: 19,
+                    name: "几何抽象图案",
+                    image: "https://s.coze.cn/image/N95UFAwqt3M/",
+                    alt: "几何抽象图案，彩色设计，现代风格",
+                    category: "服饰时尚",
+                    tags: ["图案", "几何", "抽象"],
+                    description: "几何抽象设计，现代感强，适合时尚服装",
+                    isFavorite: false
+                },
+                {
+                    id: 20,
+                    name: "棉麻混纺面料",
+                    image: "https://s.coze.cn/image/61Eo5m5olBQ/",
+                    alt: "棉麻混纺面料，米色，透气舒适",
+                    category: "服饰时尚",
+                    tags: ["面料", "透气", "舒适"],
+                    description: "棉麻混纺材质，透气舒适，适合春夏服装",
+                    isFavorite: false
+                },
+                {
+                    id: 21,
+                    name: "热带植物印花图案",
+                    image: "https://s.coze.cn/image/qcuY62LGiZg/",
+                    alt: "热带植物印花，绿色系，度假风格",
+                    category: "服饰时尚",
+                    tags: ["图案", "热带", "植物"],
+                    description: "热带植物印花设计，充满活力，适合度假服装",
+                    isFavorite: false
+                },
+                {
+                    id: 22,
+                    name: "法兰绒面料",
+                    image: "https://s.coze.cn/image/aiT6bXbKvWU/",
+                    alt: "法兰绒面料，灰色，柔软保暖",
+                    category: "服饰时尚",
+                    tags: ["面料", "保暖", "柔软"],
+                    description: "柔软法兰绒面料，保暖舒适，适合秋冬服装",
+                    isFavorite: false
+                },
+                {
+                    id: 23,
+                    name: "波点图案",
+                    image: "https://s.coze.cn/image/X7TikRBAURk/",
+                    alt: "波点图案，黑白配色，复古风格",
+                    category: "服饰时尚",
+                    tags: ["图案", "波点", "复古"],
+                    description: "经典波点设计，复古时尚，适合各类服装",
+                    isFavorite: false
+                },
+                {
+                    id: 24,
+                    name: "蕾丝面料",
+                    image: "https://s.coze.cn/image/PZ4hEnl9PWY/",
+                    alt: "蕾丝面料，白色，镂空花纹",
+                    category: "服饰时尚",
+                    tags: ["面料", "甜美", "镂空"],
+                    description: "精致蕾丝面料，镂空花纹，适合女性服装",
+                    isFavorite: false
+                },
+                {
+                    id: 25,
+                    name: "迷彩图案",
+                    image: "https://s.coze.cn/image/N8ClyAdKn-Q/",
+                    alt: "迷彩图案，绿色系，军事风格",
+                    category: "服饰时尚",
+                    tags: ["图案", "军事", "迷彩"],
+                    description: "经典迷彩设计，军事风格，适合休闲服装",
+                    isFavorite: false
+                },
+                {
+                    id: 26,
+                    name: "天鹅绒面料",
+                    image: "https://s.coze.cn/image/Oi2bXc1qVVY/",
+                    alt: "天鹅绒面料，酒红色，丝绒质感",
+                    category: "服饰时尚",
+                    tags: ["面料", "丝绒", "高端"],
+                    description: "奢华天鹅绒面料，丝绒质感，适合秋冬服装",
+                    isFavorite: false
+                },
+                {
+                    id: 27,
+                    name: "民族风印花图案",
+                    image: "https://s.coze.cn/image/NBBuCQWDgEU/",
+                    alt: "民族风印花，彩色图案，异域风格",
+                    category: "服饰时尚",
+                    tags: ["图案", "民族风", "异域"],
+                    description: "民族风格印花，色彩丰富，适合特色服装",
+                    isFavorite: false
+                },
+                {
+                    id: 28,
+                    name: "牛仔布面料",
+                    image: "https://s.coze.cn/image/a-xf5LbanzU/",
+                    alt: "牛仔布面料，蓝色，经典耐磨",
+                    category: "服饰时尚",
+                    tags: ["面料", "牛仔", "耐磨"],
+                    description: "经典牛仔布面料，耐磨耐穿，适合各类服装",
+                    isFavorite: false
+                },
+                {
+                    id: 29,
+                    name: "条纹图案",
+                    image: "https://s.coze.cn/image/gXhHfcsm6VQ/",
+                    alt: "条纹图案，蓝白配色，海军风格",
+                    category: "服饰时尚",
+                    tags: ["图案", "条纹", "海军风"],
+                    description: "经典条纹设计，海军风格，适合休闲服装",
+                    isFavorite: false
+                },
+                {
+                    id: 30,
+                    name: "莫代尔面料",
+                    image: "https://s.coze.cn/image/FExYr_cPbPU/",
+                    alt: "莫代尔面料，白色，柔软贴身",
+                    category: "服饰时尚",
+                    tags: ["面料", "柔软", "贴身"],
+                    description: "莫代尔材质，柔软贴身，适合内衣和基础款",
+                    isFavorite: false
+                },
+                {
+                    id: 31,
+                    name: "向日葵印花图案",
+                    image: "https://s.coze.cn/image/zISc-OGCkqY/",
+                    alt: "向日葵印花，黄色调，阳光风格",
+                    category: "服饰时尚",
+                    tags: ["图案", "花卉", "阳光"],
+                    description: "向日葵印花设计，阳光活力，适合春夏服装",
+                    isFavorite: false
+                },
+                {
+                    id: 32,
+                    name: "羊毛混纺面料",
+                    image: "https://s.coze.cn/image/SmpqYOPW7EA/",
+                    alt: "羊毛混纺面料，灰色，保暖舒适",
+                    category: "服饰时尚",
+                    tags: ["面料", "保暖", "混纺"],
+                    description: "羊毛混纺材质，保暖舒适，适合秋冬服装",
+                    isFavorite: false
+                },
+                {
+                    id: 33,
+                    name: "棋盘格图案",
+                    image: "https://s.coze.cn/image/nXFjOnwxX9s/",
+                    alt: "棋盘格图案，黑白配色，经典设计",
+                    category: "服饰时尚",
+                    tags: ["图案", "棋盘格", "经典"],
+                    description: "经典棋盘格设计，时尚百搭，适合各类服装",
+                    isFavorite: false
+                },
+                {
+                    id: 34,
+                    name: "雪纺面料",
+                    image: "https://s.coze.cn/image/wbUROSkb57g/",
+                    alt: "雪纺面料，粉色，轻盈飘逸",
+                    category: "服饰时尚",
+                    tags: ["面料", "轻盈", "飘逸"],
+                    description: "轻盈雪纺材质，飘逸感强，适合女性服装",
+                    isFavorite: false
+                },
+                {
+                    id: 35,
+                    name: "老虎纹图案",
+                    image: "https://s.coze.cn/image/N0Qjkv1I8zU/",
+                    alt: "老虎纹图案，黄黑配色，野性风格",
+                    category: "服饰时尚",
+                    tags: ["图案", "动物", "野性"],
+                    description: "老虎纹设计，野性十足，适合个性服装",
+                    isFavorite: false
+                },
+                {
+                    id: 36,
+                    name: "卡其布面料",
+                    image: "https://s.coze.cn/image/KCa3wxZ8t14/",
+                    alt: "卡其布面料，卡其色，耐磨耐用",
+                    category: "服饰时尚",
+                    tags: ["面料", "耐磨", "工装"],
+                    description: "经典卡其布面料，耐磨耐用，适合工装风格",
+                    isFavorite: false
+                },
+                {
+                    id: 37,
+                    name: "樱花印花图案",
+                    image: "https://s.coze.cn/image/IHOpV-Vk5Q0/",
+                    alt: "樱花印花，粉色调，浪漫风格",
+                    category: "服饰时尚",
+                    tags: ["图案", "花卉", "浪漫"],
+                    description: "樱花印花设计，浪漫甜美，适合女性服装",
+                    isFavorite: false
+                },
+                {
+                    id: 38,
+                    name: "针织面料",
+                    image: "https://s.coze.cn/image/BavZI8V-3ws/",
+                    alt: "针织面料，米色，柔软弹性",
+                    category: "服饰时尚",
+                    tags: ["面料", "针织", "弹性"],
+                    description: "柔软针织面料，弹性好，适合各类服装",
+                    isFavorite: false
+                },
+                {
+                    id: 39,
+                    name: "抽象水墨图案",
+                    image: "https://s.coze.cn/image/F0ozVpsJhXA/",
+                    alt: "抽象水墨图案，黑白配色，艺术风格",
+                    category: "服饰时尚",
+                    tags: ["图案", "抽象", "艺术"],
+                    description: "抽象水墨风格设计，艺术感强，适合特色服装",
+                    isFavorite: false
+                },
+                {
+                    id: 40,
+                    name: "牛津布面料",
+                    image: "https://s.coze.cn/image/tp5UjdzlWgE/",
+                    alt: "牛津布面料，蓝色，耐磨透气",
+                    category: "服饰时尚",
+                    tags: ["面料", "耐磨", "透气"],
+                    description: "牛津布材质，耐磨透气，适合衬衫和外套",
+                    isFavorite: false
+                },
+                {
+                    id: 41,
+                    name: "牡丹印花图案",
+                    image: "https://s.coze.cn/image/Ie1Plwl-geg/",
+                    alt: "牡丹印花，红色调，富贵风格",
+                    category: "服饰时尚",
+                    tags: ["图案", "花卉", "富贵"],
+                    description: "牡丹印花设计，富贵华丽，适合传统风格服装",
+                    isFavorite: false
+                },
+                {
+                    id: 42,
+                    name: "羊绒面料",
+                    image: "https://s.coze.cn/image/867XPESQ080/",
+                    alt: "羊绒面料，米白色，柔软保暖",
+                    category: "服饰时尚",
+                    tags: ["面料", "高端", "保暖"],
+                    description: "高品质羊绒面料，柔软保暖，适合冬季服装",
+                    isFavorite: false
+                },
+                {
+                    id: 43,
+                    name: "千鸟格图案",
+                    image: "https://s.coze.cn/image/PlBizgBdhGk/",
+                    alt: "千鸟格图案，黑白配色，经典设计",
+                    category: "服饰时尚",
+                    tags: ["图案", "千鸟格", "经典"],
+                    description: "经典千鸟格设计，时尚百搭，适合秋冬服装",
+                    isFavorite: false
+                },
+                {
+                    id: 44,
+                    name: "绸缎面料",
+                    image: "https://s.coze.cn/image/xPmIEtGyVEI/",
+                    alt: "绸缎面料，红色，光滑有光泽",
+                    category: "服饰时尚",
+                    tags: ["面料", "光滑", "光泽"],
+                    description: "绸缎材质，光滑有光泽，适合礼服和高端服装",
+                    isFavorite: false
+                },
+                {
+                    id: 45,
+                    name: "恐龙图案",
+                    image: "https://s.coze.cn/image/DdMierQwmAw/",
+                    alt: "恐龙图案，彩色设计，儿童风格",
+                    category: "服饰时尚",
+                    tags: ["图案", "动物", "儿童"],
+                    description: "恐龙图案设计，活泼可爱，适合儿童服装",
+                    isFavorite: false
+                },
+                {
+                    id: 46,
+                    name: "帆布面料",
+                    image: "https://s.coze.cn/image/T6C3D_Q_X7k/",
+                    alt: "帆布面料，米白色，厚实耐用",
+                    category: "服饰时尚",
+                    tags: ["面料", "耐用", "工装"],
+                    description: "厚实帆布面料，耐用耐磨，适合工装和包袋",
+                    isFavorite: false
+                },
+                {
+                    id: 47,
+                    name: "郁金香印花图案",
+                    image: "https://s.coze.cn/image/qq-i_EPhDjQ/",
+                    alt: "郁金香印花，紫色调，优雅风格",
+                    category: "服饰时尚",
+                    tags: ["图案", "花卉", "优雅"],
+                    description: "郁金香印花设计，优雅大方，适合女性服装",
+                    isFavorite: false
+                },
+                {
+                    id: 48,
+                    name: "摇粒绒面料",
+                    image: "https://s.coze.cn/image/97LBKk5-Ngk/",
+                    alt: "摇粒绒面料，灰色，柔软保暖",
+                    category: "服饰时尚",
+                    tags: ["面料", "保暖", "柔软"],
+                    description: "摇粒绒材质，柔软保暖，适合冬季服装",
+                    isFavorite: false
+                },
+                {
+                    id: 49,
+                    name: "马赛克图案",
+                    image: "https://s.coze.cn/image/hjdnoY4_2UQ/",
+                    alt: "马赛克图案，彩色方块，几何风格",
+                    category: "服饰时尚",
+                    tags: ["图案", "几何", "彩色"],
+                    description: "马赛克风格设计，色彩丰富，适合时尚服装",
+                    isFavorite: false
+                },
+                {
+                    id: 50,
+                    name: "府绸面料",
+                    image: "https://s.coze.cn/image/uvGQ6GjMvyQ/",
+                    alt: "府绸面料，白色，光滑细腻",
+                    category: "服饰时尚",
+                    tags: ["面料", "光滑", "细腻"],
+                    description: "府绸材质，光滑细腻，适合衬衫和高端服装",
+                    isFavorite: false
+                },
+                {
+                    id: 51,
+                    name: "荷花印花图案",
+                    image: "https://s.coze.cn/image/Zdv-AgbL6fU/",
+                    alt: "荷花印花，粉色调，清新风格",
+                    category: "服饰时尚",
+                    tags: ["图案", "花卉", "清新"],
+                    description: "荷花印花设计，清新自然，适合春夏服装",
+                    isFavorite: false
+                },
+                {
+                    id: 52,
+                    name: "毛呢面料",
+                    image: "https://s.coze.cn/image/rWKLHw2lA48/",
+                    alt: "毛呢面料，灰色，厚实保暖",
+                    category: "服饰时尚",
+                    tags: ["面料", "保暖", "厚实"],
+                    description: "毛呢材质，厚实保暖，适合冬季外套",
+                    isFavorite: false
+                },
+                {
+                    id: 53,
+                    name: "星星图案",
+                    image: "https://s.coze.cn/image/-sklhUcxftM/",
+                    alt: "星星图案，白色，夜空风格",
+                    category: "服饰时尚",
+                    tags: ["图案", "星星", "夜空"],
+                    description: "星星图案设计，浪漫梦幻，适合女性服装",
+                    isFavorite: false
+                },
+                {
+                    id: 54,
+                    name: "泡泡纱面料",
+                    image: "https://s.coze.cn/image/Pv9xDaTKN2U/",
+                    alt: "泡泡纱面料，白色，凹凸质感",
+                    category: "服饰时尚",
+                    tags: ["面料", "质感", "透气"],
+                    description: "泡泡纱材质，凹凸质感，透气舒适，适合春夏服装",
+                    isFavorite: false
+                },
+                {
+                    id: 55,
+                    name: "蛇皮纹图案",
+                    image: "https://s.coze.cn/image/2aaENSnWuqg/",
+                    alt: "蛇皮纹图案，棕色，野性风格",
+                    category: "服饰时尚",
+                    tags: ["图案", "动物", "野性"],
+                    description: "蛇皮纹设计，野性十足，适合个性服装",
+                    isFavorite: false
+                },
+                {
+                    id: 56,
+                    name: "亚麻面料",
+                    image: "https://s.coze.cn/image/jr1MQEDydfw/",
+                    alt: "亚麻面料，米白色，天然透气",
+                    category: "服饰时尚",
+                    tags: ["面料", "天然", "透气"],
+                    description: "天然亚麻材质，透气舒适，适合春夏服装",
+                    isFavorite: false
+                },
+                {
+                    id: 57,
+                    name: "菊花印花图案",
+                    image: "https://s.coze.cn/image/sSBBEYuTAzI/",
+                    alt: "菊花印花，黄色调，清新风格",
+                    category: "服饰时尚",
+                    tags: ["图案", "花卉", "清新"],
+                    description: "菊花印花设计，清新自然，适合春夏服装",
+                    isFavorite: false
+                },
+                {
+                    id: 58,
+                    name: "珊瑚绒面料",
+                    image: "https://s.coze.cn/image/5OUKPBxMrhw/",
+                    alt: "珊瑚绒面料，粉色，柔软保暖",
+                    category: "服饰时尚",
+                    tags: ["面料", "柔软", "保暖"],
+                    description: "珊瑚绒材质，柔软保暖，适合家居服和冬季服装",
+                    isFavorite: false
+                },
+                {
+                    id: 59,
+                    name: "波浪图案",
+                    image: "https://s.coze.cn/image/GDaoInNbzvg/",
+                    alt: "波浪图案，蓝色调，海洋风格",
+                    category: "服饰时尚",
+                    tags: ["图案", "波浪", "海洋"],
+                    description: "波浪图案设计，海洋风格，适合春夏服装",
+                    isFavorite: false
+                },
+                {
+                    id: 60,
+                    name: "牛仔面料",
+                    image: "https://s.coze.cn/image/gL1AE6cAKX8/",
+                    alt: "牛仔面料，深蓝色，经典款式",
+                    category: "服饰时尚",
+                    tags: ["面料", "牛仔", "经典"],
+                    description: "经典牛仔面料，百搭时尚，适合各类服装",
+                    isFavorite: false
+                }
+            ];
+            
+            const patternsGrid = document.getElementById('patterns-grid');
+            const loadingIndicator = document.getElementById('loading-indicator');
+            let currentPage = 1;
+            const itemsPerPage = 20;
+            let isLoading = false;
+            
+            // 初始化加载第一页
+            loadItems(1);
+            
+            // 监听滚动事件，实现懒加载
+            window.addEventListener('scroll', function() {
+                if (isLoading) return;
+                
+                const scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
+                const scrollHeight = document.documentElement.scrollHeight || document.body.scrollHeight;
+                const clientHeight = document.documentElement.clientHeight || window.innerHeight;
+                
+                // 当滚动到距离底部100px时，加载下一页
+                if (scrollTop + clientHeight >= scrollHeight - 100) {
+                    const totalPages = Math.ceil(patternData.length / itemsPerPage);
+                    if (currentPage < totalPages) {
+                        loadItems(currentPage + 1);
+                    }
+                }
+            });
+            
+            // 加载指定页的数据
+            function loadItems(page) {
+                isLoading = true;
+                loadingIndicator.classList.remove('hidden');
+                
+                // 模拟网络请求延迟
+                setTimeout(() => {
+                    const startIndex = (page - 1) * itemsPerPage;
+                    const endIndex = Math.min(startIndex + itemsPerPage, patternData.length);
+                    const itemsToLoad = patternData.slice(startIndex, endIndex);
+                    
+                    itemsToLoad.forEach(item => {
+                        const card = createPatternCard(item);
+                        patternsGrid.appendChild(card);
+                    });
+                    
+                    // 初始化新加载项的图片懒加载
+                    initLazyLoad();
+                    
+                    currentPage = page;
+                    isLoading = false;
+                    loadingIndicator.classList.add('hidden');
+                    
+                    // 如果已经加载完所有数据，隐藏加载提示
+                    if (endIndex >= patternData.length) {
+                        document.getElementById('lazy-load-hint').textContent = '已加载全部内容';
+                    }
+                }, 500);
+            }
+            
+            // 创建图案面料卡片
+            function createPatternCard(item) {
+                const card = document.createElement('div');
+                card.className = 'masonry-item pattern-card bg-white border border-border rounded-lg overflow-hidden card-hover cursor-pointer';
+                card.dataset.pfId = item.id;
+                
+                const tagsHtml = item.tags.map(tag => 
+                    `<span class="px-2 py-1 bg-accent text-text-secondary text-xs rounded">${tag}</span>`
+                ).join('');
+                
+                card.innerHTML = `
+                    <div class="relative">
+                        <img data-src="${item.image}" 
+                             alt="${item.alt}" 
+                             data-category="${item.category}"
+                             class="w-full h-64 object-cover lazy-image">
+                        <button class="absolute top-3 right-3 w-8 h-8 bg-white bg-opacity-80 rounded-full flex items-center justify-center hover:bg-opacity-100 transition-all">
+                            <i class="far fa-heart text-text-muted hover:text-red-500 ${item.isFavorite ? 'fas text-red-500' : 'far'}"></i>
+                        </button>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-medium text-text-primary mb-2">${item.name}</h3>
+                        <div class="flex flex-wrap gap-1 mb-3">
+                            ${tagsHtml}
+                        </div>
+                        <p class="text-text-muted text-sm line-clamp-2">${item.description}</p>
+                    </div>
+                `;
+                
+                // 添加点击事件
+                card.addEventListener('click', function(e) {
+                    // 如果点击的是收藏按钮，不触发卡片点击
+                    if (e.target.closest('button')) return;
+                    
+                    const pfId = this.dataset.pfId;
+                    window.location.href = `P-PATTERN_DETAIL.html?id=${pfId}`;
+                });
+                
+                // 添加收藏按钮点击事件
+                const favoriteBtn = card.querySelector('button');
+                favoriteBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const icon = this.querySelector('i');
+                    
+                    if (icon.classList.contains('far')) {
+                        icon.classList.remove('far');
+                        icon.classList.add('fas');
+                        icon.classList.add('text-red-500');
+                    } else {
+                        icon.classList.remove('fas');
+                        icon.classList.add('far');
+                        icon.classList.remove('text-red-500');
+                    }
+                });
+                
+                return card;
+            }
+            
+            // 初始化图片懒加载
+            function initLazyLoad() {
+                const lazyImages = document.querySelectorAll('.lazy-image:not(.loaded)');
+                
+                const imageObserver = new IntersectionObserver((entries, observer) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            const img = entry.target;
+                            const src = img.getAttribute('data-src');
+                            
+                            if (src) {
+                                img.src = src;
+                                img.classList.add('loaded');
+                            }
+                            
+                            observer.unobserve(img);
+                        }
+                    });
+                });
+                
+                lazyImages.forEach(img => {
+                    imageObserver.observe(img);
+                });
+            }
+            
+            // 筛选功能
+            document.querySelectorAll('#filter-dropdowns select').forEach(select => {
+                select.addEventListener('change', function() {
+                    console.log('筛选条件变更:', select.id, select.value);
+                    // 在实际应用中，这里会触发数据重新加载
+                    resetAndLoadItems();
+                });
+            });
+            
+            // 搜索功能
+            document.querySelector('#quick-search').addEventListener('input', function(e) {
+                console.log('搜索关键词:', e.target.value);
+                // 在实际应用中，这里会触发实时搜索
+                resetAndLoadItems();
+            });
+            
+            // 全局搜索
+            document.querySelector('#global-search-input').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    console.log('全局搜索:', e.target.value);
+                    // 在实际应用中，这里会在当前页面进行搜索
+                    resetAndLoadItems();
+                }
+            });
+            
+            // 排序功能
+            document.querySelector('#sort-options').addEventListener('change', function(e) {
+                console.log('排序方式:', e.target.value);
+                // 在实际应用中，这里会重新排序显示结果
+                resetAndLoadItems();
+            });
+            
+            // 视图切换
+            document.querySelector('#grid-view').addEventListener('click', function() {
+                document.querySelector('#grid-view').classList.add('bg-accent');
+                document.querySelector('#list-view').classList.remove('bg-accent');
+                // 这里可以添加网格视图逻辑
+            });
+            
+            document.querySelector('#list-view').addEventListener('click', function() {
+                document.querySelector('#list-view').classList.add('bg-accent');
+                document.querySelector('#grid-view').classList.remove('bg-accent');
+                // 这里可以添加列表视图逻辑
+            });
+            
+            // 重置并重新加载数据
+            function resetAndLoadItems() {
+                patternsGrid.innerHTML = '';
+                currentPage = 0;
+                loadItems(1);
+            }
+        });
+    </script>
+</body>
+</html>

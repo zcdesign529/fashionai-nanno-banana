@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>模特详情 - 风尚集</title>
+    <script src="https://unpkg.byted-static.com/coze/space_ppt_lib/1.0.3-alpha.12/lib/tailwindcss.js"></script>
+    <script src="https://unpkg.byted-static.com/fortawesome/fontawesome-free/6.7.2/js/all.min.js" data-auto-replace-svg="nest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#000000',
+                        secondary: '#666666',
+                        accent: '#f5f5f5',
+                        border: '#e5e5e5',
+                        text: {
+                            primary: '#000000',
+                            secondary: '#666666',
+                            muted: '#999999'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .image-gallery {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .image-gallery img {
+            transition: transform 0.3s ease;
+        }
+        
+        .image-gallery:hover img {
+            transform: scale(1.05);
+        }
+        
+        .image-gallery {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .image-gallery img {
+            transition: transform 0.3s ease;
+        }
+        
+        .image-gallery:hover img {
+            transform: scale(1.05);
+        }
+        
+        .modal-overlay {
+            background-color: rgba(0, 0, 0, 0.9);
+        }
+        
+        .modal-content {
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+        
+        .measurements-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 16px;
+        }
+        
+        .measurement-item {
+            background-color: #f9f9f9;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body class="bg-white font-sans">
+    <!-- 顶部导航栏 -->
+    <header id="top-header" class="fixed top-0 left-0 right-0 bg-white border-b border-border h-16 z-50">
+        <div class="flex items-center justify-between h-full px-6">
+            <!-- Logo区域 -->
+            <div id="logo-section" class="flex items-center space-x-4">
+                <button id="sidebar-toggle" class="p-2 hover:bg-accent rounded-lg transition-colors">
+                    <i class="fas fa-bars text-text-primary"></i>
+                </button>
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-primary rounded"></div>
+                    <span class="text-xl font-bold text-text-primary">风尚集</span>
+                </div>
+            </div>
+            
+            <!-- 全局搜索框 -->
+            <div id="global-search" class="flex-1 max-w-md mx-8">
+                <div class="relative">
+                    <input type="text" id="global-search-input" 
+                           placeholder="搜索服装款式、图案面料、模特、趋势..." 
+                           class="w-full h-10 pl-10 pr-4 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                    <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-text-muted"></i>
+                </div>
+            </div>
+            
+            <!-- 用户操作区 -->
+            <div id="user-actions" class="flex items-center space-x-4">
+                <button id="notifications-btn" class="p-2 hover:bg-accent rounded-lg transition-colors">
+                    <i class="fas fa-bell text-text-secondary"></i>
+                </button>
+                <button id="user-profile-btn" class="flex items-center space-x-2 p-2 hover:bg-accent rounded-lg transition-colors">
+                    <div class="w-8 h-8 bg-accent rounded-full flex items-center justify-center">
+                        <i class="fas fa-user text-text-muted text-sm"></i>
+                    </div>
+                    <span class="text-text-secondary text-sm">用户</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+
+    <!-- 主内容区 -->
+    <main id="main-content" class="pt-16 min-h-screen">
+        <!-- 页面头部 -->
+        <div id="page-header" class="bg-white border-b border-border px-8 py-6">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <button id="back-btn" class="flex items-center space-x-2 px-4 py-2 border border-border rounded-lg hover:bg-accent transition-colors">
+                        <i class="fas fa-arrow-left text-text-secondary"></i>
+                        <span class="text-text-secondary">返回</span>
+                    </button>
+                    <div>
+                        <h1 id="page-title" class="text-2xl font-bold text-text-primary">模特详情</h1>
+                        <nav id="breadcrumb" class="flex items-center space-x-2 mt-2">
+                            <span class="text-text-muted text-sm">首页</span>
+                            <i class="fas fa-chevron-right text-text-muted text-xs"></i>
+                            <span class="text-text-muted text-sm">模特展示库</span>
+                            <i class="fas fa-chevron-right text-text-muted text-xs"></i>
+                            <span class="text-text-primary text-sm">模特详情</span>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 内容展示区域 -->
+        <div id="content-area" class="p-8">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- 左侧：模特图片画廊 -->
+                <div id="model-gallery" class="space-y-6">
+                    <!-- 主图 -->
+                    <div class="image-gallery bg-white border border-border rounded-lg overflow-hidden cursor-pointer" data-image-index="0">
+                        <img id="main-image" 
+                             src="https://s.coze.cn/image/zu1aBMiFYeY/" 
+                             alt="李雅雯正面全身照，专业模特造型" 
+                             data-category="人物"
+                             class="w-full h-96 object-cover">
+                        <div class="absolute inset-0 bg-black bg-opacity-0 hover:bg-opacity-20 transition-all flex items-center justify-center">
+                            <i class="fas fa-search-plus text-white text-2xl opacity-0 hover:opacity-100 transition-opacity"></i>
+                        </div>
+                    </div>
+                    
+                    <!-- 缩略图 -->
+                    <div id="thumbnails" class="grid grid-cols-4 gap-3">
+                        <div class="thumbnail-item border-2 border-primary rounded-lg overflow-hidden cursor-pointer" data-image-index="0">
+                            <img src="https://s.coze.cn/image/NGtlrwdNjnY/" 
+                                 alt="李雅雯正面照" 
+                                 data-category="人物"
+                                 class="w-full h-20 object-cover">
+                        </div>
+                        <div class="thumbnail-item border-2 border-border rounded-lg overflow-hidden cursor-pointer hover:border-primary transition-colors" data-image-index="1">
+                            <img src="https://s.coze.cn/image/oYplsssX7cU/" 
+                                 alt="李雅雯侧面照" 
+                                 data-category="人物"
+                                 class="w-full h-20 object-cover">
+                        </div>
+                        <div class="thumbnail-item border-2 border-border rounded-lg overflow-hidden cursor-pointer hover:border-primary transition-colors" data-image-index="2">
+                            <img src="https://s.coze.cn/image/xjR1xdnBKT8/" 
+                                 alt="李雅雯背面照" 
+                                 data-category="人物"
+                                 class="w-full h-20 object-cover">
+                        </div>
+                        <div class="thumbnail-item border-2 border-border rounded-lg overflow-hidden cursor-pointer hover:border-primary transition-colors" data-image-index="3">
+                            <img src="https://s.coze.cn/image/X8wBEeqGQhs/" 
+                                 alt="李雅雯休闲造型" 
+                                 data-category="人物"
+                                 class="w-full h-20 object-cover">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 右侧：模特详细信息 -->
+                <div id="model-info" class="space-y-6">
+                    <!-- 基本信息 -->
+                    <div class="bg-white border border-border rounded-lg p-6">
+                        <h2 class="text-xl font-bold text-text-primary mb-4">基本信息</h2>
+                        <div class="space-y-4">
+                            <div class="flex justify-between">
+                                <span class="text-text-secondary">姓名：</span>
+                                <span id="model-name" class="text-text-primary font-medium">李雅雯</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-text-secondary">性别：</span>
+                                <span id="model-gender" class="text-text-primary">女</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-text-secondary">年龄：</span>
+                                <span id="model-age" class="text-text-primary">24岁</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-text-secondary">身高：</span>
+                                <span id="model-height" class="text-text-primary">175cm</span>
+                            </div>
+                            <div class="flex justify-between">
+                                <span class="text-text-secondary">体重：</span>
+                                <span id="model-weight" class="text-text-primary">52kg</span>
+                            </div>
+                        </div>
+                        <div class="flex justify-between">
+                            <span class="text-text-secondary">人种：</span>
+                            <span id="model-race" class="text-text-primary">亚洲</span>
+                        </div>
+                    </div>
+
+                    <!-- 详细尺寸 -->
+                    <div class="bg-white border border-border rounded-lg p-6">
+                        <h2 class="text-xl font-bold text-text-primary mb-4">详细尺寸</h2>
+                        <div class="measurements-grid">
+                            <div class="measurement-item">
+                                <div class="text-text-muted text-sm">胸围</div>
+                                <div id="bust" class="text-text-primary font-medium">86cm</div>
+                            </div>
+                            <div class="measurement-item">
+                                <div class="text-text-muted text-sm">腰围</div>
+                                <div id="waist" class="text-text-primary font-medium">62cm</div>
+                            </div>
+                            <div class="measurement-item">
+                                <div class="text-text-muted text-sm">臀围</div>
+                                <div id="hips" class="text-text-primary font-medium">88cm</div>
+                            </div>
+                            <div class="measurement-item">
+                                <div class="text-text-muted text-sm">肩宽</div>
+                                <div id="shoulder" class="text-text-primary font-medium">38cm</div>
+                            </div>
+                            <div class="measurement-item">
+                                <div class="text-text-muted text-sm">袖长</div>
+                                <div id="sleeve-length" class="text-text-primary font-medium">58cm</div>
+                            </div>
+                            <div class="measurement-item">
+                                <div class="text-text-muted text-sm">裤长</div>
+                                <div id="pant-length" class="text-text-primary font-medium">105cm</div>
+                            </div>
+                            <div class="measurement-item">
+                                <div class="text-text-muted text-sm">头围</div>
+                                <div id="head-circumference" class="text-text-primary font-medium">56cm</div>
+                            </div>
+                            <div class="measurement-item">
+                                <div class="text-text-muted text-sm">鞋码</div>
+                                <div id="shoe-size" class="text-text-primary font-medium">38码</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 模特简介 -->
+                    <div class="bg-white border border-border rounded-lg p-6">
+                        <h2 class="text-xl font-bold text-text-primary mb-4">模特简介</h2>
+                        <p id="model-bio" class="text-text-secondary leading-relaxed">
+                            李雅雯，24岁，身高175cm，体重52kg。拥有5年专业模特经验，曾为多个知名品牌拍摄广告和走秀。
+                            形象气质佳，表现力强，擅长多种风格的拍摄，包括商务正装、休闲时尚、甜美可爱等。
+                            工作认真负责，配合度高，是理想的合作模特选择。
+                        </p>
+                    </div>
+
+                    <!-- 操作按钮 -->
+                    <div class="flex space-x-4">
+                        <button id="favorite-btn" class="flex-1 flex items-center justify-center space-x-2 h-12 bg-primary text-white rounded-lg hover:bg-gray-800 transition-colors">
+                            <i class="far fa-heart"></i>
+                            <span>收藏模特</span>
+                        </button>
+                        <button id="share-btn" class="flex items-center justify-center w-12 h-12 border border-border rounded-lg hover:bg-accent transition-colors">
+                            <i class="fas fa-share-alt text-text-secondary"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 图片放大模态框 -->
+    <div id="image-modal" class="fixed inset-0 z-50 hidden">
+        <div class="modal-overlay absolute inset-0"></div>
+        <div class="relative flex items-center justify-center min-h-screen p-4">
+            <div class="modal-content bg-white rounded-lg shadow-2xl max-w-4xl w-full">
+                <div class="relative">
+                    <button id="close-modal" class="absolute top-4 right-4 w-10 h-10 bg-black bg-opacity-50 text-white rounded-full flex items-center justify-center hover:bg-opacity-70 transition-colors z-10">
+                        <i class="fas fa-times"></i>
+                    </button>
+                    <img id="modal-image" 
+                         src="" 
+                         alt="" 
+                         data-category="人物"
+                         class="w-full h-auto max-h-96 object-contain">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 解析URL参数的辅助函数
+            function getUrlParams() {
+                const params = {};
+                const queryString = window.location.search.substring(1);
+                const urlParams = new URLSearchParams(queryString);
+                
+                for(const [key, value] of urlParams.entries()) {
+                    params[key] = value;
+                }
+                return params;
+            }
+
+            // 模拟模特数据
+            const mockModels = {
+                "model1": {
+                    name: "李雅雯",
+                    gender: "女",
+                    age: "24岁",
+                    height: "175cm",
+                    weight: "52kg",
+                    measurements: {
+                        bust: "86cm",
+                        waist: "62cm",
+                        hips: "88cm",
+                        shoulder: "38cm",
+                        sleeveLength: "58cm",
+                        pantLength: "105cm",
+                        headCircumference: "56cm",
+                        shoeSize: "38码"
+                    },
+                    bio: "李雅雯，24岁，身高175cm，体重52kg。拥有5年专业模特经验，曾为多个知名品牌拍摄广告和走秀。形象气质佳，表现力强，擅长多种风格的拍摄，包括商务正装、休闲时尚、甜美可爱等。工作认真负责，配合度高，是理想的合作模特选择。",
+                    images: [
+                        "https://s.coze.cn/image/WwDq0nO4svo/",
+                        "https://s.coze.cn/image/6mrcEEIME4s/", 
+                        "https://s.coze.cn/image/xxIEiMa2ZnQ/",
+                        "https://s.coze.cn/image/_LIisjSOAyU/"
+                    ]
+                },
+                "model2": {
+                    name: "王梓涵",
+                    gender: "男",
+                    age: "26岁",
+                    height: "185cm",
+                    weight: "70kg",
+                    measurements: {
+                        bust: "95cm",
+                        waist: "75cm",
+                        hips: "92cm",
+                        shoulder: "45cm",
+                        sleeveLength: "65cm",
+                        pantLength: "110cm",
+                        headCircumference: "58cm",
+                        shoeSize: "42码"
+                    },
+                    bio: "王梓涵，26岁，身高185cm，体重70kg。专业男模，擅长商务、休闲、运动等多种风格。外形俊朗，气质出众，深受品牌青睐。",
+                    images: [
+                        "https://s.coze.cn/image/6Mq1w8ha_ik/",
+                        "https://s.coze.cn/image/IVba8vKa2gU/",
+                        "https://s.coze.cn/image/jUG_gNrX9-Q/",
+                        "https://s.coze.cn/image/GneEIQ5Rlfk/"
+                    ]
+                }
+            };
+
+            // 获取URL参数
+            const params = getUrlParams();
+            const modelId = params.id || 'model1'; // 默认显示model1
+
+            // 加载模特数据
+            function loadModelData(modelId) {
+                const model = mockModels[modelId];
+                if (!model) {
+                    console.error('未找到模特数据:', modelId);
+                    return;
+                }
+
+                // 更新基本信息
+                document.querySelector('#model-name').textContent = model.name;
+                document.querySelector('#model-gender').textContent = model.gender;
+                document.querySelector('#model-age').textContent = model.age;
+                document.querySelector('#model-height').textContent = model.height;
+                document.querySelector('#model-weight').textContent = model.weight;
+
+                // 更新尺寸信息
+                document.querySelector('#bust').textContent = model.measurements.bust;
+                document.querySelector('#waist').textContent = model.measurements.waist;
+                document.querySelector('#hips').textContent = model.measurements.hips;
+                document.querySelector('#shoulder').textContent = model.measurements.shoulder;
+                document.querySelector('#sleeve-length').textContent = model.measurements.sleeveLength;
+                document.querySelector('#pant-length').textContent = model.measurements.pantLength;
+                document.querySelector('#head-circumference').textContent = model.measurements.headCircumference;
+                document.querySelector('#shoe-size').textContent = model.measurements.shoeSize;
+
+                // 更新简介
+                document.querySelector('#model-bio').textContent = model.bio;
+
+                // 更新图片
+                updateImages(model.images);
+
+                // 更新页面标题
+                document.title = `${model.name} - 模特详情 - 风尚集`;
+                document.querySelector('#page-title').textContent = `${model.name} - 模特详情`;
+            }
+
+            // 更新图片画廊
+            function updateImages(images) {
+                const mainImage = document.querySelector('#main-image');
+                const thumbnailsContainer = document.querySelector('#thumbnails');
+                
+                // 更新主图
+                mainImage.src = images[0];
+                mainImage.alt = `${document.querySelector('#model-name').textContent} 正面全身照`;
+
+                // 更新缩略图
+                thumbnailsContainer.innerHTML = '';
+                images.forEach((image, index) => {
+                    const thumbnailDiv = document.createElement('div');
+                    thumbnailDiv.className = `thumbnail-item border-2 ${index === 0 ? 'border-primary' : 'border-border'} rounded-lg overflow-hidden cursor-pointer hover:border-primary transition-colors`;
+                    thumbnailDiv.dataset.imageIndex = index;
+                    
+                    const img = document.createElement('img');
+                    img.src = image;
+                    img.alt = `${document.querySelector('#model-name').textContent} 造型照 ${index + 1}`;
+                    img.dataset.category = '人物';
+                    img.className = 'w-full h-20 object-cover';
+                    
+                    thumbnailDiv.appendChild(img);
+                    thumbnailsContainer.appendChild(thumbnailDiv);
+                });
+            }
+
+            // 返回按钮
+            document.querySelector('#back-btn').addEventListener('click', function() {
+                window.location.href = 'P-MODEL_LIST.html';
+            });
+
+            // 收藏按钮
+            document.querySelector('#favorite-btn').addEventListener('click', function() {
+                const icon = this.querySelector('i');
+                const text = this.querySelector('span');
+                
+                if (icon.classList.contains('far')) {
+                    icon.classList.remove('far');
+                    icon.classList.add('fas');
+                    text.textContent = '已收藏';
+                    this.classList.remove('bg-primary');
+                    this.classList.add('bg-gray-600');
+                    
+                    // 显示收藏成功提示
+                    showNotification('收藏成功！');
+                } else {
+                    icon.classList.remove('fas');
+                    icon.classList.add('far');
+                    text.textContent = '收藏模特';
+                    this.classList.remove('bg-gray-600');
+                    this.classList.add('bg-primary');
+                    
+                    // 显示取消收藏提示
+                    showNotification('已取消收藏');
+                }
+            });
+
+            // 分享按钮
+            document.querySelector('#share-btn').addEventListener('click', function() {
+                console.log('分享模特功能');
+                showNotification('分享功能开发中');
+            });
+
+            // 缩略图点击切换主图
+            document.addEventListener('click', function(e) {
+                if (e.target.closest('.thumbnail-item')) {
+                    const thumbnail = e.target.closest('.thumbnail-item');
+                    const index = parseInt(thumbnail.dataset.imageIndex);
+                    const model = mockModels[modelId];
+                    
+                    if (model && model.images[index]) {
+                        // 更新主图
+                        const mainImage = document.querySelector('#main-image');
+                        mainImage.src = model.images[index];
+                        mainImage.alt = `${model.name} 造型照 ${index + 1}`;
+                        
+                        // 更新缩略图边框
+                        document.querySelectorAll('.thumbnail-item').forEach((item, i) => {
+                            if (i === index) {
+                                item.classList.remove('border-border');
+                                item.classList.add('border-primary');
+                            } else {
+                                item.classList.remove('border-primary');
+                                item.classList.add('border-border');
+                            }
+                        });
+                    }
+                }
+            });
+
+            // 主图点击放大
+            document.querySelector('#model-gallery').addEventListener('click', function(e) {
+                if (e.target.closest('.image-gallery')) {
+                    const mainImage = document.querySelector('#main-image');
+                    const modal = document.querySelector('#image-modal');
+                    const modalImage = document.querySelector('#modal-image');
+                    
+                    modalImage.src = mainImage.src;
+                    modalImage.alt = mainImage.alt;
+                    modal.classList.remove('hidden');
+                }
+            });
+
+            // 关闭图片模态框
+            document.querySelector('#close-modal').addEventListener('click', function() {
+                document.querySelector('#image-modal').classList.add('hidden');
+            });
+
+            // 点击模态框背景关闭
+            document.querySelector('.modal-overlay').addEventListener('click', function() {
+                document.querySelector('#image-modal').classList.add('hidden');
+            });
+
+            // ESC键关闭模态框
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape') {
+                    document.querySelector('#image-modal').classList.add('hidden');
+                }
+            });
+
+            // 全局搜索
+            document.querySelector('#global-search-input').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    console.log('全局搜索:', e.target.value);
+                    // 这里可以添加全局搜索逻辑
+                }
+            });
+
+
+            // 通知提示函数
+            function showNotification(message) {
+                // 创建通知元素
+                const notification = document.createElement('div');
+                notification.className = 'fixed top-20 right-4 bg-primary text-white px-6 py-3 rounded-lg shadow-lg z-50 transition-all duration-300 transform translate-x-full';
+                notification.textContent = message;
+                
+                document.body.appendChild(notification);
+                
+                // 显示通知
+                setTimeout(() => {
+                    notification.classList.remove('translate-x-full');
+                }, 100);
+                
+                // 3秒后隐藏通知
+                setTimeout(() => {
+                    notification.classList.add('translate-x-full');
+                    setTimeout(() => {
+                        document.body.removeChild(notification);
+                    }, 300);
+                }, 3000);
+            }
+
+            // 页面加载时初始化数据
+            loadModelData(modelId);
+        });
+    </script>
+</body>
+</html>

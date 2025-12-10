@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>会员权益 - 风尚集</title>
+    <script src="https://unpkg.byted-static.com/coze/space_ppt_lib/1.0.3-alpha.12/lib/tailwindcss.js"></script>
+    <script src="https://unpkg.byted-static.com/fortawesome/fontawesome-free/6.7.2/js/all.min.js" data-auto-replace-svg="nest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#000000',
+                        secondary: '#666666',
+                        accent: '#f5f5f5',
+                        border: '#e5e5e5',
+                        text: {
+                            primary: '#000000',
+                            secondary: '#666666',
+                            muted: '#999999'
+                        },
+                        member: {
+                            bronze: '#cd7f32',
+                            silver: '#c0c0c0',
+                            gold: '#ffd700',
+                            platinum: '#e5e4e2'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .nav-active {
+            background-color: #f5f5f5;
+            color: #000000;
+        }
+        
+        .member-card {
+            transition: all 0.3s ease;
+        }
+        
+        .member-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 25px rgba(0, 0, 0, 0.15);
+        }
+        
+        .benefit-icon {
+            transition: all 0.3s ease;
+        }
+        
+        .benefit-icon:hover {
+            transform: scale(1.1);
+        }
+        
+        .bronze-gradient {
+            background: linear-gradient(135deg, #cd7f32, #e6a86e);
+        }
+        
+        .silver-gradient {
+            background: linear-gradient(135deg, #c0c0c0, #e0e0e0);
+        }
+        
+        .gold-gradient {
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+        }
+        
+        .platinum-gradient {
+            background: linear-gradient(135deg, #e5e4e2, #f5f5f5);
+        }
+    </style>
+</head>
+<body class="bg-white font-sans">
+    <!-- 顶部导航栏 -->
+    <header id="top-header" class="fixed top-0 left-0 right-0 bg-white border-b border-border h-16 z-50">
+        <div class="flex items-center justify-between h-full px-6">
+            <!-- Logo区域 -->
+            <div id="logo-section" class="flex items-center space-x-4">
+
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-primary rounded"></div>
+                    <span class="text-xl font-bold text-text-primary">风尚集</span>
+                </div>
+            </div>
+            
+            <!-- 全局搜索框 -->
+            <div id="global-search" class="flex-1 max-w-md mx-8">
+                <div class="relative">
+                    <input type="text" id="global-search-input" 
+                           placeholder="搜索服装款式、图案面料、模特、趋势..." 
+                           class="w-full h-10 pl-10 pr-4 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                    <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-text-muted"></i>
+                </div>
+            </div>
+            
+            <!-- 用户操作区 -->
+            <div id="user-actions" class="flex items-center space-x-4">
+                <button id="notifications-btn" class="p-2 hover:bg-accent rounded-lg transition-colors">
+                    <i class="fas fa-bell text-text-secondary"></i>
+                </button>
+                <button id="user-profile-btn" class="flex items-center space-x-2 p-2 hover:bg-accent rounded-lg transition-colors">
+                    <div class="w-8 h-8 bg-accent rounded-full flex items-center justify-center">
+                        <i class="fas fa-user text-text-muted text-sm"></i>
+                    </div>
+                    <span class="text-text-secondary text-sm">用户</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main id="main-content" class="pt-16 min-h-screen">
+        <!-- 页面头部 -->
+        <div id="page-header" class="bg-white border-b border-border px-8 py-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 id="page-title" class="text-2xl font-bold text-text-primary">会员权益</h1>
+                    <nav id="breadcrumb" class="flex items-center space-x-2 mt-2">
+                        <span class="text-text-muted text-sm">首页</span>
+                        <i class="fas fa-chevron-right text-text-muted text-xs"></i>
+                        <span class="text-text-primary text-sm">会员权益</span>
+                    </nav>
+                </div>
+                <div id="page-actions" class="flex items-center space-x-3">
+                    <button id="join-member-btn" class="px-6 py-2 bg-primary text-white rounded-lg hover:bg-opacity-90 transition-colors">
+                        立即加入会员
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 会员等级展示区 -->
+        <div id="member-levels" class="bg-white border-b border-border px-8 py-10">
+            <h2 id="member-levels-title" class="text-xl font-bold text-text-primary mb-8 text-center">会员等级体系</h2>
+            
+            <div id="member-cards-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <!-- 青铜会员 -->
+                <div id="bronze-member-card" class="member-card bg-white border border-border rounded-lg overflow-hidden">
+                    <div class="bronze-gradient p-6 text-white">
+                        <h3 class="text-xl font-bold mb-2">青铜会员</h3>
+                        <p class="text-sm opacity-90">基础会员权益</p>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-text-secondary">所需积分</span>
+                            <span class="font-medium">0 - 999</span>
+                        </div>
+                        <ul class="space-y-3 mb-6">
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                                <span class="text-text-secondary text-sm">基础款式素材下载权限</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                                <span class="text-text-secondary text-sm">每月5次免费下载</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                                <span class="text-text-secondary text-sm">基础客户服务</span>
+                            </li>
+                        </ul>
+                        <button id="bronze-detail-btn" class="w-full py-2 border border-primary text-primary rounded-lg hover:bg-primary hover:text-white transition-colors">
+                            查看详情
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 白银会员 -->
+                <div id="silver-member-card" class="member-card bg-white border border-border rounded-lg overflow-hidden">
+                    <div class="silver-gradient p-6 text-text-primary">
+                        <h3 class="text-xl font-bold mb-2">白银会员</h3>
+                        <p class="text-sm opacity-90">进阶会员权益</p>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-text-secondary">所需积分</span>
+                            <span class="font-medium">1000 - 4999</span>
+                        </div>
+                        <ul class="space-y-3 mb-6">
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                                <span class="text-text-secondary text-sm">所有青铜会员权益</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                                <span class="text-text-secondary text-sm">进阶款式素材下载权限</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                                <span class="text-text-secondary text-sm">每月15次免费下载</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                                <span class="text-text-secondary text-sm">优先客户服务</span>
+                            </li>
+                        </ul>
+                        <button id="silver-detail-btn" class="w-full py-2 border border-primary text-primary rounded-lg hover:bg-primary hover:text-white transition-colors">
+                            查看详情
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 黄金会员 -->
+                <div id="gold-member-card" class="member-card bg-white border border-border rounded-lg overflow-hidden relative">
+                    <div class="absolute top-0 right-0 bg-red-500 text-white text-xs px-3 py-1 rounded-bl-lg">
+                        热门选择
+                    </div>
+                    <div class="gold-gradient p-6 text-text-primary">
+                        <h3 class="text-xl font-bold mb-2">黄金会员</h3>
+                        <p class="text-sm opacity-90">高级会员权益</p>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-text-secondary">所需积分</span>
+                            <span class="font-medium">5000 - 19999</span>
+                        </div>
+                        <ul class="space-y-3 mb-6">
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                                <span class="text-text-secondary text-sm">所有白银会员权益</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                                <span class="text-text-secondary text-sm">高级款式素材下载权限</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                                <span class="text-text-secondary text-sm">每月50次免费下载</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                                <span class="text-text-secondary text-sm">专属客户经理</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                                <span class="text-text-secondary text-sm">新品优先预览</span>
+                            </li>
+                        </ul>
+                        <button id="gold-detail-btn" class="w-full py-2 bg-primary text-white rounded-lg hover:bg-opacity-90 transition-colors">
+                            立即升级
+                        </button>
+                    </div>
+                </div>
+                
+                <!-- 铂金会员 -->
+                <div id="platinum-member-card" class="member-card bg-white border border-border rounded-lg overflow-hidden">
+                    <div class="platinum-gradient p-6 text-text-primary">
+                        <h3 class="text-xl font-bold mb-2">铂金会员</h3>
+                        <p class="text-sm opacity-90">尊享会员权益</p>
+                    </div>
+                    <div class="p-6">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-text-secondary">所需积分</span>
+                            <span class="font-medium">20000+</span>
+                        </div>
+                        <ul class="space-y-3 mb-6">
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                                <span class="text-text-secondary text-sm">所有黄金会员权益</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                                <span class="text-text-secondary text-sm">全部款式素材无限制下载</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                                <span class="text-text-secondary text-sm">7×24小时专属客服</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                                <span class="text-text-secondary text-sm">定制化服务</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                                <span class="text-text-secondary text-sm">行业趋势报告</span>
+                            </li>
+                            <li class="flex items-start">
+                                <i class="fas fa-check text-green-500 mt-1 mr-2"></i>
+                                <span class="text-text-secondary text-sm">优先参与线下活动</span>
+                            </li>
+                        </ul>
+                        <button id="platinum-detail-btn" class="w-full py-2 border border-primary text-primary rounded-lg hover:bg-primary hover:text-white transition-colors">
+                            联系我们
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 会员权益详情区 -->
+        <div id="member-benefits-detail" class="bg-white border-b border-border px-8 py-10">
+            <h2 id="benefits-detail-title" class="text-xl font-bold text-text-primary mb-8 text-center">会员权益详情</h2>
+            
+            <div id="benefits-tabs" class="flex justify-center mb-8 border-b border-border">
+                <button id="tab-download" class="px-6 py-3 font-medium text-primary border-b-2 border-primary">素材下载</button>
+                <button id="tab-service" class="px-6 py-3 font-medium text-text-secondary">专属服务</button>
+                <button id="tab-priority" class="px-6 py-3 font-medium text-text-secondary">优先特权</button>
+                <button id="tab-activity" class="px-6 py-3 font-medium text-text-secondary">活动参与</button>
+            </div>
+            
+            <div id="benefits-content" class="max-w-4xl mx-auto">
+                <!-- 素材下载权益 -->
+                <div id="download-benefits" class="space-y-8">
+                    <div class="flex flex-col md:flex-row items-start md:items-center p-6 bg-accent rounded-lg">
+                        <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mb-4 md:mb-0 md:mr-6">
+                            <i class="fas fa-download text-2xl text-primary"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold mb-2">基础素材下载</h3>
+                            <p class="text-text-secondary">所有会员均可下载基础款式素材，包括高清图片、基础版型图等。</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex flex-col md:flex-row items-start md:items-center p-6 bg-accent rounded-lg">
+                        <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mb-4 md:mb-0 md:mr-6">
+                            <i class="fas fa-file-alt text-2xl text-primary"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold mb-2">高级素材下载</h3>
+                            <p class="text-text-secondary">黄金及以上会员可下载高级款式素材，包括详细工艺图、材料清单、3D模型等。</p>
+                        </div>
+                    </div>
+                    
+                    <div class="flex flex-col md:flex-row items-start md:items-center p-6 bg-accent rounded-lg">
+                        <div class="w-16 h-16 bg-white rounded-full flex items-center justify-center mb-4 md:mb-0 md:mr-6">
+                            <i class="fas fa-unlimited text-2xl text-primary"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-bold mb-2">无限制下载</h3>
+                            <p class="text-text-secondary">铂金会员享有全部素材无限制下载特权，满足您的各种设计需求。</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- 专属服务权益 (默认隐藏) -->
+                <div id="service-benefits" class="space-y-8 hidden">
+                    <!-- 内容将通过JavaScript动态显示 -->
+                </div>
+                
+                <!-- 优先特权权益 (默认隐藏) -->
+                <div id="priority-benefits" class="space-y-8 hidden">
+                    <!-- 内容将通过JavaScript动态显示 -->
+                </div>
+                
+                <!-- 活动参与权益 (默认隐藏) -->
+                <div id="activity-benefits" class="space-y-8 hidden">
+                    <!-- 内容将通过JavaScript动态显示 -->
+                </div>
+            </div>
+        </div>
+        
+        <!-- 会员特权展示区 -->
+        <div id="member-privileges" class="bg-white border-b border-border px-8 py-10">
+            <h2 id="privileges-title" class="text-xl font-bold text-text-primary mb-8 text-center">会员专属特权</h2>
+            
+            <div id="privileges-grid" class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6 max-w-6xl mx-auto">
+                <div class="flex flex-col items-center text-center">
+                    <div class="benefit-icon w-16 h-16 bg-accent rounded-full flex items-center justify-center mb-4">
+                        <i class="fas fa-percent text-2xl text-primary"></i>
+                    </div>
+                    <h3 class="font-medium mb-1">会员折扣</h3>
+                    <p class="text-text-muted text-sm">专属价格优惠</p>
+                </div>
+                
+                <div class="flex flex-col items-center text-center">
+                    <div class="benefit-icon w-16 h-16 bg-accent rounded-full flex items-center justify-center mb-4">
+                        <i class="fas fa-gift text-2xl text-primary"></i>
+                    </div>
+                    <h3 class="font-medium mb-1">生日礼包</h3>
+                    <p class="text-text-muted text-sm">生日当月惊喜</p>
+                </div>
+                
+                <div class="flex flex-col items-center text-center">
+                    <div class="benefit-icon w-16 h-16 bg-accent rounded-full flex items-center justify-center mb-4">
+                        <i class="fas fa-bolt text-2xl text-primary"></i>
+                    </div>
+                    <h3 class="font-medium mb-1">快速响应</h3>
+                    <p class="text-text-muted text-sm">优先处理请求</p>
+                </div>
+                
+                <div class="flex flex-col items-center text-center">
+                    <div class="benefit-icon w-16 h-16 bg-accent rounded-full flex items-center justify-center mb-4">
+                        <i class="fas fa-chart-line text-2xl text-primary"></i>
+                    </div>
+                    <h3 class="font-medium mb-1">数据报告</h3>
+                    <p class="text-text-muted text-sm">行业趋势分析</p>
+                </div>
+                
+                <div class="flex flex-col items-center text-center">
+                    <div class="benefit-icon w-16 h-16 bg-accent rounded-full flex items-center justify-center mb-4">
+                        <i class="fas fa-users text-2xl text-primary"></i>
+                    </div>
+                    <h3 class="font-medium mb-1">社区交流</h3>
+                    <p class="text-text-muted text-sm">专属设计师社区</p>
+                </div>
+                
+                <div class="flex flex-col items-center text-center">
+                    <div class="benefit-icon w-16 h-16 bg-accent rounded-full flex items-center justify-center mb-4">
+                        <i class="fas fa-certificate text-2xl text-primary"></i>
+                    </div>
+                    <h3 class="font-medium mb-1">认证标识</h3>
+                    <p class="text-text-muted text-sm">会员专属标识</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 常见问题区 -->
+        <div id="faq-section" class="bg-white border-b border-border px-8 py-10">
+            <h2 id="faq-title" class="text-xl font-bold text-text-primary mb-8 text-center">常见问题</h2>
+            
+            <div id="faq-container" class="max-w-3xl mx-auto space-y-4">
+                <div class="border border-border rounded-lg overflow-hidden">
+                    <button id="faq-1-btn" class="w-full flex justify-between items-center p-4 text-left font-medium">
+                        <span>如何成为会员？</span>
+                        <i class="fas fa-chevron-down text-text-muted transition-transform"></i>
+                    </button>
+                    <div id="faq-1-content" class="p-4 pt-0 text-text-secondary text-sm hidden">
+                        <p>注册风尚集账号后，您自动成为青铜会员。通过累积积分，您可以升级到更高等级的会员。积分可以通过下载素材、分享内容、参与活动等方式获得。</p>
+                    </div>
+                </div>
+                
+                <div class="border border-border rounded-lg overflow-hidden">
+                    <button id="faq-2-btn" class="w-full flex justify-between items-center p-4 text-left font-medium">
+                        <span>会员等级有效期是多久？</span>
+                        <i class="fas fa-chevron-down text-text-muted transition-transform"></i>
+                    </button>
+                    <div id="faq-2-content" class="p-4 pt-0 text-text-secondary text-sm hidden">
+                        <p>会员等级有效期为一年。每年的会员等级将根据您过去12个月的积分情况重新评定。如果您的积分达到更高等级的要求，将会自动升级；如果积分不足当前等级要求，将会降级。</p>
+                    </div>
+                </div>
+                
+                <div class="border border-border rounded-lg overflow-hidden">
+                    <button id="faq-3-btn" class="w-full flex justify-between items-center p-4 text-left font-medium">
+                        <span>如何查看我的会员等级和积分？</span>
+                        <i class="fas fa-chevron-down text-text-muted transition-transform"></i>
+                    </button>
+                    <div id="faq-3-content" class="p-4 pt-0 text-text-secondary text-sm hidden">
+                        <p>登录账号后，点击右上角的用户头像，进入"个人中心"，在"会员信息"页面可以查看您当前的会员等级、积分以及距离下一等级所需的积分。</p>
+                    </div>
+                </div>
+                
+                <div class="border border-border rounded-lg overflow-hidden">
+                    <button id="faq-4-btn" class="w-full flex justify-between items-center p-4 text-left font-medium">
+                        <span>会员权益可以转让给他人吗？</span>
+                        <i class="fas fa-chevron-down text-text-muted transition-transform"></i>
+                    </button>
+                    <div id="faq-4-content" class="p-4 pt-0 text-text-secondary text-sm hidden">
+                        <p>会员权益仅限账号本人使用，不得转让、出售或共享给他人。如有发现违规行为，风尚集有权取消该账号的会员资格。</p>
+                    </div>
+                </div>
+                
+                <div class="border border-border rounded-lg overflow-hidden">
+                    <button id="faq-5-btn" class="w-full flex justify-between items-center p-4 text-left font-medium">
+                        <span>如何获取更多积分？</span>
+                        <i class="fas fa-chevron-down text-text-muted transition-transform"></i>
+                    </button>
+                    <div id="faq-5-content" class="p-4 pt-0 text-text-secondary text-sm hidden">
+                        <p>您可以通过以下方式获取积分：1. 每日登录获得积分；2. 下载素材获得积分；3. 分享内容获得积分；4. 参与平台活动获得积分；5. 上传原创素材获得积分。详细的积分规则请查看"积分规则"页面。</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- 加入会员CTA区 -->
+        <div id="join-cta" class="bg-accent px-8 py-16 text-center">
+            <h2 id="cta-title" class="text-2xl font-bold text-text-primary mb-4">立即加入会员，开启设计灵感之旅</h2>
+            <p id="cta-subtitle" class="text-text-secondary mb-8 max-w-2xl mx-auto">成为风尚集会员，享受海量优质素材、专属服务和优先特权，助力您的设计事业更上一层楼。</p>
+            <button id="cta-button" class="px-8 py-3 bg-primary text-white rounded-lg hover:bg-opacity-90 transition-colors text-lg">
+                立即加入会员
+            </button>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 会员权益标签页切换
+            const tabs = ['tab-download', 'tab-service', 'tab-priority', 'tab-activity'];
+            const contents = ['download-benefits', 'service-benefits', 'priority-benefits', 'activity-benefits'];
+            
+            tabs.forEach((tabId, index) => {
+                document.getElementById(tabId).addEventListener('click', function() {
+                    // 移除所有标签的激活状态
+                    tabs.forEach(id => {
+                        document.getElementById(id).classList.remove('text-primary', 'border-b-2', 'border-primary');
+                        document.getElementById(id).classList.add('text-text-secondary');
+                    });
+                    
+                    // 隐藏所有内容
+                    contents.forEach(id => {
+                        document.getElementById(id).classList.add('hidden');
+                    });
+                    
+                    // 激活当前标签和内容
+                    this.classList.remove('text-text-secondary');
+                    this.classList.add('text-primary', 'border-b-2', 'border-primary');
+                    document.getElementById(contents[index]).classList.remove('hidden');
+                    
+                    // 如果是点击其他标签，动态加载内容
+                    if (index > 0) {
+                        loadTabContent(index);
+                    }
+                });
+            });
+            
+            // 动态加载标签内容
+            function loadTabContent(index) {
+                const contentDiv = document.getElementById(contents[index]);
+                
+                // 避免重复加载
+                if (contentDiv.children.length > 0) return;
+                
+                let content = '';
+                
+                if (index === 1) { // 专属服务
+                    content = `
+                        <div class="flex flex-col md:flex-row items-start md:items-center p-6 bg-white rounded-lg">
+                            <div class="w-16 h-16 bg-accent rounded-full flex items-center justify-center mb-4 md:mb-0 md:mr-6">
+                                <i class="fas fa-headset text-2xl text-primary"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold mb-2">专属客服</h3>
+                                <p class="text-text-secondary">黄金及以上会员享有专属客户经理服务，优先解决您的问题和需求。</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex flex-col md:flex-row items-start md:items-center p-6 bg-white rounded-lg">
+                            <div class="w-16 h-16 bg-accent rounded-full flex items-center justify-center mb-4 md:mb-0 md:mr-6">
+                                <i class="fas fa-user-tie text-2xl text-primary"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold mb-2">定制服务</h3>
+                                <p class="text-text-secondary">铂金会员可享受定制化素材服务，根据您的需求提供专属设计素材。</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex flex-col md:flex-row items-start md:items-center p-6 bg-white rounded-lg">
+                            <div class="w-16 h-16 bg-accent rounded-full flex items-center justify-center mb-4 md:mb-0 md:mr-6">
+                                <i class="fas fa-clock text-2xl text-primary"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold mb-2">7×24小时服务</h3>
+                                <p class="text-text-secondary">铂金会员享有全天候客服支持，随时解决您的紧急问题。</p>
+                            </div>
+                        </div>
+                    `;
+                } else if (index === 2) { // 优先特权
+                    content = `
+                        <div class="flex flex-col md:flex-row items-start md:items-center p-6 bg-white rounded-lg">
+                            <div class="w-16 h-16 bg-accent rounded-full flex items-center justify-center mb-4 md:mb-0 md:mr-6">
+                                <i class="fas fa-star text-2xl text-primary"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold mb-2">新品优先预览</h3>
+                                <p class="text-text-secondary">黄金及以上会员可提前预览平台新上线的素材和功能。</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex flex-col md:flex-row items-start md:items-center p-6 bg-white rounded-lg">
+                            <div class="w-16 h-16 bg-accent rounded-full flex items-center justify-center mb-4 md:mb-0 md:mr-6">
+                                <i class="fas fa-tags text-2xl text-primary"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold mb-2">专属折扣</h3>
+                                <p class="text-text-secondary">会员可享受平台素材和服务的专属折扣，等级越高，折扣越大。</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex flex-col md:flex-row items-start md:items-center p-6 bg-white rounded-lg">
+                            <div class="w-16 h-16 bg-accent rounded-full flex items-center justify-center mb-4 md:mb-0 md:mr-6">
+                                <i class="fas fa-chart-line text-2xl text-primary"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold mb-2">行业报告</h3>
+                                <p class="text-text-secondary">铂金会员可获取独家行业趋势报告，把握时尚前沿动态。</p>
+                            </div>
+                        </div>
+                    `;
+                } else if (index === 3) { // 活动参与
+                    content = `
+                        <div class="flex flex-col md:flex-row items-start md:items-center p-6 bg-white rounded-lg">
+                            <div class="w-16 h-16 bg-accent rounded-full flex items-center justify-center mb-4 md:mb-0 md:mr-6">
+                                <i class="fas fa-calendar-alt text-2xl text-primary"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold mb-2">线下活动</h3>
+                                <p class="text-text-secondary">黄金及以上会员可优先参与平台举办的线下交流活动、设计研讨会等。</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex flex-col md:flex-row items-start md:items-center p-6 bg-white rounded-lg">
+                            <div class="w-16 h-16 bg-accent rounded-full flex items-center justify-center mb-4 md:mb-0 md:mr-6">
+                                <i class="fas fa-trophy text-2xl text-primary"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold mb-2">设计大赛</h3>
+                                <p class="text-text-secondary">会员可参与平台举办的设计大赛，有机会获得丰厚奖励和行业认可。</p>
+                            </div>
+                        </div>
+                        
+                        <div class="flex flex-col md:flex-row items-start md:items-center p-6 bg-white rounded-lg">
+                            <div class="w-16 h-16 bg-accent rounded-full flex items-center justify-center mb-4 md:mb-0 md:mr-6">
+                                <i class="fas fa-users text-2xl text-primary"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-lg font-bold mb-2">社区交流</h3>
+                                <p class="text-text-secondary">会员可加入专属设计师社区，与同行交流经验、分享灵感。</p>
+                            </div>
+                        </div>
+                    `;
+                }
+                
+                contentDiv.innerHTML = content;
+            }
+            
+            // FAQ折叠功能
+            for (let i = 1; i <= 5; i++) {
+                const btn = document.getElementById(`faq-${i}-btn`);
+                const content = document.getElementById(`faq-${i}-content`);
+                const icon = btn.querySelector('i');
+                
+                btn.addEventListener('click', function() {
+                    content.classList.toggle('hidden');
+                    icon.classList.toggle('transform');
+                    icon.classList.toggle('rotate-180');
+                });
+            }
+            
+            // 会员卡片点击事件
+            document.querySelectorAll('.member-card button').forEach(button => {
+                button.addEventListener('click', function() {
+                    const cardId = this.closest('.member-card').id;
+                    console.log(`点击了${cardId}的按钮`);
+                    // 在实际应用中，这里会跳转到相应的会员详情页面或执行升级操作
+                });
+            });
+            
+            // 加入会员按钮点击事件
+            document.getElementById('join-member-btn').addEventListener('click', function() {
+                console.log('点击了立即加入会员按钮');
+                // 在实际应用中，这里会跳转到会员注册或升级页面
+            });
+            
+            document.getElementById('cta-button').addEventListener('click', function() {
+                console.log('点击了CTA区域的立即加入会员按钮');
+                // 在实际应用中，这里会跳转到会员注册或升级页面
+            });
+            
+            // 用户操作区
+            document.querySelector('#notifications-btn').addEventListener('click', function() {
+                console.log('打开通知');
+            });
+            
+            document.querySelector('#user-profile-btn').addEventListener('click', function() {
+                console.log('打开用户资料');
+            });
+            
+            // 全局搜索功能
+            document.querySelector('#global-search-input').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    console.log('全局搜索:', e.target.value);
+                    // 在实际应用中，这里会在当前页面进行搜索
+                }
+            });
+        });
+    </script>
+</body>
+</html>

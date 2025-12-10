@@ -1,0 +1,778 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>用户管理 - 风尚集</title>
+    <script src="https://unpkg.byted-static.com/coze/space_ppt_lib/1.0.3-alpha.12/lib/tailwindcss.js"></script>
+    <script src="https://unpkg.byted-static.com/fortawesome/fontawesome-free/6.7.2/js/all.min.js" data-auto-replace-svg="nest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#000000',
+                        secondary: '#666666',
+                        accent: '#f5f5f5',
+                        border: '#e5e5e5',
+                        text: {
+                            primary: '#000000',
+                            secondary: '#666666',
+                            muted: '#999999'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .filter-active {
+            background-color: #000000;
+            color: #ffffff;
+        }
+        
+        .nav-active {
+            background-color: #f5f5f5;
+            color: #000000;
+        }
+        
+        /* 表格样式 */
+        .table-hover tr:hover {
+            background-color: #f5f5f5;
+        }
+        
+        /* 加载指示器 */
+        #loading-indicator {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #666666;
+        }
+        
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #000000;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* 分页样式 */
+        .pagination-item {
+            padding: 6px 12px;
+            border: 1px solid #e5e5e5;
+            border-radius: 4px;
+            margin: 0 4px;
+            cursor: pointer;
+        }
+        
+        .pagination-item.active {
+            background-color: #000000;
+            color: #ffffff;
+            border-color: #000000;
+        }
+        
+        .pagination-item:hover:not(.active) {
+            background-color: #f5f5f5;
+        }
+    </style>
+</head>
+<body class="bg-white font-sans">
+    <!-- 顶部导航栏 -->
+    <header id="top-header" class="fixed top-0 left-0 right-0 bg-white border-b border-border h-16 z-50">
+        <div class="flex items-center justify-between h-full px-6">
+            <!-- Logo区域 -->
+            <div id="logo-section" class="flex items-center space-x-4">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-primary rounded"></div>
+                    <span class="text-xl font-bold text-text-primary">风尚集</span>
+                </div>
+            </div>
+            
+            <!-- 全局搜索框 -->
+            <div id="global-search" class="flex-1 max-w-md mx-8">
+                <div class="relative">
+                    <input type="text" id="global-search-input" 
+                           placeholder="搜索用户、角色、权限..." 
+                           class="w-full h-10 pl-10 pr-4 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                    <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-text-muted"></i>
+                </div>
+            </div>
+            
+            <!-- 用户操作区 -->
+            <div id="user-actions" class="flex items-center space-x-4">
+                <button id="notifications-btn" class="p-2 hover:bg-accent rounded-lg transition-colors">
+                    <i class="fas fa-bell text-text-secondary"></i>
+                </button>
+                <button id="user-profile-btn" class="flex items-center space-x-2 p-2 hover:bg-accent rounded-lg transition-colors">
+                    <div class="w-8 h-8 bg-accent rounded-full flex items-center justify-center">
+                        <i class="fas fa-user text-text-muted text-sm"></i>
+                    </div>
+                    <span class="text-text-secondary text-sm">超级管理员</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main id="main-content" class="pt-16 min-h-screen">
+        <!-- 页面头部 -->
+        <div id="page-header" class="bg-white border-b border-border px-8 py-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 id="page-title" class="text-2xl font-bold text-text-primary">用户管理</h1>
+                    <nav id="breadcrumb" class="flex items-center space-x-2 mt-2">
+                        <span class="text-text-muted text-sm">首页</span>
+                        <i class="fas fa-chevron-right text-text-muted text-xs"></i>
+                        <span class="text-text-primary text-sm">管理中心</span>
+                        <i class="fas fa-chevron-right text-text-muted text-xs"></i>
+                        <span class="text-text-primary text-sm">用户管理</span>
+                    </nav>
+                </div>
+                <div id="page-actions" class="flex items-center space-x-3">
+                    <button id="add-user-btn" class="flex items-center space-x-2 px-4 py-2 bg-primary text-white rounded-lg hover:bg-opacity-90 transition-colors">
+                        <i class="fas fa-plus"></i>
+                        <span>新增用户</span>
+                    </button>
+                    <button id="batch-actions-btn" class="flex items-center space-x-2 px-4 py-2 border border-border rounded-lg hover:bg-accent transition-colors">
+                        <i class="fas fa-ellipsis-h"></i>
+                        <span>批量操作</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 工具栏区域 -->
+        <div id="toolbar" class="bg-white border-b border-border px-8 py-4">
+            <div class="flex items-center justify-between">
+                <!-- 搜索和筛选 -->
+                <div id="search-filters" class="flex items-center space-x-4">
+                    <!-- 快速搜索 -->
+                    <div class="relative">
+                        <input type="text" id="quick-search" placeholder="搜索用户名、邮箱、手机号..." 
+                               class="w-64 h-10 pl-10 pr-4 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                        <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-text-muted"></i>
+                    </div>
+                    
+                    <!-- 筛选条件 -->
+                    <div id="filter-dropdowns" class="flex items-center space-x-3">
+                        <select id="filter-role" class="h-10 px-3 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                            <option value="">角色</option>
+                            <option value="admin">超级管理员</option>
+                            <option value="editor">编辑</option>
+                            <option value="designer">设计师</option>
+                            <option value="viewer">查看者</option>
+                        </select>
+                        
+                        <select id="filter-status" class="h-10 px-3 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                            <option value="">状态</option>
+                            <option value="active">启用</option>
+                            <option value="inactive">禁用</option>
+                            <option value="pending">待审核</option>
+                        </select>
+                        
+                        <select id="filter-department" class="h-10 px-3 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                            <option value="">部门</option>
+                            <option value="design">设计部</option>
+                            <option value="product">产品部</option>
+                            <option value="marketing">市场部</option>
+                            <option value="sales">销售部</option>
+                            <option value="admin">行政部</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- 排序和视图 -->
+                <div id="sort-view" class="flex items-center space-x-4">
+                    <select id="sort-options" class="h-10 px-3 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                        <option value="latest">最新注册</option>
+                        <option value="name-asc">用户名 A-Z</option>
+                        <option value="name-desc">用户名 Z-A</option>
+                        <option value="login-desc">最近登录</option>
+                    </select>
+                    
+                    <div id="view-toggle" class="flex items-center space-x-2">
+                        <button id="grid-view" class="p-2 hover:bg-accent rounded-lg transition-colors">
+                            <i class="fas fa-th text-text-muted"></i>
+                        </button>
+                        <button id="list-view" class="p-2 bg-accent rounded-lg">
+                            <i class="fas fa-list text-text-primary"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 内容展示区域 -->
+        <div id="content-area" class="p-8">
+            <!-- 表格展示 -->
+            <div class="overflow-x-auto">
+                <table id="users-table" class="w-full border-collapse table-hover">
+                    <thead>
+                        <tr class="bg-accent">
+                            <th class="py-3 px-4 text-left text-text-primary font-medium border-b border-border">
+                                <input type="checkbox" id="select-all" class="rounded border-border text-primary focus:ring-primary">
+                            </th>
+                            <th class="py-3 px-4 text-left text-text-primary font-medium border-b border-border">ID</th>
+                            <th class="py-3 px-4 text-left text-text-primary font-medium border-b border-border">用户头像</th>
+                            <th class="py-3 px-4 text-left text-text-primary font-medium border-b border-border">用户名</th>
+                            <th class="py-3 px-4 text-left text-text-primary font-medium border-b border-border">邮箱</th>
+                            <th class="py-3 px-4 text-left text-text-primary font-medium border-b border-border">手机号</th>
+                            <th class="py-3 px-4 text-left text-text-primary font-medium border-b border-border">角色</th>
+                            <th class="py-3 px-4 text-left text-text-primary font-medium border-b border-border">部门</th>
+                            <th class="py-3 px-4 text-left text-text-primary font-medium border-b border-border">注册时间</th>
+                            <th class="py-3 px-4 text-left text-text-primary font-medium border-b border-border">最近登录</th>
+                            <th class="py-3 px-4 text-left text-text-primary font-medium border-b border-border">状态</th>
+                            <th class="py-3 px-4 text-left text-text-primary font-medium border-b border-border">操作</th>
+                        </tr>
+                    </thead>
+                    <tbody id="users-table-body">
+                        <!-- 表格数据将通过JavaScript动态加载 -->
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- 加载指示器 -->
+            <div id="loading-indicator" class="hidden">
+                <div class="loader"></div>
+                <span>加载中...</span>
+            </div>
+            
+            <!-- 分页控件 -->
+            <div id="pagination-controls" class="flex justify-between items-center mt-6">
+                <div class="text-text-muted text-sm">
+                    显示 <span id="showing-start">1</span>-<span id="showing-end">10</span> 条，共 <span id="total-items">48</span> 条
+                </div>
+                <div class="flex items-center">
+                    <button id="prev-page" class="pagination-item" disabled>
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <div id="page-numbers" class="flex">
+                        <!-- 页码将通过JavaScript动态生成 -->
+                    </div>
+                    <button id="next-page" class="pagination-item">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 模拟数据 - 用户管理数据
+            const userData = [
+                {
+                    id: 1,
+                    username: "admin",
+                    avatar: "https://s.coze.cn/image/ELJx-B7Eg-w/",
+                    email: "admin@example.com",
+                    phone: "13800138000",
+                    role: "admin",
+                    department: "admin",
+                    registerTime: "2023-01-01 10:00:00",
+                    lastLogin: "2023-06-15 09:30:00",
+                    status: "active"
+                },
+                {
+                    id: 2,
+                    username: "zhangwei",
+                    avatar: "https://s.coze.cn/image/AbuejmkneZA/",
+                    email: "zhangwei@example.com",
+                    phone: "13800138001",
+                    role: "editor",
+                    department: "design",
+                    registerTime: "2023-02-15 14:20:00",
+                    lastLogin: "2023-06-14 16:45:00",
+                    status: "active"
+                },
+                {
+                    id: 3,
+                    username: "lisi",
+                    avatar: "https://s.coze.cn/image/rF38om9LwUI/",
+                    email: "lisi@example.com",
+                    phone: "13800138002",
+                    role: "designer",
+                    department: "design",
+                    registerTime: "2023-03-10 09:15:00",
+                    lastLogin: "2023-06-13 11:20:00",
+                    status: "active"
+                },
+                {
+                    id: 4,
+                    username: "wangwu",
+                    avatar: "https://s.coze.cn/image/MulB4LIHvfg/",
+                    email: "wangwu@example.com",
+                    phone: "13800138003",
+                    role: "viewer",
+                    department: "marketing",
+                    registerTime: "2023-04-05 16:45:00",
+                    lastLogin: "2023-06-12 14:30:00",
+                    status: "inactive"
+                },
+                {
+                    id: 5,
+                    username: "zhaoliu",
+                    avatar: "https://s.coze.cn/image/F3KF1plamxA/",
+                    email: "zhaoliu@example.com",
+                    phone: "13800138004",
+                    role: "editor",
+                    department: "product",
+                    registerTime: "2023-05-20 11:20:00",
+                    lastLogin: "2023-06-11 10:15:00",
+                    status: "active"
+                },
+                {
+                    id: 6,
+                    username: "sunqi",
+                    avatar: "https://s.coze.cn/image/d-UhSRAFlfc/",
+                    email: "sunqi@example.com",
+                    phone: "13800138005",
+                    role: "designer",
+                    department: "design",
+                    registerTime: "2023-06-01 13:30:00",
+                    lastLogin: "2023-06-10 09:45:00",
+                    status: "active"
+                },
+                {
+                    id: 7,
+                    username: "zhouba",
+                    avatar: "https://s.coze.cn/image/pYyAGkS1cPE/",
+                    email: "zhouba@example.com",
+                    phone: "13800138006",
+                    role: "viewer",
+                    department: "sales",
+                    registerTime: "2023-06-05 15:10:00",
+                    lastLogin: "2023-06-09 16:20:00",
+                    status: "pending"
+                },
+                {
+                    id: 8,
+                    username: "wujiu",
+                    avatar: "https://s.coze.cn/image/jUB41_4M8E4/",
+                    email: "wujiu@example.com",
+                    phone: "13800138007",
+                    role: "editor",
+                    department: "marketing",
+                    registerTime: "2023-06-10 10:45:00",
+                    lastLogin: "2023-06-08 14:10:00",
+                    status: "active"
+                },
+                {
+                    id: 9,
+                    username: "zhengshi",
+                    avatar: "https://s.coze.cn/image/Hsquqwf0z6s/",
+                    email: "zhengshi@example.com",
+                    phone: "13800138008",
+                    role: "designer",
+                    department: "product",
+                    registerTime: "2023-06-12 14:20:00",
+                    lastLogin: "2023-06-07 11:30:00",
+                    status: "inactive"
+                },
+                {
+                    id: 10,
+                    username: "chenshiyi",
+                    avatar: "https://s.coze.cn/image/NipzshXfp3k/",
+                    email: "chenshiyi@example.com",
+                    phone: "13800138009",
+                    role: "viewer",
+                    department: "admin",
+                    registerTime: "2023-06-14 09:30:00",
+                    lastLogin: "2023-06-06 09:00:00",
+                    status: "active"
+                }
+            ];
+            
+            const tableBody = document.getElementById('users-table-body');
+            const loadingIndicator = document.getElementById('loading-indicator');
+            const selectAllCheckbox = document.getElementById('select-all');
+            const prevPageBtn = document.getElementById('prev-page');
+            const nextPageBtn = document.getElementById('next-page');
+            const pageNumbers = document.getElementById('page-numbers');
+            const showingStart = document.getElementById('showing-start');
+            const showingEnd = document.getElementById('showing-end');
+            const totalItems = document.getElementById('total-items');
+            
+            let currentPage = 1;
+            const itemsPerPage = 10;
+            let isLoading = false;
+            let filteredData = [...userData];
+            
+            // 初始化加载第一页
+            loadTableData(1);
+            
+            // 全选/取消全选
+            selectAllCheckbox.addEventListener('change', function() {
+                const checkboxes = document.querySelectorAll('tbody input[type="checkbox"]');
+                checkboxes.forEach(checkbox => {
+                    checkbox.checked = this.checked;
+                });
+            });
+            
+            // 上一页
+            prevPageBtn.addEventListener('click', function() {
+                if (currentPage > 1) {
+                    loadTableData(currentPage - 1);
+                }
+            });
+            
+            // 下一页
+            nextPageBtn.addEventListener('click', function() {
+                const totalPages = Math.ceil(filteredData.length / itemsPerPage);
+                if (currentPage < totalPages) {
+                    loadTableData(currentPage + 1);
+                }
+            });
+            
+            // 筛选功能
+            document.querySelectorAll('#filter-dropdowns select').forEach(select => {
+                select.addEventListener('change', function() {
+                    applyFilters();
+                });
+            });
+            
+            // 快速搜索功能
+            document.querySelector('#quick-search').addEventListener('input', function(e) {
+                applyFilters();
+            });
+            
+            // 全局搜索功能
+            document.querySelector('#global-search-input').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    applyFilters();
+                }
+            });
+            
+            // 排序功能
+            document.querySelector('#sort-options').addEventListener('change', function(e) {
+                sortData(e.target.value);
+                loadTableData(1);
+            });
+            
+            // 视图切换功能
+            document.querySelector('#grid-view').addEventListener('click', function() {
+                this.classList.add('bg-accent');
+                this.querySelector('i').classList.add('text-text-primary');
+                this.querySelector('i').classList.remove('text-text-muted');
+                
+                document.querySelector('#list-view').classList.remove('bg-accent');
+                document.querySelector('#list-view i').classList.remove('text-text-primary');
+                document.querySelector('#list-view i').classList.add('text-text-muted');
+                
+                console.log('切换到网格视图');
+                // 实际应用中这里会切换到网格视图
+            });
+            
+            document.querySelector('#list-view').addEventListener('click', function() {
+                this.classList.add('bg-accent');
+                this.querySelector('i').classList.add('text-text-primary');
+                this.querySelector('i').classList.remove('text-text-muted');
+                
+                document.querySelector('#grid-view').classList.remove('bg-accent');
+                document.querySelector('#grid-view i').classList.remove('text-text-primary');
+                document.querySelector('#grid-view i').classList.add('text-text-muted');
+                
+                console.log('切换到列表视图');
+                // 实际应用中这里会切换到列表视图
+            });
+            
+            // 用户操作区
+            document.querySelector('#notifications-btn').addEventListener('click', function() {
+                console.log('打开通知');
+            });
+            
+            document.querySelector('#user-profile-btn').addEventListener('click', function() {
+                console.log('打开用户资料');
+            });
+            
+            // 新增用户按钮
+            document.querySelector('#add-user-btn').addEventListener('click', function() {
+                console.log('新增用户');
+                // 实际应用中这里会跳转到新增用户页面
+            });
+            
+            // 批量操作按钮
+            document.querySelector('#batch-actions-btn').addEventListener('click', function() {
+                console.log('批量操作');
+                // 实际应用中这里会显示批量操作菜单
+            });
+            
+            // 加载表格数据
+            function loadTableData(page) {
+                isLoading = true;
+                loadingIndicator.classList.remove('hidden');
+                
+                // 模拟网络请求延迟
+                setTimeout(() => {
+                    const startIndex = (page - 1) * itemsPerPage;
+                    const endIndex = Math.min(startIndex + itemsPerPage, filteredData.length);
+                    const itemsToLoad = filteredData.slice(startIndex, endIndex);
+                    
+                    // 清空表格
+                    tableBody.innerHTML = '';
+                    
+                    // 添加数据行
+                    itemsToLoad.forEach(item => {
+                        const row = document.createElement('tr');
+                        row.className = 'border-b border-border';
+                        
+                        // 角色文本映射
+                        const roleMap = {
+                            'admin': '超级管理员',
+                            'editor': '编辑',
+                            'designer': '设计师',
+                            'viewer': '查看者'
+                        };
+                        
+                        // 部门文本映射
+                        const departmentMap = {
+                            'design': '设计部',
+                            'product': '产品部',
+                            'marketing': '市场部',
+                            'sales': '销售部',
+                            'admin': '行政部'
+                        };
+                        
+                        // 状态样式和文本映射
+                        const statusConfig = {
+                            'active': { class: 'bg-green-100 text-green-800', text: '启用' },
+                            'inactive': { class: 'bg-gray-100 text-gray-800', text: '禁用' },
+                            'pending': { class: 'bg-yellow-100 text-yellow-800', text: '待审核' }
+                        };
+                        
+                        const statusClass = statusConfig[item.status].class;
+                        const statusText = statusConfig[item.status].text;
+                        
+                        row.innerHTML = `
+                            <td class="py-4 px-4">
+                                <input type="checkbox" class="user-checkbox rounded border-border text-primary focus:ring-primary" data-id="${item.id}">
+                            </td>
+                            <td class="py-4 px-4 text-text-primary">${item.id}</td>
+                            <td class="py-4 px-4">
+                                <img src="${item.avatar}" alt="${item.username}的头像" class="w-10 h-10 rounded-full object-cover">
+                            </td>
+                            <td class="py-4 px-4 text-text-primary">${item.username}</td>
+                            <td class="py-4 px-4 text-text-secondary">${item.email}</td>
+                            <td class="py-4 px-4 text-text-secondary">${item.phone}</td>
+                            <td class="py-4 px-4 text-text-secondary">${roleMap[item.role]}</td>
+                            <td class="py-4 px-4 text-text-secondary">${departmentMap[item.department]}</td>
+                            <td class="py-4 px-4 text-text-secondary">${item.registerTime}</td>
+                            <td class="py-4 px-4 text-text-secondary">${item.lastLogin}</td>
+                            <td class="py-4 px-4">
+                                <span class="px-2 py-1 rounded-full text-xs ${statusClass}">${statusText}</span>
+                            </td>
+                            <td class="py-4 px-4">
+                                <div class="flex space-x-2">
+                                    <button class="edit-btn p-1 text-text-secondary hover:text-primary" data-id="${item.id}">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="delete-btn p-1 text-text-secondary hover:text-red-500" data-id="${item.id}">
+                                        <i class="fas fa-trash-alt"></i>
+                                    </button>
+                                    <button class="reset-pwd-btn p-1 text-text-secondary hover:text-primary" data-id="${item.id}">
+                                        <i class="fas fa-key"></i>
+                                    </button>
+                                    <button class="view-btn p-1 text-text-secondary hover:text-primary" data-id="${item.id}">
+                                        <i class="fas fa-eye"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        `;
+                        
+                        tableBody.appendChild(row);
+                    });
+                    
+                    // 添加编辑、删除、重置密码、查看按钮事件
+                    document.querySelectorAll('.edit-btn').forEach(btn => {
+                        btn.addEventListener('click', function() {
+                            const id = this.getAttribute('data-id');
+                            console.log('编辑用户:', id);
+                            // 实际应用中这里会跳转到编辑页面
+                        });
+                    });
+                    
+                    document.querySelectorAll('.delete-btn').forEach(btn => {
+                        btn.addEventListener('click', function() {
+                            const id = this.getAttribute('data-id');
+                            if (confirm('确定要删除这个用户吗？')) {
+                                console.log('删除用户:', id);
+                                // 实际应用中这里会执行删除操作
+                            }
+                        });
+                    });
+                    
+                    document.querySelectorAll('.reset-pwd-btn').forEach(btn => {
+                        btn.addEventListener('click', function() {
+                            const id = this.getAttribute('data-id');
+                            if (confirm('确定要重置这个用户的密码吗？')) {
+                                console.log('重置密码:', id);
+                                // 实际应用中这里会执行重置密码操作
+                            }
+                        });
+                    });
+                    
+                    document.querySelectorAll('.view-btn').forEach(btn => {
+                        btn.addEventListener('click', function() {
+                            const id = this.getAttribute('data-id');
+                            console.log('查看用户:', id);
+                            // 实际应用中这里会跳转到用户详情页面
+                        });
+                    });
+                    
+                    // 更新分页信息
+                    currentPage = page;
+                    const totalPages = Math.ceil(filteredData.length / itemsPerPage);
+                    
+                    showingStart.textContent = startIndex + 1;
+                    showingEnd.textContent = endIndex;
+                    totalItems.textContent = filteredData.length;
+                    
+                    // 更新分页按钮状态
+                    prevPageBtn.disabled = currentPage === 1;
+                    nextPageBtn.disabled = currentPage === totalPages;
+                    
+                    // 生成页码
+                    generatePageNumbers(totalPages);
+                    
+                    isLoading = false;
+                    loadingIndicator.classList.add('hidden');
+                }, 300);
+            }
+            
+            // 生成页码
+            function generatePageNumbers(totalPages) {
+                pageNumbers.innerHTML = '';
+                
+                // 显示的页码数量
+                const visiblePages = 5;
+                let startPage = Math.max(1, currentPage - Math.floor(visiblePages / 2));
+                let endPage = Math.min(totalPages, startPage + visiblePages - 1);
+                
+                // 调整起始页码，确保显示足够的页码
+                if (endPage - startPage + 1 < visiblePages) {
+                    startPage = Math.max(1, endPage - visiblePages + 1);
+                }
+                
+                // 添加第一页
+                if (startPage > 1) {
+                    addPageNumber(1);
+                    if (startPage > 2) {
+                        addEllipsis();
+                    }
+                }
+                
+                // 添加中间页码
+                for (let i = startPage; i <= endPage; i++) {
+                    addPageNumber(i);
+                }
+                
+                // 添加最后一页
+                if (endPage < totalPages) {
+                    if (endPage < totalPages - 1) {
+                        addEllipsis();
+                    }
+                    addPageNumber(totalPages);
+                }
+            }
+            
+            // 添加页码
+            function addPageNumber(page) {
+                const pageNumber = document.createElement('div');
+                pageNumber.className = `pagination-item ${currentPage === page ? 'active' : ''}`;
+                pageNumber.textContent = page;
+                
+                pageNumber.addEventListener('click', function() {
+                    loadTableData(page);
+                });
+                
+                pageNumbers.appendChild(pageNumber);
+            }
+            
+            // 添加省略号
+            function addEllipsis() {
+                const ellipsis = document.createElement('div');
+                ellipsis.className = 'pagination-item';
+                ellipsis.textContent = '...';
+                ellipsis.style.cursor = 'default';
+                ellipsis.style.backgroundColor = 'transparent';
+                
+                pageNumbers.appendChild(ellipsis);
+            }
+            
+            // 应用筛选条件
+            function applyFilters() {
+                const searchKeyword = document.querySelector('#quick-search').value.toLowerCase();
+                const globalSearchKeyword = document.querySelector('#global-search-input').value.toLowerCase();
+                const roleFilter = document.querySelector('#filter-role').value;
+                const statusFilter = document.querySelector('#filter-status').value;
+                const departmentFilter = document.querySelector('#filter-department').value;
+                
+                filteredData = userData.filter(item => {
+                    // 搜索筛选
+                    const matchesSearch = 
+                        (searchKeyword === '' || 
+                         item.username.toLowerCase().includes(searchKeyword) || 
+                         item.email.toLowerCase().includes(searchKeyword) ||
+                         item.phone.includes(searchKeyword)) &&
+                        (globalSearchKeyword === '' || 
+                         item.username.toLowerCase().includes(globalSearchKeyword) || 
+                         item.email.toLowerCase().includes(globalSearchKeyword) ||
+                         item.phone.includes(globalSearchKeyword));
+                    
+                    // 角色筛选
+                    const matchesRole = roleFilter === '' || item.role === roleFilter;
+                    
+                    // 状态筛选
+                    const matchesStatus = statusFilter === '' || item.status === statusFilter;
+                    
+                    // 部门筛选
+                    const matchesDepartment = departmentFilter === '' || item.department === departmentFilter;
+                    
+                    return matchesSearch && matchesRole && matchesStatus && matchesDepartment;
+                });
+                
+                // 重新加载数据
+                loadTableData(1);
+            }
+            
+            // 排序数据
+            function sortData(sortBy) {
+                switch (sortBy) {
+                    case 'latest':
+                        filteredData.sort((a, b) => new Date(b.registerTime) - new Date(a.registerTime));
+                        break;
+                    case 'name-asc':
+                        filteredData.sort((a, b) => a.username.localeCompare(b.username));
+                        break;
+                    case 'name-desc':
+                        filteredData.sort((a, b) => b.username.localeCompare(a.username));
+                        break;
+                    case 'login-desc':
+                        filteredData.sort((a, b) => new Date(b.lastLogin) - new Date(a.lastLogin));
+                        break;
+                    default:
+                        break;
+                }
+            }
+        });
+    </script>
+</body>
+</html>

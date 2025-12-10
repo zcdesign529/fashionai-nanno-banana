@@ -1,0 +1,1194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>时尚趋势 - 风尚集</title>
+    <script src="https://unpkg.byted-static.com/coze/space_ppt_lib/1.0.3-alpha.12/lib/tailwindcss.js"></script>
+    <script src="https://unpkg.byted-static.com/fortawesome/fontawesome-free/6.7.2/js/all.min.js" data-auto-replace-svg="nest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#000000',
+                        secondary: '#666666',
+                        accent: '#f5f5f5',
+                        border: '#e5e5e5',
+                        text: {
+                            primary: '#000000',
+                            secondary: '#666666',
+                            muted: '#999999'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .filter-active {
+            background-color: #000000;
+            color: #ffffff;
+        }
+        
+        .nav-active {
+            background-color: #f5f5f5;
+            color: #000000;
+        }
+        
+        /* 瀑布流布局 */
+        .masonry-grid {
+            column-count: 1;
+            column-gap: 24px;
+        }
+        
+        @media (min-width: 768px) {
+            .masonry-grid {
+                column-count: 2;
+            }
+        }
+        
+        @media (min-width: 1024px) {
+            .masonry-grid {
+                column-count: 3;
+            }
+        }
+        
+        @media (min-width: 1280px) {
+            .masonry-grid {
+                column-count: 4;
+            }
+        }
+        
+        .masonry-item {
+            break-inside: avoid;
+            margin-bottom: 24px;
+        }
+        
+        /* 懒加载图片样式 */
+        .lazy-image {
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+        
+        .lazy-image.loaded {
+            opacity: 1;
+        }
+        
+        /* 加载指示器 */
+        #loading-indicator {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: #666666;
+        }
+        
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #000000;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-white font-sans">
+    <!-- 顶部导航栏 -->
+    <header id="top-header" class="fixed top-0 left-0 right-0 bg-white border-b border-border h-16 z-50">
+        <div class="flex items-center justify-between h-full px-6">
+            <!-- Logo区域 -->
+            <div id="logo-section" class="flex items-center">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-primary rounded"></div>
+                    <span class="text-xl font-bold text-text-primary">风尚集</span>
+                </div>
+            </div>
+            
+            <!-- 全局搜索框 -->
+            <div id="global-search" class="flex-1 max-w-md mx-8">
+                <div class="relative">
+                    <input type="text" id="global-search-input" 
+                           placeholder="搜索服装款式、图案面料、模特、趋势..." 
+                           class="w-full h-10 pl-10 pr-4 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                    <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-text-muted"></i>
+                </div>
+            </div>
+            
+            <!-- 用户操作区 -->
+            <div id="user-actions" class="flex items-center space-x-4">
+                <button id="notifications-btn" class="p-2 hover:bg-accent rounded-lg transition-colors">
+                    <i class="fas fa-bell text-text-secondary"></i>
+                </button>
+                <button id="user-profile-btn" class="flex items-center space-x-2 p-2 hover:bg-accent rounded-lg transition-colors">
+                    <div class="w-8 h-8 bg-accent rounded-full flex items-center justify-center">
+                        <i class="fas fa-user text-text-muted text-sm"></i>
+                    </div>
+                    <span class="text-text-secondary text-sm">用户</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+
+    <!-- 主内容区 -->
+    <main id="main-content" class="pt-16 min-h-screen">
+        <!-- 页面头部 -->
+        <div id="page-header" class="bg-white border-b border-border px-8 py-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 id="page-title" class="text-2xl font-bold text-text-primary">时尚趋势</h1>
+                    <nav id="breadcrumb" class="flex items-center space-x-2 mt-2">
+                        <span class="text-text-muted text-sm">首页</span>
+                        <i class="fas fa-chevron-right text-text-muted text-xs"></i>
+                        <span class="text-text-primary text-sm">时尚趋势</span>
+                    </nav>
+                </div>
+                <div id="page-actions" class="flex items-center space-x-3">
+                    <span class="text-text-muted text-sm">共 156 个趋势报告</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- 工具栏区域 -->
+        <div id="toolbar" class="bg-white border-b border-border px-8 py-4">
+            <div class="flex items-center justify-between">
+                <!-- 搜索和筛选 -->
+                <div id="search-filters" class="flex items-center space-x-4">
+                    <!-- 快速搜索 -->
+                    <div class="relative">
+                        <input type="text" id="quick-search" placeholder="搜索趋势报告..." 
+                               class="w-64 h-10 pl-10 pr-4 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                        <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-text-muted"></i>
+                    </div>
+                    
+                    <!-- 筛选条件 -->
+                    <div id="filter-dropdowns" class="flex items-center space-x-3">
+                        <select id="filter-season" class="h-10 px-3 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                            <option value="">季节</option>
+                            <option value="spring-summer">春夏</option>
+                            <option value="autumn-winter">秋冬</option>
+                        </select>
+                        
+                        <select id="filter-category" class="h-10 px-3 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                            <option value="">品类</option>
+                            <option value="women">女装</option>
+                            <option value="men">男装</option>
+                            <option value="children">童装</option>
+                        </select>
+                        
+                        <select id="filter-style" class="h-10 px-3 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                            <option value="">风格</option>
+                            <option value="casual">休闲</option>
+                            <option value="business">商务</option>
+                            <option value="sweet">甜美</option>
+                            <option value="retro">复古</option>
+                        </select>
+                        
+                        <!-- 廓形/版型筛选 -->
+                        <select id="filter-silhouette" class="h-10 px-3 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                            <option value="">廓形/版型</option>
+                            <option value="oversized">宽松型（Oversized）</option>
+                            <option value="bodycon">紧身型（Bodycon）</option>
+                            <option value="neutral">中性型（Neutral Fit）</option>
+                            <option value="h-shape">H型</option>
+                            <option value="a-shape">A型</option>
+                            <option value="x-shape">X型</option>
+                        </select>
+                        
+                        <!-- 使用场景/场合筛选 -->
+                        <select id="filter-occasion" class="h-10 px-3 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                            <option value="">使用场景/场合</option>
+                            <option value="daily">日常通勤</option>
+                            <option value="home">家居休闲</option>
+                            <option value="outdoor">户外活动</option>
+                            <option value="formal">重要场合</option>
+                            <option value="travel">旅游出行</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <!-- 排序和视图 -->
+                <div id="sort-view" class="flex items-center space-x-4">
+                    <select id="sort-options" class="h-10 px-3 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                        <option value="latest">最新</option>
+                        <option value="popular">最热</option>
+                        <option value="title-asc">标题 A-Z</option>
+                        <option value="title-desc">标题 Z-A</option>
+                    </select>
+                    
+                    <div id="view-toggle" class="flex items-center space-x-2">
+                        <button id="grid-view" class="p-2 bg-accent rounded-lg">
+                            <i class="fas fa-th text-text-primary"></i>
+                        </button>
+                        <button id="list-view" class="p-2 hover:bg-accent rounded-lg transition-colors">
+                            <i class="fas fa-list text-text-muted"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 内容展示区域 -->
+        <div id="content-area" class="p-8">
+            <div id="trends-grid" class="masonry-grid">
+                <!-- 时尚趋势卡片 1-60 将通过JavaScript动态加载 -->
+            </div>
+            
+            <!-- 加载指示器 -->
+            <div id="loading-indicator" class="hidden">
+                <div class="loader"></div>
+                <span>加载中...</span>
+            </div>
+        </div>
+
+        <!-- 瀑布流懒加载提示 -->
+        <div id="lazy-load-hint" class="text-center py-8 text-text-muted text-sm">
+            滚动到底部加载更多内容
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // 模拟数据 - 60个时尚趋势
+            const trendData = [
+                {
+                    id: 1,
+                    title: "2024春夏女装趋势报告：自然色彩与可持续设计",
+                    image: "https://s.coze.cn/image/MDHEPJKPn7c/",
+                    alt: "2024春夏女装趋势报告封面",
+                    category: "服饰时尚",
+                    tags: ["春夏", "女装"],
+                    description: "深入分析2024年春夏女装流行趋势，涵盖色彩搭配、面料选择、设计理念等全方位内容，为设计师提供权威的趋势指导。",
+                    date: "2024-01-15",
+                    views: "1.2k",
+                    isFavorite: false
+                },
+                {
+                    id: 2,
+                    title: "2024秋冬男装趋势：复古工装与现代科技的完美融合",
+                    image: "https://s.coze.cn/image/nfKAZeZE5yM/",
+                    alt: "2024秋冬男装趋势报告封面",
+                    category: "服饰时尚",
+                    tags: ["秋冬", "男装"],
+                    description: "探索本季男装的核心趋势，包括复古工装风格的回归、功能性面料的创新应用，以及科技元素的时尚表达。",
+                    date: "2024-01-12",
+                    views: "856",
+                    isFavorite: true
+                },
+                {
+                    id: 3,
+                    title: "2024春夏童装趋势：色彩明快与舒适安全并重",
+                    image: "https://s.coze.cn/image/eEEw6pIo7eQ/",
+                    alt: "2024春夏童装趋势报告封面",
+                    category: "服饰时尚",
+                    tags: ["春夏", "童装"],
+                    description: "专为儿童设计的时尚趋势，注重色彩的活泼性、面料的安全性和穿着的舒适度，为童装设计提供全面参考。",
+                    date: "2024-01-10",
+                    views: "643",
+                    isFavorite: false
+                },
+                {
+                    id: 4,
+                    title: "2024年度流行色深度解析：从自然到科技的色彩演变",
+                    image: "https://s.coze.cn/image/IxYBWM23RLQ/",
+                    alt: "2024流行色趋势分析封面",
+                    category: "服饰时尚",
+                    tags: ["色彩", "趋势"],
+                    description: "详细解读Pantone年度色彩及其他重要色彩趋势，分析色彩在服装中的应用技巧和搭配原则。",
+                    date: "2024-01-08",
+                    views: "2.1k",
+                    isFavorite: false
+                },
+                {
+                    id: 5,
+                    title: "可持续时尚：环保面料与绿色设计的未来趋势",
+                    image: "https://s.coze.cn/image/4GxkTE-H_XA/",
+                    alt: "2024可持续时尚趋势封面",
+                    category: "服饰时尚",
+                    tags: ["可持续", "环保"],
+                    description: "探讨可持续发展在时尚产业中的重要性，介绍环保面料技术和绿色设计理念的最新发展。",
+                    date: "2024-01-05",
+                    views: "1.5k",
+                    isFavorite: false
+                },
+                {
+                    id: 6,
+                    title: "2024商务休闲男装：传统与现代的平衡艺术",
+                    image: "https://s.coze.cn/image/FFyO0WXWiak/",
+                    alt: "2024商务休闲男装趋势封面",
+                    category: "服饰时尚",
+                    tags: ["商务", "男装"],
+                    description: "分析现代商务场合的着装需求变化，探讨如何在正式与休闲之间找到完美平衡点。",
+                    date: "2024-01-03",
+                    views: "927",
+                    isFavorite: false
+                },
+                {
+                    id: 7,
+                    title: "2024甜美少女装：浪漫元素与少女心设计",
+                    image: "https://s.coze.cn/image/_PZHZgJDIM4/",
+                    alt: "2024甜美少女装趋势封面",
+                    category: "服饰时尚",
+                    tags: ["甜美", "女装"],
+                    description: "探索少女装设计中的浪漫元素，包括蕾丝、蝴蝶结、柔和色彩等经典甜美元素的创新应用。",
+                    date: "2023-12-28",
+                    views: "756",
+                    isFavorite: false
+                },
+                {
+                    id: 8,
+                    title: "复古风潮再起：2024年复古风格的现代演绎",
+                    image: "https://s.coze.cn/image/1qGH4RUtKWY/",
+                    alt: "2024复古风格趋势分析封面",
+                    category: "服饰时尚",
+                    tags: ["复古", "风格"],
+                    description: "从60年代到90年代的经典复古元素重新回归时尚舞台，探讨如何将复古风格与现代审美相结合。",
+                    date: "2023-12-25",
+                    views: "1.3k",
+                    isFavorite: false
+                },
+                // 添加更多数据，总共60个
+                {
+                    id: 9,
+                    title: "2024年运动休闲风：舒适与时尚的完美结合",
+                    image: "https://s.coze.cn/image/5ehRXstXUnk/",
+                    alt: "2024运动休闲风趋势封面",
+                    category: "服饰时尚",
+                    tags: ["运动", "休闲"],
+                    description: "运动休闲风格持续流行，本报告分析最新的运动元素如何融入日常时尚，打造舒适又时尚的穿搭。",
+                    date: "2023-12-20",
+                    views: "1.1k",
+                    isFavorite: false
+                },
+                {
+                    id: 10,
+                    title: "2024年配饰趋势：细节决定时尚品味",
+                    image: "https://s.coze.cn/image/Ra-la474irU/",
+                    alt: "2024配饰趋势报告封面",
+                    category: "服饰时尚",
+                    tags: ["配饰", "细节"],
+                    description: "从帽子、围巾到包包、鞋子，本报告详细分析2024年配饰的流行趋势和搭配技巧。",
+                    date: "2023-12-18",
+                    views: "892",
+                    isFavorite: false
+                },
+                {
+                    id: 11,
+                    title: "2024年牛仔时尚：经典与创新的碰撞",
+                    image: "https://s.coze.cn/image/h7yT-99nGLI/",
+                    alt: "2024牛仔时尚趋势封面",
+                    category: "服饰时尚",
+                    tags: ["牛仔", "经典"],
+                    description: "牛仔作为永恒的时尚元素，2024年将呈现哪些新变化？本报告为您详细解析。",
+                    date: "2023-12-15",
+                    views: "1.4k",
+                    isFavorite: false
+                },
+                {
+                    id: 12,
+                    title: "2024年职场穿搭：专业与个性的平衡",
+                    image: "https://s.coze.cn/image/L_8UjbYGp-4/",
+                    alt: "2024职场穿搭趋势封面",
+                    category: "服饰时尚",
+                    tags: ["职场", "专业"],
+                    description: "现代职场着装不再单调，本报告探讨如何在保持专业的同时展现个人风格。",
+                    date: "2023-12-12",
+                    views: "987",
+                    isFavorite: false
+                },
+                {
+                    id: 13,
+                    title: "2024年印花图案：从自然到抽象的视觉盛宴",
+                    image: "https://s.coze.cn/image/94Yl4HvK1lE/",
+                    alt: "2024印花图案趋势封面",
+                    category: "服饰时尚",
+                    tags: ["印花", "图案"],
+                    description: "印花图案是服装设计的重要元素，本报告分析2024年最流行的印花风格和应用方法。",
+                    date: "2023-12-10",
+                    views: "1.2k",
+                    isFavorite: false
+                },
+                {
+                    id: 14,
+                    title: "2024年面料创新：科技与环保的新突破",
+                    image: "https://s.coze.cn/image/x9h7Bytfrcs/",
+                    alt: "2024面料创新趋势封面",
+                    category: "服饰时尚",
+                    tags: ["面料", "科技"],
+                    description: "面料是服装的基础，本报告介绍2024年最新的面料技术和环保材料的应用。",
+                    date: "2023-12-08",
+                    views: "1.0k",
+                    isFavorite: false
+                },
+                {
+                    id: 15,
+                    title: "2024年街头时尚：城市文化的时尚表达",
+                    image: "https://s.coze.cn/image/dqQzNc86Lng/",
+                    alt: "2024街头时尚趋势封面",
+                    category: "服饰时尚",
+                    tags: ["街头", "城市"],
+                    description: "街头时尚是城市文化的重要组成部分，本报告分析2024年街头风格的最新走向。",
+                    date: "2023-12-05",
+                    views: "1.3k",
+                    isFavorite: false
+                },
+                {
+                    id: 16,
+                    title: "2024年色彩搭配：从单色到撞色的视觉冲击",
+                    image: "https://s.coze.cn/image/IncLysW0tYE/",
+                    alt: "2024色彩搭配趋势封面",
+                    category: "服饰时尚",
+                    tags: ["色彩", "搭配"],
+                    description: "色彩搭配是时尚的灵魂，本报告提供2024年最流行的色彩组合和搭配技巧。",
+                    date: "2023-12-03",
+                    views: "1.5k",
+                    isFavorite: false
+                },
+                {
+                    id: 17,
+                    title: "2024年婚礼时尚：传统与现代的完美融合",
+                    image: "https://s.coze.cn/image/5ehRXstXUnk/",
+                    alt: "2024婚礼时尚趋势封面",
+                    category: "服饰时尚",
+                    tags: ["婚礼", "传统"],
+                    description: "婚礼是人生中的重要时刻，本报告介绍2024年婚礼服装的最新趋势和风格。",
+                    date: "2023-11-30",
+                    views: "876",
+                    isFavorite: false
+                },
+                {
+                    id: 18,
+                    title: "2024年度假穿搭：从海滩到山地的时尚指南",
+                    image: "https://s.coze.cn/image/byOQcnw_6WM/",
+                    alt: "2024度假穿搭趋势封面",
+                    category: "服饰时尚",
+                    tags: ["度假", "旅行"],
+                    description: "度假时如何既舒适又时尚？本报告为您提供2024年不同度假场景的穿搭建议。",
+                    date: "2023-11-28",
+                    views: "932",
+                    isFavorite: false
+                },
+                {
+                    id: 19,
+                    title: "2024年大码时尚：打破界限的自信表达",
+                    image: "https://s.coze.cn/image/BK4z0ZQlAvo/",
+                    alt: "2024大码时尚趋势封面",
+                    category: "服饰时尚",
+                    tags: ["大码", "自信"],
+                    description: "大码时尚正在崛起，本报告探讨如何为不同体型设计时尚且舒适的服装。",
+                    date: "2023-11-25",
+                    views: "1.1k",
+                    isFavorite: false
+                },
+                {
+                    id: 20,
+                    title: "2024年复古运动风：80/90年代元素的现代演绎",
+                    image: "https://s.coze.cn/image/R8GwBWKnrAQ/",
+                    alt: "2024复古运动风趋势封面",
+                    category: "服饰时尚",
+                    tags: ["复古", "运动"],
+                    description: "80/90年代的运动元素重新回到时尚舞台，本报告分析如何将这些元素融入现代设计。",
+                    date: "2023-11-22",
+                    views: "1.2k",
+                    isFavorite: false
+                },
+                {
+                    id: 21,
+                    title: "2024年极简主义：少即是多的时尚哲学",
+                    image: "https://s.coze.cn/image/B8pLw_QE-HM/",
+                    alt: "2024极简主义趋势封面",
+                    category: "服饰时尚",
+                    tags: ["极简", "简约"],
+                    description: "极简主义强调简洁和功能性，本报告探讨2024年极简风格的最新表现形式。",
+                    date: "2023-11-20",
+                    views: "1.0k",
+                    isFavorite: false
+                },
+                {
+                    id: 22,
+                    title: "2024年朋克风回归：反叛与个性的时尚表达",
+                    image: "https://s.coze.cn/image/X6swYkzvW9I/",
+                    alt: "2024朋克风回归趋势封面",
+                    category: "服饰时尚",
+                    tags: ["朋克", "反叛"],
+                    description: "朋克风格带着新的活力回归，本报告分析如何将朋克元素融入现代时尚。",
+                    date: "2023-11-18",
+                    views: "954",
+                    isFavorite: false
+                },
+                {
+                    id: 23,
+                    title: "2024年民族风：多元文化的时尚融合",
+                    image: "https://s.coze.cn/image/Rpt63rJB8KA/",
+                    alt: "2024民族风趋势封面",
+                    category: "服饰时尚",
+                    tags: ["民族", "文化"],
+                    description: "民族元素为时尚注入新的活力，本报告探讨不同文化元素如何在2024年的时尚舞台上绽放。",
+                    date: "2023-11-15",
+                    views: "1.1k",
+                    isFavorite: false
+                },
+                {
+                    id: 24,
+                    title: "2024年职场女性穿搭：权力与优雅的平衡",
+                    image: "https://s.coze.cn/image/jYOp1gWDmsM/",
+                    alt: "2024职场女性穿搭趋势封面",
+                    category: "服饰时尚",
+                    tags: ["职场", "女性"],
+                    description: "现代职场女性需要兼顾专业和时尚，本报告提供2024年职场女性的穿搭指南。",
+                    date: "2023-11-12",
+                    views: "987",
+                    isFavorite: false
+                },
+                {
+                    id: 25,
+                    title: "2024年男装色彩：突破传统的新尝试",
+                    image: "https://s.coze.cn/image/te7iULB9M5c/",
+                    alt: "2024男装色彩趋势封面",
+                    category: "服饰时尚",
+                    tags: ["男装", "色彩"],
+                    description: "男装色彩不再局限于黑白灰，本报告介绍2024年男装的色彩新趋势。",
+                    date: "2023-11-10",
+                    views: "876",
+                    isFavorite: false
+                },
+                {
+                    id: 26,
+                    title: "2024年童装设计：安全、舒适与时尚并重",
+                    image: "https://s.coze.cn/image/q66Q18DgUUw/",
+                    alt: "2024童装设计趋势封面",
+                    category: "服饰时尚",
+                    tags: ["童装", "安全"],
+                    description: "童装设计需要特别关注安全和舒适，本报告探讨2024年童装的设计趋势和材料选择。",
+                    date: "2023-11-08",
+                    views: "765",
+                    isFavorite: false
+                },
+                {
+                    id: 27,
+                    title: "2024年冬季配饰：保暖与时尚的完美结合",
+                    image: "https://s.coze.cn/image/h7yT-99nGLI/",
+                    alt: "2024冬季配饰趋势封面",
+                    category: "服饰时尚",
+                    tags: ["冬季", "配饰"],
+                    description: "冬季配饰不仅要保暖，还要时尚，本报告介绍2024年冬季最流行的围巾、帽子、手套等配饰。",
+                    date: "2023-11-05",
+                    views: "892",
+                    isFavorite: false
+                },
+                {
+                    id: 28,
+                    title: "2024年牛仔创新：从经典到未来的演变",
+                    image: "https://s.coze.cn/image/ebjufZT8q5g/",
+                    alt: "2024牛仔创新趋势封面",
+                    category: "服饰时尚",
+                    tags: ["牛仔", "创新"],
+                    description: "牛仔作为时尚界的常青树，2024年将有哪些新的设计和工艺创新？本报告为您揭晓。",
+                    date: "2023-11-03",
+                    views: "1.3k",
+                    isFavorite: false
+                },
+                {
+                    id: 29,
+                    title: "2024年夏季面料：透气、轻盈与时尚的平衡",
+                    image: "https://s.coze.cn/image/ZnTObrepfKs/",
+                    alt: "2024夏季面料趋势封面",
+                    category: "服饰时尚",
+                    tags: ["夏季", "面料"],
+                    description: "夏季面料需要兼顾透气、轻盈和时尚，本报告介绍2024年夏季最适合的面料类型和应用。",
+                    date: "2023-11-01",
+                    views: "923",
+                    isFavorite: false
+                },
+                {
+                    id: 30,
+                    title: "2024年时尚电商：线上购物的新趋势",
+                    image: "https://s.coze.cn/image/7vb92ByklNI/",
+                    alt: "2024时尚电商趋势封面",
+                    category: "服饰时尚",
+                    tags: ["电商", "线上"],
+                    description: "电商已经成为时尚消费的重要渠道，本报告分析2024年时尚电商的发展趋势和消费者行为变化。",
+                    date: "2023-10-28",
+                    views: "1.0k",
+                    isFavorite: false
+                },
+                {
+                    id: 31,
+                    title: "2024年复古连衣裙：从50年代到90年代的经典重现",
+                    image: "https://s.coze.cn/image/5AhoodtLamM/",
+                    alt: "2024复古连衣裙趋势封面",
+                    category: "服饰时尚",
+                    tags: ["复古", "连衣裙"],
+                    description: "连衣裙是女性衣橱的必备单品，本报告介绍2024年不同年代复古风格连衣裙的流行趋势。",
+                    date: "2023-10-25",
+                    views: "1.2k",
+                    isFavorite: false
+                },
+                {
+                    id: 32,
+                    title: "2024年运动品牌：从专业到时尚的跨界融合",
+                    image: "https://s.coze.cn/image/hOKVN5VLkK4/",
+                    alt: "2024运动品牌趋势封面",
+                    category: "服饰时尚",
+                    tags: ["运动", "品牌"],
+                    description: "运动品牌正在向时尚领域拓展，本报告分析2024年运动品牌的跨界合作和设计创新。",
+                    date: "2023-10-22",
+                    views: "1.1k",
+                    isFavorite: false
+                },
+                {
+                    id: 33,
+                    title: "2024年时尚可持续：从理念到实践的转变",
+                    image: "https://s.coze.cn/image/kghwIaghOuQ/",
+                    alt: "2024时尚可持续趋势封面",
+                    category: "服饰时尚",
+                    tags: ["可持续", "环保"],
+                    description: "可持续时尚不再只是理念，而是成为行业趋势，本报告介绍2024年时尚可持续的最新实践和技术。",
+                    date: "2023-10-20",
+                    views: "1.4k",
+                    isFavorite: false
+                },
+                {
+                    id: 34,
+                    title: "2024年男装廓形：从宽松到修身的多元选择",
+                    image: "https://s.coze.cn/image/v5Yf4EO3MNA/",
+                    alt: "2024男装廓形趋势封面",
+                    category: "服饰时尚",
+                    tags: ["男装", "廓形"],
+                    description: "男装廓形是设计的重要元素，本报告分析2024年男装廓形的流行趋势和搭配技巧。",
+                    date: "2023-10-18",
+                    views: "876",
+                    isFavorite: false
+                },
+                {
+                    id: 35,
+                    title: "2024年时尚与科技：智能服装的新突破",
+                    image: "https://s.coze.cn/image/h7yT-99nGLI/",
+                    alt: "2024时尚与科技趋势封面",
+                    category: "服饰时尚",
+                    tags: ["科技", "智能"],
+                    description: "科技正在改变时尚产业，本报告介绍2024年智能服装的最新技术和应用场景。",
+                    date: "2023-10-15",
+                    views: "1.3k",
+                    isFavorite: false
+                },
+                {
+                    id: 36,
+                    title: "2024年女性西装：打破性别界限的时尚表达",
+                    image: "https://s.coze.cn/image/_7K8fNrhcsk/",
+                    alt: "2024女性西装趋势封面",
+                    category: "服饰时尚",
+                    tags: ["女性", "西装"],
+                    description: "女性西装不再局限于职场，本报告探讨2024年女性西装的多样化风格和搭配方式。",
+                    date: "2023-10-12",
+                    views: "987",
+                    isFavorite: false
+                },
+                {
+                    id: 37,
+                    title: "2024年童装图案：从可爱到教育的多功能设计",
+                    image: "https://s.coze.cn/image/94Yl4HvK1lE/",
+                    alt: "2024童装图案趋势封面",
+                    category: "服饰时尚",
+                    tags: ["童装", "图案"],
+                    description: "童装图案不仅要可爱，还要有教育意义，本报告介绍2024年童装图案的设计趋势和主题。",
+                    date: "2023-10-10",
+                    views: "765",
+                    isFavorite: false
+                },
+                {
+                    id: 38,
+                    title: "2024年时尚摄影：从传统到数字的视觉革命",
+                    image: "https://s.coze.cn/image/Fi7WCKJ_GFQ/",
+                    alt: "2024时尚摄影趋势封面",
+                    category: "服饰时尚",
+                    tags: ["摄影", "视觉"],
+                    description: "时尚摄影是展示服装的重要手段，本报告分析2024年时尚摄影的风格变化和技术创新。",
+                    date: "2023-10-08",
+                    views: "892",
+                    isFavorite: false
+                },
+                {
+                    id: 39,
+                    title: "2024年冬季外套：保暖与时尚的完美结合",
+                    image: "https://s.coze.cn/image/4_ttUvDgv1c/",
+                    alt: "2024冬季外套趋势封面",
+                    category: "服饰时尚",
+                    tags: ["冬季", "外套"],
+                    description: "冬季外套是衣橱的重要投资，本报告介绍2024年冬季最流行的外套款式和搭配技巧。",
+                    date: "2023-10-05",
+                    views: "1.2k",
+                    isFavorite: false
+                },
+                {
+                    id: 40,
+                    title: "2024年时尚教育：培养未来时尚人才的新方向",
+                    image: "https://s.coze.cn/image/24RBuKLhk6Q/",
+                    alt: "2024时尚教育趋势封面",
+                    category: "服饰时尚",
+                    tags: ["教育", "人才"],
+                    description: "时尚产业需要新型人才，本报告探讨2024年时尚教育的发展方向和课程设置。",
+                    date: "2023-10-03",
+                    views: "789",
+                    isFavorite: false
+                },
+                {
+                    id: 41,
+                    title: "2024年时尚与艺术：跨界合作的新高度",
+                    image: "https://s.coze.cn/image/R3GAVrvMZOo/",
+                    alt: "2024时尚与艺术趋势封面",
+                    category: "服饰时尚",
+                    tags: ["艺术", "跨界"],
+                    description: "时尚与艺术的结合创造出独特的视觉体验，本报告介绍2024年时尚与艺术的跨界合作案例。",
+                    date: "2023-10-01",
+                    views: "1.0k",
+                    isFavorite: false
+                },
+                {
+                    id: 42,
+                    title: "2024年男装配饰：细节彰显品味的时尚单品",
+                    image: "https://s.coze.cn/image/ASh5ehuC838/",
+                    alt: "2024男装配饰趋势封面",
+                    category: "服饰时尚",
+                    tags: ["男装", "配饰"],
+                    description: "配饰是男装的点睛之笔，本报告介绍2024年男装最流行的配饰类型和搭配方法。",
+                    date: "2023-09-28",
+                    views: "876",
+                    isFavorite: false
+                },
+                {
+                    id: 43,
+                    title: "2024年时尚零售：线上线下融合的新体验",
+                    image: "https://s.coze.cn/image/r5du0IPblKo/",
+                    alt: "2024时尚零售趋势封面",
+                    category: "服饰时尚",
+                    tags: ["零售", "体验"],
+                    description: "时尚零售正在经历变革，本报告分析2024年线上线下融合的零售新模式和消费者体验。",
+                    date: "2023-09-25",
+                    views: "987",
+                    isFavorite: false
+                },
+                {
+                    id: 44,
+                    title: "2024年女性鞋履：舒适与时尚的平衡艺术",
+                    image: "https://s.coze.cn/image/uwA4xRJC_Fs/",
+                    alt: "2024女性鞋履趋势封面",
+                    category: "服饰时尚",
+                    tags: ["女性", "鞋履"],
+                    description: "鞋履是整体造型的重要组成部分，本报告介绍2024年女性鞋履的流行趋势和舒适设计。",
+                    date: "2023-09-22",
+                    views: "1.1k",
+                    isFavorite: false
+                },
+                {
+                    id: 45,
+                    title: "2024年时尚与社交媒体：影响者经济的新发展",
+                    image: "https://s.coze.cn/image/u-aQAj4lFVc/",
+                    alt: "2024时尚与社交媒体趋势封面",
+                    category: "服饰时尚",
+                    tags: ["社交媒体", "影响者"],
+                    description: "社交媒体正在改变时尚传播方式，本报告分析2024年时尚影响者经济的发展趋势和品牌合作模式。",
+                    date: "2023-09-20",
+                    views: "1.3k",
+                    isFavorite: false
+                },
+                {
+                    id: 46,
+                    title: "2024年童装功能：从玩耍到学习的全方位设计",
+                    image: "https://s.coze.cn/image/8DOQsR0l9ug/",
+                    alt: "2024童装功能趋势封面",
+                    category: "服饰时尚",
+                    tags: ["童装", "功能"],
+                    description: "童装需要满足儿童的各种活动需求，本报告介绍2024年童装的功能性设计和创新。",
+                    date: "2023-09-18",
+                    views: "765",
+                    isFavorite: false
+                },
+                {
+                    id: 47,
+                    title: "2024年时尚与健康：舒适与功能性的新高度",
+                    image: "https://s.coze.cn/image/R7z5v8Vj5ts/",
+                    alt: "2024时尚与健康趋势封面",
+                    category: "服饰时尚",
+                    tags: ["健康", "舒适"],
+                    description: "健康时尚成为新趋势，本报告探讨2024年如何将健康理念融入服装设计。",
+                    date: "2023-09-15",
+                    views: "1.0k",
+                    isFavorite: false
+                },
+                {
+                    id: 48,
+                    title: "2024年男装面料：从传统到创新的材质革命",
+                    image: "https://s.coze.cn/image/I-z1keQDn3s/",
+                    alt: "2024男装面料趋势封面",
+                    category: "服饰时尚",
+                    tags: ["男装", "面料"],
+                    description: "面料是男装品质的关键，本报告介绍2024年男装面料的创新和应用。",
+                    date: "2023-09-12",
+                    views: "892",
+                    isFavorite: false
+                },
+                {
+                    id: 49,
+                    title: "2024年时尚与文化：多元背景的设计灵感",
+                    image: "https://s.coze.cn/image/QjZ6e_HeApk/",
+                    alt: "2024时尚与文化趋势封面",
+                    category: "服饰时尚",
+                    tags: ["文化", "灵感"],
+                    description: "文化多样性为时尚提供丰富灵感，本报告分析2024年不同文化元素如何影响时尚设计。",
+                    date: "2023-09-10",
+                    views: "1.1k",
+                    isFavorite: false
+                },
+                {
+                    id: 50,
+                    title: "2024年女性内衣：舒适与性感的完美平衡",
+                    image: "https://s.coze.cn/image/GQ0xYRFfKT0/",
+                    alt: "2024女性内衣趋势封面",
+                    category: "服饰时尚",
+                    tags: ["女性", "内衣"],
+                    description: "内衣是女性衣橱的重要组成部分，本报告介绍2024年女性内衣的设计趋势和材质创新。",
+                    date: "2023-09-08",
+                    views: "987",
+                    isFavorite: false
+                },
+                {
+                    id: 51,
+                    title: "2024年时尚与环保：从材料到生产的全流程绿色革命",
+                    image: "https://s.coze.cn/image/zswSU8eNzOg/",
+                    alt: "2024时尚与环保趋势封面",
+                    category: "服饰时尚",
+                    tags: ["环保", "绿色"],
+                    description: "环保已经成为时尚产业的重要议题，本报告介绍2024年时尚环保的最新技术和实践。",
+                    date: "2023-09-05",
+                    views: "1.4k",
+                    isFavorite: false
+                },
+                {
+                    id: 52,
+                    title: "2024年男装风格：从商务到休闲的多元选择",
+                    image: "https://s.coze.cn/image/R8GwBWKnrAQ/",
+                    alt: "2024男装风格趋势封面",
+                    category: "服饰时尚",
+                    tags: ["男装", "风格"],
+                    description: "现代男性需要适应不同场合的着装，本报告介绍2024年男装的多样化风格和搭配技巧。",
+                    date: "2023-09-03",
+                    views: "876",
+                    isFavorite: false
+                },
+                {
+                    id: 53,
+                    title: "2024年时尚与科技：可穿戴设备的时尚化趋势",
+                    image: "https://s.coze.cn/image/qBvTenoq94g/",
+                    alt: "2024时尚与科技趋势封面",
+                    category: "服饰时尚",
+                    tags: ["科技", "可穿戴"],
+                    description: "可穿戴设备正在变得更加时尚，本报告分析2024年可穿戴设备的设计趋势和功能创新。",
+                    date: "2023-09-01",
+                    views: "1.2k",
+                    isFavorite: false
+                },
+                {
+                    id: 54,
+                    title: "2024年女性裤装：从牛仔裤到西装裤的全面解析",
+                    image: "https://s.coze.cn/image/gZhfICbkpjg/",
+                    alt: "2024女性裤装趋势封面",
+                    category: "服饰时尚",
+                    tags: ["女性", "裤装"],
+                    description: "裤装是女性衣橱的必备单品，本报告介绍2024年女性裤装的流行款式和搭配方法。",
+                    date: "2023-08-28",
+                    views: "1.0k",
+                    isFavorite: false
+                },
+                {
+                    id: 55,
+                    title: "2024年童装色彩：从鲜艳到柔和的多样化选择",
+                    image: "https://s.coze.cn/image/D9G9xiaT470/",
+                    alt: "2024童装色彩趋势封面",
+                    category: "服饰时尚",
+                    tags: ["童装", "色彩"],
+                    description: "色彩对儿童成长有重要影响，本报告介绍2024年童装色彩的选择和搭配原则。",
+                    date: "2023-08-25",
+                    views: "765",
+                    isFavorite: false
+                },
+                {
+                    id: 56,
+                    title: "2024年时尚与音乐：跨界合作的新潮流",
+                    image: "https://s.coze.cn/image/RSr4WK_BJNk/",
+                    alt: "2024时尚与音乐趋势封面",
+                    category: "服饰时尚",
+                    tags: ["音乐", "跨界"],
+                    description: "时尚与音乐的结合创造出独特的文化现象，本报告分析2024年时尚与音乐的跨界合作案例。",
+                    date: "2023-08-22",
+                    views: "1.1k",
+                    isFavorite: false
+                },
+                {
+                    id: 57,
+                    title: "2024年男装细节：从纽扣到口袋的精致设计",
+                    image: "https://s.coze.cn/image/5ehRXstXUnk/",
+                    alt: "2024男装细节趋势封面",
+                    category: "服饰时尚",
+                    tags: ["男装", "细节"],
+                    description: "细节决定品质，本报告介绍2024年男装设计中的精致细节和工艺创新。",
+                    date: "2023-08-20",
+                    views: "892",
+                    isFavorite: false
+                },
+                {
+                    id: 58,
+                    title: "2024年时尚与电影：大银幕对时尚的影响",
+                    image: "https://s.coze.cn/image/byOQcnw_6WM/",
+                    alt: "2024时尚与电影趋势封面",
+                    category: "服饰时尚",
+                    tags: ["电影", "影响"],
+                    description: "电影是时尚的重要灵感来源，本报告分析2024年热门电影对时尚趋势的影响。",
+                    date: "2023-08-18",
+                    views: "987",
+                    isFavorite: false
+                },
+                {
+                    id: 59,
+                    title: "2024年女性上衣：从T恤到衬衫的全面指南",
+                    image: "https://s.coze.cn/image/FT6K_HAwNT4/",
+                    alt: "2024女性上衣趋势封面",
+                    category: "服饰时尚",
+                    tags: ["女性", "上衣"],
+                    description: "上衣是女性日常穿搭的基础，本报告介绍2024年女性上衣的流行款式和搭配技巧。",
+                    date: "2023-08-15",
+                    views: "1.2k",
+                    isFavorite: false
+                },
+                {
+                    id: 60,
+                    title: "2024年时尚展望：未来五年的发展趋势预测",
+                    image: "https://s.coze.cn/image/vkLw-x-Mqp0/",
+                    alt: "2024时尚展望趋势封面",
+                    category: "服饰时尚",
+                    tags: ["展望", "未来"],
+                    description: "时尚产业正在经历深刻变革，本报告预测未来五年时尚产业的发展趋势和变革方向。",
+                    date: "2023-08-12",
+                    views: "1.5k",
+                    isFavorite: false
+                }
+            ];
+            
+            const trendsGrid = document.getElementById('trends-grid');
+            const loadingIndicator = document.getElementById('loading-indicator');
+            let currentPage = 1;
+            const itemsPerPage = 20;
+            let isLoading = false;
+            
+            // 初始化加载第一页
+            loadItems(1);
+            
+            // 监听滚动事件，实现懒加载
+            window.addEventListener('scroll', function() {
+                if (isLoading) return;
+                
+                const scrollTop = document.documentElement.scrollTop || document.body.scrollTop;
+                const scrollHeight = document.documentElement.scrollHeight || document.body.scrollHeight;
+                const clientHeight = document.documentElement.clientHeight || window.innerHeight;
+                
+                // 当滚动到距离底部100px时，加载下一页
+                if (scrollTop + clientHeight >= scrollHeight - 100) {
+                    const totalPages = Math.ceil(trendData.length / itemsPerPage);
+                    if (currentPage < totalPages) {
+                        loadItems(currentPage + 1);
+                    }
+                }
+            });
+            
+            // 加载指定页的数据
+            function loadItems(page) {
+                isLoading = true;
+                loadingIndicator.classList.remove('hidden');
+                
+                // 模拟网络请求延迟
+                setTimeout(() => {
+                    const startIndex = (page - 1) * itemsPerPage;
+                    const endIndex = Math.min(startIndex + itemsPerPage, trendData.length);
+                    const itemsToLoad = trendData.slice(startIndex, endIndex);
+                    
+                    itemsToLoad.forEach(item => {
+                        const card = createTrendCard(item);
+                        trendsGrid.appendChild(card);
+                    });
+                    
+                    // 初始化新加载项的图片懒加载
+                    initLazyLoad();
+                    
+                    currentPage = page;
+                    isLoading = false;
+                    loadingIndicator.classList.add('hidden');
+                    
+                    // 如果已经加载完所有数据，隐藏加载提示
+                    if (endIndex >= trendData.length) {
+                        document.getElementById('lazy-load-hint').textContent = '已加载全部内容';
+                    }
+                }, 500);
+            }
+            
+            // 创建时尚趋势卡片
+            function createTrendCard(item) {
+                const card = document.createElement('div');
+                card.className = 'masonry-item trend-card bg-white border border-border rounded-lg overflow-hidden card-hover cursor-pointer';
+                card.dataset.trendId = item.id;
+                
+                const tagsHtml = item.tags.map(tag => 
+                    `<span class="px-2 py-1 bg-black bg-opacity-70 text-white text-xs rounded">${tag}</span>`
+                ).join('');
+                
+                card.innerHTML = `
+                    <div class="relative">
+                        <img data-src="${item.image}" 
+                             alt="${item.alt}" 
+                             data-category="${item.category}"
+                             class="w-full h-48 object-cover lazy-image">
+                        <button class="absolute top-3 right-3 w-8 h-8 bg-white bg-opacity-80 rounded-full flex items-center justify-center hover:bg-opacity-100 transition-all">
+                            <i class="far fa-heart text-text-muted hover:text-red-500 ${item.isFavorite ? 'fas text-red-500' : 'far'}"></i>
+                        </button>
+                        <div class="absolute bottom-3 left-3 flex flex-wrap gap-1">
+                            ${tagsHtml}
+                        </div>
+                    </div>
+                    <div class="p-4">
+                        <h3 class="font-medium text-text-primary mb-2 line-clamp-2">${item.title}</h3>
+                        <p class="text-text-muted text-sm mb-3 line-clamp-3">${item.description}</p>
+                        <div class="flex items-center justify-between">
+                            <span class="text-text-muted text-xs">${item.date}</span>
+                            <div class="flex items-center space-x-2">
+                                <i class="fas fa-eye text-text-muted text-xs"></i>
+                                <span class="text-text-muted text-xs">${item.views}</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                
+                // 添加点击事件
+                card.addEventListener('click', function(e) {
+                    // 如果点击的是收藏按钮，不触发卡片点击
+                    if (e.target.closest('button')) return;
+                    
+                    const trendId = this.dataset.trendId;
+                    window.location.href = `P-TREND_DETAIL.html?id=${trendId}`;
+                });
+                
+                // 添加收藏按钮点击事件
+                const favoriteBtn = card.querySelector('button');
+                favoriteBtn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const icon = this.querySelector('i');
+                    
+                    if (icon.classList.contains('far')) {
+                        icon.classList.remove('far');
+                        icon.classList.add('fas');
+                        icon.classList.add('text-red-500');
+                    } else {
+                        icon.classList.remove('fas');
+                        icon.classList.add('far');
+                        icon.classList.remove('text-red-500');
+                    }
+                });
+                
+                return card;
+            }
+            
+            // 初始化图片懒加载
+            function initLazyLoad() {
+                const lazyImages = document.querySelectorAll('.lazy-image:not(.loaded)');
+                
+                const imageObserver = new IntersectionObserver((entries, observer) => {
+                    entries.forEach(entry => {
+                        if (entry.isIntersecting) {
+                            const img = entry.target;
+                            const src = img.getAttribute('data-src');
+                            
+                            if (src) {
+                                img.src = src;
+                                img.classList.add('loaded');
+                            }
+                            
+                            observer.unobserve(img);
+                        }
+                    });
+                });
+                
+                lazyImages.forEach(img => {
+                    imageObserver.observe(img);
+                });
+            }
+            
+            // 筛选功能
+            document.querySelectorAll('#filter-dropdowns select').forEach(select => {
+                select.addEventListener('change', function() {
+                    console.log('筛选条件变更:', select.id, select.value);
+                    // 在实际应用中，这里会触发数据重新加载
+                    resetAndLoadItems();
+                });
+            });
+            
+            // 搜索功能
+            document.querySelector('#quick-search').addEventListener('input', function(e) {
+                console.log('搜索关键词:', e.target.value);
+                // 在实际应用中，这里会触发实时搜索
+                resetAndLoadItems();
+            });
+            
+            // 全局搜索
+            document.querySelector('#global-search-input').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    console.log('全局搜索:', e.target.value);
+                    // 在实际应用中，这里会在当前页面进行搜索
+                    resetAndLoadItems();
+                }
+            });
+            
+            // 排序功能
+            document.querySelector('#sort-options').addEventListener('change', function(e) {
+                console.log('排序方式:', e.target.value);
+                // 在实际应用中，这里会重新排序显示结果
+                resetAndLoadItems();
+            });
+            
+            // 视图切换
+            document.querySelector('#grid-view').addEventListener('click', function() {
+                document.querySelector('#grid-view').classList.add('bg-accent');
+                document.querySelector('#list-view').classList.remove('bg-accent');
+                // 这里可以添加网格视图逻辑
+            });
+            
+            document.querySelector('#list-view').addEventListener('click', function() {
+                document.querySelector('#list-view').classList.add('bg-accent');
+                document.querySelector('#grid-view').classList.remove('bg-accent');
+                // 这里可以添加列表视图逻辑
+            });
+            
+            // 重置并重新加载数据
+            function resetAndLoadItems() {
+                trendsGrid.innerHTML = '';
+                currentPage = 0;
+                loadItems(1);
+            }
+        });
+    </script>
+</body>
+</html>

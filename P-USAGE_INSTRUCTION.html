@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>使用说明 - 风尚集</title>
+    <script src="https://s.coze.cn/image/PoD4hzNfASw/"></script>
+    <script src="https://unpkg.byted-static.com/fortawesome/fontawesome-free/6.7.2/js/all.min.js" data-auto-replace-svg="nest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#000000',
+                        secondary: '#666666',
+                        accent: '#f5f5f5',
+                        border: '#e5e5e5',
+                        text: {
+                            primary: '#000000',
+                            secondary: '#666666',
+                            muted: '#999999'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif']
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .faq-item {
+            border: 1px solid #e5e5e5;
+            border-radius: 8px;
+            margin-bottom: 12px;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+        
+        .faq-item:hover {
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+        }
+        
+        .faq-question {
+            padding: 16px 20px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            transition: background-color 0.3s ease;
+        }
+        
+        .faq-question:hover {
+            background-color: #f5f5f5;
+        }
+        
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            padding: 0 20px;
+        }
+        
+        .faq-item.active .faq-answer {
+            max-height: 500px;
+            padding: 16px 20px;
+        }
+        
+        .faq-item.active .faq-icon {
+            transform: rotate(180deg);
+        }
+        
+        .tutorial-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .tutorial-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+        }
+        
+        .step-number {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background-color: #000000;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 12px;
+        }
+    </style>
+</head>
+<body class="bg-white font-sans">
+    <!-- 顶部导航栏 -->
+    <header id="top-header" class="fixed top-0 left-0 right-0 bg-white border-b border-border h-16 z-50">
+        <div class="flex items-center justify-between h-full px-6">
+            <!-- Logo区域 -->
+            <div id="logo-section" class="flex items-center space-x-4">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-primary rounded"></div>
+                    <span class="text-xl font-bold text-text-primary">风尚集</span>
+                </div>
+            </div>
+            
+            <!-- 全局搜索框 -->
+            <div id="global-search" class="flex-1 max-w-md mx-8">
+                <div class="relative">
+                    <input type="text" id="global-search-input" 
+                           placeholder="搜索服装款式、图案面料、模特、趋势..." 
+                           class="w-full h-10 pl-10 pr-4 border border-border rounded-lg focus:outline-none focus:border-primary focus:ring-1 focus:ring-primary">
+                    <i class="fas fa-search absolute left-3 top-1/2 transform -translate-y-1/2 text-text-muted"></i>
+                </div>
+            </div>
+            
+            <!-- 用户操作区 -->
+            <div id="user-actions" class="flex items-center space-x-4">
+                <button id="notifications-btn" class="p-2 hover:bg-accent rounded-lg transition-colors">
+                    <i class="fas fa-bell text-text-secondary"></i>
+                </button>
+                <button id="user-profile-btn" class="flex items-center space-x-2 p-2 hover:bg-accent rounded-lg transition-colors">
+                    <div class="w-8 h-8 bg-accent rounded-full flex items-center justify-center">
+                        <i class="fas fa-user text-text-muted text-sm"></i>
+                    </div>
+                    <span class="text-text-secondary text-sm">用户</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主内容区 -->
+    <main id="main-content" class="pt-16 min-h-screen">
+        <!-- 页面头部 -->
+        <div id="page-header" class="bg-white border-b border-border px-8 py-6">
+            <div class="max-w-1/2 mx-auto text-center">
+                <h1 id="page-title" class="text-2xl font-bold text-text-primary">使用说明</h1>
+                <nav id="breadcrumb" class="flex items-center justify-center space-x-2 mt-2">
+                    <span class="text-text-muted text-sm">首页</span>
+                    <i class="fas fa-chevron-right text-text-muted text-xs"></i>
+                    <span class="text-text-primary text-sm">使用说明</span>
+                </nav>
+            </div>
+        </div>
+
+        <!-- 内容区域 -->
+        <div id="content-area" class="p-8 max-w-6xl mx-auto">
+            <!-- 介绍部分 -->
+            <div id="intro-section" class="mb-12">
+                <div class="bg-accent p-6 rounded-lg max-w-1/2 mx-auto">
+                    <h2 class="text-xl font-bold text-text-primary mb-4 text-center">欢迎使用风尚集</h2>
+                    <p class="text-text-secondary mb-4 text-center">风尚集是一款专业的服装款式素材平台，提供丰富的服装款式、图案面料、模特和趋势信息。本使用说明将帮助您快速了解平台功能，掌握AI绘画、AI视频选款和交易流程。</p>
+                    <div class="flex flex-wrap justify-center gap-4">
+                        <a href="#faq-section" class="inline-flex items-center text-primary hover:underline">
+                            <i class="fas fa-question-circle mr-2"></i>
+                            常见问题
+                        </a>
+                        <a href="#ai-painting-section" class="inline-flex items-center text-primary hover:underline">
+                            <i class="fas fa-paint-brush mr-2"></i>
+                            AI绘画教程
+                        </a>
+                        <a href="#ai-video-section" class="inline-flex items-center text-primary hover:underline">
+                            <i class="fas fa-video mr-2"></i>
+                            AI视频选款教程
+                        </a>
+                        <a href="#transaction-section" class="inline-flex items-center text-primary hover:underline">
+                            <i class="fas fa-exchange-alt mr-2"></i>
+                            交易流程
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 常见问题部分 -->
+            <div id="faq-section" class="mb-16">
+                <h2 class="text-2xl font-bold text-text-primary mb-6 flex items-center justify-center">
+                    <i class="fas fa-question-circle text-primary mr-3"></i>
+                    常见问题
+                </h2>
+                
+                <div id="faq-list" class="space-y-4 max-w-1/2 mx-auto">
+                    <!-- FAQ 项目 1 -->
+                    <div id="faq-item-1" class="faq-item">
+                        <div class="faq-question cursor-pointer flex justify-between items-center">
+                            <h3 class="font-medium text-text-primary">如何注册和登录风尚集平台？</h3>
+                            <i class="fas fa-chevron-down text-text-muted transition-transform duration-300 faq-icon"></i>
+                        </div>
+                        <div class="faq-answer">
+                            <p class="text-text-secondary">注册风尚集账号非常简单，点击页面右上角的"注册"按钮，填写您的邮箱、设置密码，然后点击"注册"即可。注册成功后，您可以使用邮箱和密码登录平台。如果您忘记密码，可以点击"忘记密码"链接，按照提示重置密码。</p>
+                        </div>
+                    </div>
+                    
+                    <!-- FAQ 项目 2 -->
+                    <div id="faq-item-2" class="faq-item">
+                        <div class="faq-question cursor-pointer flex justify-between items-center">
+                            <h3 class="font-medium text-text-primary">如何搜索和筛选服装款式？</h3>
+                            <i class="fas fa-chevron-down text-text-muted transition-transform duration-300 faq-icon"></i>
+                        </div>
+                        <div class="faq-answer">
+                            <p class="text-text-secondary">在风尚集平台，您可以通过顶部的全局搜索框搜索服装款式、图案面料、模特等关键词。此外，在服装款式页面，您还可以使用左侧的筛选功能，按照风格、季节、种类、性别、尺码等多维度筛选您需要的款式。筛选条件可以叠加使用，帮助您快速找到心仪的款式。</p>
+                        </div>
+                    </div>
+                    
+                    <!-- FAQ 项目 3 -->
+                    <div id="faq-item-3" class="faq-item">
+                        <div class="faq-question cursor-pointer flex justify-between items-center">
+                            <h3 class="font-medium text-text-primary">如何使用AI绘画功能生成服装款式？</h3>
+                            <i class="fas fa-chevron-down text-text-muted transition-transform duration-300 faq-icon"></i>
+                        </div>
+                        <div class="faq-answer">
+                            <p class="text-text-secondary">使用AI绘画功能生成服装款式，首先需要进入AI绘画页面，然后在描述框中输入您想要的服装款式描述，例如"夏季碎花连衣裙，收腰设计，荷叶边袖口"。您还可以选择风格、颜色等参数，然后点击"生成"按钮。系统会根据您的描述生成多个服装款式供您选择。</p>
+                        </div>
+                    </div>
+                    
+                    <!-- FAQ 项目 4 -->
+                    <div id="faq-item-4" class="faq-item">
+                        <div class="faq-question cursor-pointer flex justify-between items-center">
+                            <h3 class="font-medium text-text-primary">如何进行服装款式的交易？</h3>
+                            <i class="fas fa-chevron-down text-text-muted transition-transform duration-300 faq-icon"></i>
+                        </div>
+                        <div class="faq-answer">
+                            <p class="text-text-secondary">在风尚集平台进行服装款式交易非常便捷。首先，浏览并选择您喜欢的服装款式，点击进入详情页，然后点击"立即购买"或"加入购物车"按钮。如果选择立即购买，您将直接进入结算页面；如果选择加入购物车，您可以继续浏览并添加其他款式，然后一起结算。在结算页面，填写收货地址、选择支付方式，确认订单信息后点击"提交订单"并完成支付即可。</p>
+                        </div>
+                    </div>
+                    
+                    <!-- FAQ 项目 5 -->
+                    <div id="faq-item-5" class="faq-item">
+                        <div class="faq-question cursor-pointer flex justify-between items-center">
+                            <h3 class="font-medium text-text-primary">如何联系客服解决问题？</h3>
+                            <i class="fas fa-chevron-down text-text-muted transition-transform duration-300 faq-icon"></i>
+                        </div>
+                        <div class="faq-answer">
+                            <p class="text-text-secondary">如果您在使用过程中遇到任何问题，可以通过以下方式联系客服：1. 点击页面右下角的"在线客服"按钮，与客服人员实时沟通；2. 发送邮件至support@fengshangji.com，详细描述您的问题；3. 拨打客服热线400-123-4567，工作时间为周一至周日9:00-21:00。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI绘画教程部分 -->
+            <div id="ai-painting-section" class="mb-16">
+                <h2 class="text-2xl font-bold text-text-primary mb-6 flex items-center justify-center">
+                    <i class="fas fa-paint-brush text-primary mr-3"></i>
+                    AI绘画教程
+                </h2>
+                
+                <div class="max-w-1/2 mx-auto">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <!-- 教程卡片 1 -->
+                        <div id="tutorial-card-1" class="tutorial-card bg-white border border-border rounded-lg overflow-hidden">
+                            <div class="h-48 bg-accent flex items-center justify-center">
+                                <img src="https://s.coze.cn/image/Q_8o72ModmQ/" alt="AI绘画界面展示" data-category="商业科技" class="max-h-full max-w-full object-contain">
+                            </div>
+                            <div class="p-4">
+                                <h3 class="font-bold text-text-primary mb-2 text-center">AI绘画基础操作</h3>
+                                <p class="text-text-secondary text-sm mb-4 text-center">学习如何使用AI绘画工具的基本功能，包括界面介绍、参数设置等。</p>
+                                <a href="#" class="text-primary hover:underline text-sm flex items-center justify-center">
+                                    查看详情
+                                    <i class="fas fa-arrow-right ml-1 text-xs"></i>
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <!-- 教程卡片 2 -->
+                        <div id="tutorial-card-2" class="tutorial-card bg-white border border-border rounded-lg overflow-hidden">
+                            <div class="h-48 bg-accent flex items-center justify-center">
+                                <img src="https://s.coze.cn/image/nCQua6KsuNU/" alt="AI绘画提示词技巧" data-category="商业科技" class="max-h-full max-w-full object-contain">
+                            </div>
+                            <div class="p-4">
+                                <h3 class="font-bold text-text-primary mb-2 text-center">提示词技巧与案例</h3>
+                                <p class="text-text-secondary text-sm mb-4 text-center">掌握如何编写有效的提示词，获取更符合预期的AI绘画结果。</p>
+                                <a href="#" class="text-primary hover:underline text-sm flex items-center justify-center">
+                                    查看详情
+                                    <i class="fas fa-arrow-right ml-1 text-xs"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 步骤说明 -->
+                    <div id="ai-painting-steps" class="mt-8 bg-white border border-border rounded-lg p-6">
+                        <h3 class="font-bold text-text-primary mb-4 text-center">AI绘画使用步骤</h3>
+                        <div class="space-y-4">
+                            <!-- 步骤 1 -->
+                            <div class="flex items-start">
+                                <div class="step-number flex-shrink-0">1</div>
+                                <div>
+                                    <h4 class="font-medium text-text-primary">进入AI绘画页面</h4>
+                                    <p class="text-text-secondary text-sm mt-1">登录风尚集平台后，点击顶部导航栏的"AI绘画"按钮，进入AI绘画功能页面。</p>
+                                </div>
+                            </div>
+                            
+                            <!-- 步骤 2 -->
+                            <div class="flex items-start">
+                                <div class="step-number flex-shrink-0">2</div>
+                                <div>
+                                    <h4 class="font-medium text-text-primary">输入描述和选择参数</h4>
+                                    <p class="text-text-secondary text-sm mt-1">在描述框中输入您想要的服装款式描述，并选择风格、颜色、构图等参数。</p>
+                                </div>
+                            </div>
+                            
+                            <!-- 步骤 3 -->
+                            <div class="flex items-start">
+                                <div class="step-number flex-shrink-0">3</div>
+                                <div>
+                                    <h4 class="font-medium text-text-primary">生成服装款式</h4>
+                                    <p class="text-text-secondary text-sm mt-1">点击"生成"按钮，等待AI根据您的描述和参数生成服装款式。</p>
+                                </div>
+                            </div>
+                            
+                            <!-- 步骤 4 -->
+                            <div class="flex items-start">
+                                <div class="step-number flex-shrink-0">4</div>
+                                <div>
+                                    <h4 class="font-medium text-text-primary">选择和修改</h4>
+                                    <p class="text-text-secondary text-sm mt-1">从生成的多个款式中选择您喜欢的，您还可以对选中的款式进行进一步修改。</p>
+                                </div>
+                            </div>
+                            
+                            <!-- 步骤 5 -->
+                            <div class="flex items-start">
+                                <div class="step-number flex-shrink-0">5</div>
+                                <div>
+                                    <h4 class="font-medium text-text-primary">保存和应用</h4>
+                                    <p class="text-text-secondary text-sm mt-1">保存您满意的AI绘画结果，并可以将其应用到您的设计或直接进行交易。</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI视频选款教程部分 -->
+            <div id="ai-video-section" class="mb-16">
+                <h2 class="text-2xl font-bold text-text-primary mb-6 flex items-center justify-center">
+                    <i class="fas fa-video text-primary mr-3"></i>
+                    AI视频选款教程
+                </h2>
+                
+                <div class="max-w-1/2 mx-auto">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <!-- 教程卡片 3 -->
+                        <div id="tutorial-card-3" class="tutorial-card bg-white border border-border rounded-lg overflow-hidden">
+                            <div class="h-48 bg-accent flex items-center justify-center">
+                                <img src="https://s.coze.cn/image/-8gqOoc8fMs/" alt="AI视频选款界面" data-category="商业科技" class="max-h-full max-w-full object-contain">
+                            </div>
+                            <div class="p-4">
+                                <h3 class="font-bold text-text-primary mb-2 text-center">AI视频选款功能介绍</h3>
+                                <p class="text-text-secondary text-sm mb-4 text-center">了解AI视频选款的核心功能和使用场景，提升您的选款效率。</p>
+                                <a href="#" class="text-primary hover:underline text-sm flex items-center justify-center">
+                                    查看详情
+                                    <i class="fas fa-arrow-right ml-1 text-xs"></i>
+                                </a>
+                            </div>
+                        </div>
+                        
+                        <!-- 教程卡片 4 -->
+                        <div id="tutorial-card-4" class="tutorial-card bg-white border border-border rounded-lg overflow-hidden">
+                            <div class="h-48 bg-accent flex items-center justify-center">
+                                <img src="https://s.coze.cn/image/sGVKyqdDpac/" alt="AI视频选款高级技巧" data-category="商业科技" class="max-h-full max-w-full object-contain">
+                            </div>
+                            <div class="p-4">
+                                <h3 class="font-bold text-text-primary mb-2 text-center">高级筛选与推荐</h3>
+                                <p class="text-text-secondary text-sm mb-4 text-center">学习如何使用高级筛选功能和AI推荐系统，找到最适合您的服装款式。</p>
+                                <a href="#" class="text-primary hover:underline text-sm flex items-center justify-center">
+                                    查看详情
+                                    <i class="fas fa-arrow-right ml-1 text-xs"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 步骤说明 -->
+                    <div id="ai-video-steps" class="mt-8 bg-white border border-border rounded-lg p-6">
+                        <h3 class="font-bold text-text-primary mb-4 text-center">AI视频选款使用步骤</h3>
+                        <div class="space-y-4">
+                            <!-- 步骤 1 -->
+                            <div class="flex items-start">
+                                <div class="step-number flex-shrink-0">1</div>
+                                <div>
+                                    <h4 class="font-medium text-text-primary">进入AI视频选款页面</h4>
+                                    <p class="text-text-secondary text-sm mt-1">登录风尚集平台后，点击顶部导航栏的"AI视频选款"按钮，进入AI视频选款功能页面。</p>
+                                </div>
+                            </div>
+                            
+                            <!-- 步骤 2 -->
+                            <div class="flex items-start">
+                                <div class="step-number flex-shrink-0">2</div>
+                                <div>
+                                    <h4 class="font-medium text-text-primary">上传或选择视频</h4>
+                                    <p class="text-text-secondary text-sm mt-1">您可以上传自己的视频素材，或从平台提供的视频库中选择视频。</p>
+                                </div>
+                            </div>
+                            
+                            <!-- 步骤 3 -->
+                            <div class="flex items-start">
+                                <div class="step-number flex-shrink-0">3</div>
+                                <div>
+                                    <h4 class="font-medium text-text-primary">设置选款参数</h4>
+                                    <p class="text-text-secondary text-sm mt-1">设置您的选款需求，包括风格、季节、颜色、价格范围等参数。</p>
+                                </div>
+                            </div>
+                            
+                            <!-- 步骤 4 -->
+                            <div class="flex items-start">
+                                <div class="step-number flex-shrink-0">4</div>
+                                <div>
+                                    <h4 class="font-medium text-text-primary">启动AI选款</h4>
+                                    <p class="text-text-secondary text-sm mt-1">点击"开始选款"按钮，AI将分析视频内容并根据您的参数推荐合适的服装款式。</p>
+                                </div>
+                            </div>
+                            
+                            <!-- 步骤 5 -->
+                            <div class="flex items-start">
+                                <div class="step-number flex-shrink-0">5</div>
+                                <div>
+                                    <h4 class="font-medium text-text-primary">查看和应用结果</h4>
+                                    <p class="text-text-secondary text-sm mt-1">查看AI推荐的服装款式，您可以直接购买或保存到您的收藏夹。</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 交易流程部分 -->
+            <div id="transaction-section" class="mb-16">
+                <h2 class="text-2xl font-bold text-text-primary mb-6 flex items-center justify-center">
+                    <i class="fas fa-exchange-alt text-primary mr-3"></i>
+                    交易流程
+                </h2>
+                
+                <div class="bg-white border border-border rounded-lg p-6 max-w-1/2 mx-auto">
+                    <div class="grid grid-cols-1 md:grid-cols-5 gap-4">
+                        <!-- 交易步骤 1 -->
+                        <div class="text-center">
+                            <div class="w-16 h-16 mx-auto bg-primary text-white rounded-full flex items-center justify-center mb-3">
+                                <i class="fas fa-search text-xl"></i>
+                            </div>
+                            <h3 class="font-medium text-text-primary">浏览选款</h3>
+                            <p class="text-text-secondary text-xs mt-1">浏览平台上的服装款式，使用搜索和筛选功能找到心仪的款式。</p>
+                        </div>
+                        
+                        <!-- 交易步骤 2 -->
+                        <div class="text-center">
+                            <div class="w-16 h-16 mx-auto bg-primary text-white rounded-full flex items-center justify-center mb-3">
+                                <i class="fas fa-shopping-cart text-xl"></i>
+                            </div>
+                            <h3 class="font-medium text-text-primary">加入购物车</h3>
+                            <p class="text-text-secondary text-xs mt-1">将喜欢的服装款式加入购物车，可以继续添加其他款式一起结算。</p>
+                        </div>
+                        
+                        <!-- 交易步骤 3 -->
+                        <div class="text-center">
+                            <div class="w-16 h-16 mx-auto bg-primary text-white rounded-full flex items-center justify-center mb-3">
+                                <i class="fas fa-file-invoice text-xl"></i>
+                            </div>
+                            <h3 class="font-medium text-text-primary">确认订单</h3>
+                            <p class="text-text-secondary text-xs mt-1">填写收货地址，确认订单信息，选择合适的支付方式。</p>
+                        </div>
+                        
+                        <!-- 交易步骤 4 -->
+                        <div class="text-center">
+                            <div class="w-16 h-16 mx-auto bg-primary text-white rounded-full flex items-center justify-center mb-3">
+                                <i class="fas fa-credit-card text-xl"></i>
+                            </div>
+                            <h3 class="font-medium text-text-primary">完成支付</h3>
+                            <p class="text-text-secondary text-xs mt-1">根据选择的支付方式完成支付，系统会生成订单并通知卖家。</p>
+                        </div>
+                        
+                        <!-- 交易步骤 5 -->
+                        <div class="text-center">
+                            <div class="w-16 h-16 mx-auto bg-primary text-white rounded-full flex items-center justify-center mb-3">
+                                <i class="fas fa-box text-xl"></i>
+                            </div>
+                            <h3 class="font-medium text-text-primary">收货评价</h3>
+                            <p class="text-text-secondary text-xs mt-1">收到商品后，确认收货并对商品和服务进行评价。</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 联系我们部分 -->
+            <div id="contact-section">
+                <div class="bg-accent p-6 rounded-lg max-w-1/2 mx-auto">
+                    <h2 class="text-xl font-bold text-text-primary mb-4 text-center">需要更多帮助？</h2>
+                    <p class="text-text-secondary mb-6 text-center">如果您在使用过程中遇到任何问题，或有任何建议，欢迎随时联系我们的客服团队。</p>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <!-- 联系方式 1 -->
+                        <div class="flex flex-col items-center">
+                            <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center mb-4">
+                                <i class="fas fa-headset text-primary text-xl"></i>
+                            </div>
+                            <div class="text-center">
+                                <h3 class="font-medium text-text-primary">在线客服</h3>
+                                <p class="text-text-secondary text-sm">工作时间：9:00-21:00</p>
+                            </div>
+                        </div>
+                        
+                        <!-- 联系方式 2 -->
+                        <div class="flex flex-col items-center">
+                            <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center mb-4">
+                                <i class="fas fa-envelope text-primary text-xl"></i>
+                            </div>
+                            <div class="text-center">
+                                <h3 class="font-medium text-text-primary">电子邮件</h3>
+                                <p class="text-text-secondary text-sm">support@fengshangji.com</p>
+                            </div>
+                        </div>
+                        
+                        <!-- 联系方式 3 -->
+                        <div class="flex flex-col items-center">
+                            <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center mb-4">
+                                <i class="fas fa-phone-alt text-primary text-xl"></i>
+                            </div>
+                            <div class="text-center">
+                                <h3 class="font-medium text-text-primary">客服热线</h3>
+                                <p class="text-text-secondary text-sm">400-123-4567</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // FAQ 折叠功能
+            const faqQuestions = document.querySelectorAll('.faq-question');
+            faqQuestions.forEach(question => {
+                question.addEventListener('click', function() {
+                    const faqItem = this.parentElement;
+                    faqItem.classList.toggle('active');
+                });
+            });
+            
+            // 平滑滚动
+            document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                anchor.addEventListener('click', function (e) {
+                    e.preventDefault();
+                    document.querySelector(this.getAttribute('href')).scrollIntoView({
+                        behavior: 'smooth'
+                    });
+                });
+            });
+            
+            // 全局搜索功能
+            document.querySelector('#global-search-input').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    console.log('全局搜索:', e.target.value);
+                    // 在实际应用中，这里会在当前页面进行搜索
+                }
+            });
+            
+            // 用户操作区
+            document.querySelector('#notifications-btn').addEventListener('click', function() {
+                console.log('打开通知');
+            });
+            
+            document.querySelector('#user-profile-btn').addEventListener('click', function() {
+                console.log('打开用户资料');
+            });
+        });
+    </script>
+</body>
+</html>
